@@ -1,0 +1,86 @@
+/* ==========================================================================
+   TAB PANE (LOGIN / SIGN UP TOGGLE)
+   ========================================================================== */
+
+/* Main TabPane Container */
+.tab-pane {
+    -fx-tab-min-width: 110px;
+    -fx-tab-max-width: 170px;
+    -fx-tab-min-height: 32px;
+    -fx-tab-max-height: 32px;
+}
+
+/* Tab Header Area Background & Center Alignment */
+.tab-pane > .tab-header-area {
+    -fx-padding: 0 0 12px 0;
+    -fx-background-color: transparent;
+    -fx-alignment: CENTER; /* Centers the tabs horizontally in the top area */
+}
+
+/* Tab Header Background (Segmented Pill Container) */
+.tab-pane > .tab-header-area > .headers-region {
+    -fx-background-color: rgba(11, 63, 115, 0.12); /* Subtle shade of primary color */
+    -fx-background-radius: 20px;
+    -fx-padding: 3px;
+    -fx-effect: none;
+}
+
+/* Individual Tab Styling (Inactive) */
+.tab-pane .tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 17px;
+    -fx-border-radius: 17px;
+    -fx-background-insets: 0;
+    -fx-cursor: hand;
+}
+
+/* Inactive Tab Text */
+.tab-pane .tab .tab-label {
+    -fx-text-fill: -fx-color-primary;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-alignment: CENTER;
+}
+
+/* Active Selected Tab */
+.tab-pane .tab:selected {
+    -fx-background-color: -fx-color-primary;
+}
+
+/* Active Tab Text */
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #ffffff;
+}
+
+/* Hover State for Inactive Tabs */
+.tab-pane .tab:hover:not(:selected) {
+    -fx-background-color: rgba(255, 255, 255, 0.4);
+}
+
+/* REMOVE BLUE FOCUS RECTANGLE & OUTLINES */
+.tab-pane .tab:focused,
+.tab-pane:focused,
+.tab-pane .tab-header-area:focused,
+.tab-pane > .tab-header-area > .headers-region:focused {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-background-insets: 0;
+}
+
+/* Remove default focus indicator interior border */
+.tab-pane .tab .focus-indicator {
+    -fx-border-color: transparent;
+    -fx-border-width: 0px;
+}
+
+/* Hide unused header background layers */
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+/* Content Area */
+.tab-pane .tab-content-area {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}

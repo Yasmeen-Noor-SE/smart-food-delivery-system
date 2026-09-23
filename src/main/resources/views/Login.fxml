@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <center>
+      <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="289.0" prefWidth="375.0" spacing="5.0" style="-fx-background-color: #C8DFDB; -fx-background-radius: 5;" BorderPane.alignment="CENTER">
+         <children>
+            <Label prefHeight="32.0" prefWidth="335.0" text="Welcome back to" textFill="#0b3f73">
+               <font>
+                  <Font name="Cambria Bold" size="25.0" />
+               </font>
+            </Label>
+            <Label alignment="TOP_LEFT" contentDisplay="TOP" layoutX="30.0" layoutY="10.0" prefHeight="49.0" prefWidth="335.0" text="AppName" textFill="#0b3f73">
+               <font>
+                  <Font name="Cambria" size="20.0" />
+               </font>
+            </Label>
+            <TextField promptText="email address">
+               <font>
+                  <Font name="Arial" size="15.0" />
+               </font>
+            </TextField>
+            <PasswordField promptText="Password" style="-fx-background-radius: 5;">
+               <font>
+                  <Font size="15.0" />
+               </font>
+            </PasswordField>
+            <Hyperlink alignment="CENTER" prefHeight="24.0" prefWidth="349.0" text="Forgot password ?" textFill="#0b3f73" underline="true" />
+            <Button mnemonicParsing="false" prefHeight="42.0" prefWidth="335.0" style="-fx-font-size: 15;" text="Log in" textFill="#f2efe7">
+               <font>
+                  <Font size="15.0" />
+               </font>
+            </Button>
+            <HBox prefHeight="27.0" prefWidth="335.0">
+               <children>
+                  <Label alignment="CENTER" contentDisplay="TOP" prefHeight="26.0" prefWidth="349.0" text="Don't have an account ?" textFill="#0b3f73">
+                     <font>
+                        <Font name="Cambria" size="13.0" />
+                     </font>
+                  </Label>
+                  <Hyperlink alignment="TOP_LEFT" prefHeight="24.0" prefWidth="400.0" text="Sign Up" textFill="#0b3f73" underline="true" />
+               </children>
+            </HBox>
+         </children>
+         <BorderPane.margin>
+            <Insets />
+         </BorderPane.margin>
+         <padding>
+            <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+         </padding>
+      </VBox>
+   </center>
+</BorderPane>
