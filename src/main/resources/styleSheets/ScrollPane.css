@@ -1,0 +1,62 @@
+/* ==========================================================================
+   SCROLL PANE & SCROLL BAR
+   ========================================================================== */
+
+/* Main ScrollPane background transparency */
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ScrollBar base setup */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+/* Track (the area behind the thumb/bar) */
+.scroll-bar:vertical .track,
+.scroll-bar:horizontal .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+/* Thumb (the draggable bar) */
+.scroll-bar:vertical .thumb,
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: -fx-color-button;
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+}
+
+/* Thumb Hover State (Lighter shade) */
+.scroll-bar:vertical .thumb:hover,
+.scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: -fx-color-button-hover;
+    -fx-cursor: hand;
+}
+
+/* Thumb Click / Drag State (Darker shade) */
+.scroll-bar:vertical .thumb:pressed,
+.scroll-bar:horizontal .thumb:pressed {
+    -fx-background-color: -fx-color-button-focused;
+}
+
+/* Hide the small arrow buttons at the ends of the bar */
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-shape: none;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: none;
+    -fx-padding: 0;
+}
+
+/* Corner where horizontal and vertical scrollbars meet */
+.scroll-pane > .corner {
+    -fx-background-color: transparent;
+}

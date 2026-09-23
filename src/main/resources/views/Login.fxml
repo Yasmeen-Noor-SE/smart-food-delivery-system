@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.LoginController">
    <center>
       <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="289.0" prefWidth="375.0" spacing="5.0" style="-fx-background-color: #C8DFDB; -fx-background-radius: 5;" BorderPane.alignment="CENTER">
          <children>
@@ -25,18 +25,18 @@
                   <Font name="Cambria" size="20.0" />
                </font>
             </Label>
-            <TextField promptText="email address">
+            <TextField fx:id="email" promptText="email address">
                <font>
                   <Font name="Arial" size="15.0" />
                </font>
             </TextField>
-            <PasswordField promptText="Password" style="-fx-background-radius: 5;">
+            <PasswordField fx:id="password" promptText="Password" style="-fx-background-radius: 5;">
                <font>
                   <Font size="15.0" />
                </font>
             </PasswordField>
-            <Hyperlink alignment="CENTER" prefHeight="24.0" prefWidth="349.0" text="Forgot password ?" textFill="#0b3f73" underline="true" />
-            <Button mnemonicParsing="false" prefHeight="42.0" prefWidth="335.0" style="-fx-font-size: 15;" text="Log in" textFill="#f2efe7">
+            <Hyperlink fx:id="forgotPassword" alignment="CENTER" onAction="#forgotPasswordAction" prefHeight="24.0" prefWidth="349.0" text="Forgot password ?" textFill="#0b3f73" underline="true" />
+            <Button fx:id="login" mnemonicParsing="false" onAction="#loginAction" prefHeight="42.0" prefWidth="335.0" style="-fx-font-size: 15;" text="Log in" textFill="#f2efe7">
                <font>
                   <Font size="15.0" />
                </font>
@@ -48,7 +48,7 @@
                         <Font name="Cambria" size="13.0" />
                      </font>
                   </Label>
-                  <Hyperlink alignment="TOP_LEFT" prefHeight="24.0" prefWidth="400.0" text="Sign Up" textFill="#0b3f73" underline="true" />
+                  <Hyperlink fx:id="signUp" alignment="TOP_LEFT" onAction="#signUpAction" prefHeight="24.0" prefWidth="400.0" text="Sign Up" textFill="#0b3f73" underline="true" />
                </children>
             </HBox>
          </children>

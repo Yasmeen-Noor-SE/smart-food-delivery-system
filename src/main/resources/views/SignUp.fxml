@@ -6,15 +6,18 @@
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.web.WebView?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.SignUpController">
    <center>
       <TabPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="464.0" prefWidth="430.0" style="-fx-background-color: #C8DFDB; -fx-background-radius: 5; -fx-border-radius: 5;" stylesheets="@../styleSheets/TabPane.css" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
         <tabs>
@@ -27,19 +30,19 @@
                               <Font name="System Bold" size="20.0" />
                            </font>
                         </Label>
-                        <TextField promptText="First name" />
-                        <TextField layoutX="20.0" layoutY="54.0" promptText="Last name" />
-                        <TextField layoutX="20.0" layoutY="88.0" promptText="email address" />
-                        <PasswordField promptText="Password" />
-                        <PasswordField layoutX="20.0" layoutY="157.0" promptText="Confirm password" />
-                        <TextField promptText="Phone number" />
+                        <TextField fx:id="customerFirstName" promptText="First name" />
+                        <TextField fx:id="customerLastName" layoutX="20.0" layoutY="54.0" promptText="Last name" />
+                        <TextField fx:id="customerEmail" layoutX="20.0" layoutY="88.0" promptText="email address" />
+                        <PasswordField fx:id="customerPassword" promptText="Password" />
+                        <PasswordField fx:id="customerConfrimPassword" layoutX="20.0" layoutY="157.0" promptText="Confirm password" />
+                        <TextField fx:id="customerPhone" promptText="Phone number" />
                         <HBox prefHeight="52.0" prefWidth="274.0">
                            <children>
-                              <CheckBox mnemonicParsing="false" prefHeight="52.0" prefWidth="95.0" text="agree to our" />
-                              <Hyperlink prefHeight="83.0" prefWidth="60.0" text="Policy" textFill="#0b3f73" underline="true" />
+                              <CheckBox fx:id="customerPolicyCheck" mnemonicParsing="false" prefHeight="52.0" prefWidth="95.0" text="agree to our" />
+                              <Hyperlink fx:id="customerPloicy" onAction="#customerPolicyAction" prefHeight="83.0" prefWidth="60.0" text="Policy" textFill="#0b3f73" underline="true" />
                            </children>
                         </HBox>
-                        <Button mnemonicParsing="false" prefHeight="42.0" prefWidth="439.0" style="-fx-font-size: 15;" text="Sign Up" textFill="#f2efe7">
+                        <Button fx:id="signUp" mnemonicParsing="false" onAction="#signUpAction" prefHeight="42.0" prefWidth="439.0" style="-fx-font-size: 15;" text="Sign Up" textFill="#f2efe7">
                            <font>
                               <Font size="15.0" />
                            </font>
@@ -51,7 +54,7 @@
                                     <Font name="Cambria" size="13.0" />
                                  </font>
                               </Label>
-                              <Hyperlink prefHeight="45.0" prefWidth="220.0" text="Log in" textFill="#0b3f73" underline="true" />
+                              <Hyperlink fx:id="login" onAction="#loginAction" prefHeight="45.0" prefWidth="220.0" text="Log in" textFill="#0b3f73" underline="true" />
                            </children>
                         </HBox>
                      </children>
@@ -61,7 +64,67 @@
                   </VBox>
                </content>
             </Tab>
-          <Tab text="Apply as a resturant" />
+          <Tab text="Apply as a restaurant">
+               <content>
+                  <VBox prefHeight="436.0" prefWidth="427.0" spacing="5.0">
+                     <children>
+                        <Label prefHeight="39.0" prefWidth="399.0" style="-fx-font-size: 25; -fx-font-weight: bold;" text="Join as a restaurant">
+                           <font>
+                              <Font name="System Bold" size="20.0" />
+                           </font>
+                        </Label>
+                        <ScrollPane hbarPolicy="NEVER" prefHeight="202.0" prefWidth="390.0" stylesheets="@../styleSheets/ScrollPane.css" vbarPolicy="ALWAYS">
+                           <content>
+                              <VBox prefHeight="574.0" prefWidth="370.0" spacing="5.0">
+                                 <children>
+                                    <Label prefHeight="16.0" prefWidth="560.0" style="-fx-font-size: 20;" text="Personal information" />
+                                    <TextField fx:id="managerFirstName" promptText="First name" />
+                                    <TextField fx:id="managerLastName" promptText="Last name" />
+                                    <TextField fx:id="managerEmail" promptText="Email address" />
+                                    <PasswordField fx:id="managerPassword" promptText="Password" />
+                                    <PasswordField fx:id="managerConfirm" promptText="Confirm Password" />
+                                    <Label layoutX="10.0" layoutY="10.0" prefHeight="16.0" prefWidth="560.0" style="-fx-font-size: 20;" text="Restaurant information" />
+                                    <TextField fx:id="restName" layoutX="10.0" layoutY="39.0" promptText="Restaurant name" />
+                                    <TextField fx:id="restPhone" layoutX="10.0" layoutY="232.0" promptText="Restaurant phone number" />
+                                    <Button fx:id="uploadProof" contentDisplay="RIGHT" mnemonicParsing="false" onAction="#uploadProofAction" prefHeight="26.0" prefWidth="474.0" text="Upload business proof">
+                                       <graphic>
+                                          <SVGPath content="M 11,3 H 4 C 3.45,3 3,3.45 3,4 v 24 c 0,0.55 0.45,1 1,1 h 16 c 0.55,0 1,-0.45 1,-1 V 13 H 15.5 C 13.0125,13 11,10.9875 11,8.5 Z M 19.75625,10 14,4.24375 V 8.5 c 0,0.83125 0.66875,1.5 1.5,1.5 z M 0,4 C 0,1.79375 1.79375,0 4,0 h 8.34375 c 1.0625,0 2.08125,0.41875 2.83125,1.16875 l 7.65625,7.6625 C 23.58125,9.58125 24,10.6 24,11.6625 V 28 c 0,2.20625 -1.79375,4 -4,4 H 4 C 1.79375,32 0,30.20625 0,28 Z" fill="WHITE" scaleX="0.5" scaleY="0.5" />
+                                       </graphic>
+                                    </Button>
+                                    <Label fx:id="proofInfo" layoutX="10.0" layoutY="493.0" prefHeight="18.0" prefWidth="523.0" text="No file selected" />
+                                    <WebView fx:id="InteractiveMapHolder" prefHeight="185.0" prefWidth="370.0" />
+                                    <Label fx:id="locationInfo" prefHeight="18.0" prefWidth="523.0" text="No location selected" />
+                                 </children>
+                              </VBox>
+                           </content>
+                        </ScrollPane>
+                        <HBox prefHeight="52.0" prefWidth="274.0">
+                           <children>
+                              <CheckBox fx:id="restPolicyCheck" mnemonicParsing="false" prefHeight="52.0" prefWidth="95.0" text="agree to our" />
+                              <Hyperlink fx:id="restPolicy" onAction="#restPolicyAction" prefHeight="83.0" prefWidth="60.0" text="Policy" textFill="#0b3f73" underline="true" />
+                           </children>
+                        </HBox>
+                        <Button fx:id="apply" mnemonicParsing="false" onAction="#applyAction" prefHeight="42.0" prefWidth="439.0" style="-fx-font-size: 15;" text="Apply" textFill="#f2efe7">
+                           <font>
+                              <Font size="15.0" />
+                           </font>
+                        </Button>
+                        <HBox prefHeight="27.0" prefWidth="335.0">
+                           <children>
+                              <Label alignment="CENTER" contentDisplay="TOP" prefHeight="30.0" prefWidth="154.0" style="-fx-font-size: 13;" text="Already have an account ?" textFill="#0b3f73">
+                                 <font>
+                                    <Font name="Cambria" size="13.0" />
+                                 </font>
+                              </Label>
+                              <Hyperlink fx:id="login2" onAction="#login2Action" prefHeight="45.0" prefWidth="220.0" text="Log in" textFill="#0b3f73" underline="true" />
+                           </children>
+                        </HBox>
+                     </children>
+                     <padding>
+                        <Insets left="10.0" right="20.0" />
+                     </padding>
+                  </VBox>
+               </content></Tab>
         </tabs>
          <padding>
             <Insets left="10.0" top="10.0" />
