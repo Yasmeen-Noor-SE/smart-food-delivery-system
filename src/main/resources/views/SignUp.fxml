@@ -51,7 +51,7 @@
                                     <Font name="Cambria" size="13.0" />
                                  </font>
                               </Label>
-                              <Hyperlink alignment="TOP_LEFT" prefHeight="45.0" prefWidth="220.0" text="Log in" textFill="#0b3f73" underline="true" />
+                              <Hyperlink prefHeight="45.0" prefWidth="220.0" text="Log in" textFill="#0b3f73" underline="true" />
                            </children>
                         </HBox>
                      </children>

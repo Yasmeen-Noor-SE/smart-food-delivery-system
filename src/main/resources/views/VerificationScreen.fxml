@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <center>
+      <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="550.0" prefWidth="400.0" spacing="5.0" style="-fx-background-color: #C8DFDB; -fx-background-radius: 5;" BorderPane.alignment="CENTER">
+         <children>
+            <HBox alignment="CENTER" prefHeight="251.0" prefWidth="260.0">
+               <children>
+                  <ImageView fitHeight="245.0" fitWidth="287.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../Images/Untitled%20design.png" />
+                     </image>
+                  </ImageView>
+               </children>
+            </HBox>
+            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
+               <children>
+                  <Label style="-fx-text-fill: -fx-color-primary;" text="Enter Verification Code ">
+                     <font>
+                        <Font name="Cambria Bold" size="30.0" />
+                     </font>
+                  </Label>
+               </children>
+            </HBox>
+            <VBox alignment="TOP_CENTER" prefHeight="55.0" prefWidth="400.0">
+               <children>
+                  <Label text="we've sent a code to your Email">
+                     <font>
+                        <Font size="15.0" />
+                     </font>
+                  </Label>
+                  <Label text="This code will expire in 15 mins.">
+                     <font>
+                        <Font size="15.0" />
+                     </font>
+                  </Label>
+               </children>
+            </VBox>
+            <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+               <children>
+                  <TextField stylesheets="@../styleSheets/VerificationBlocks.css" />
+                  <TextField stylesheets="@../styleSheets/VerificationBlocks.css" />
+                  <TextField stylesheets="@../styleSheets/VerificationBlocks.css" />
+                  <TextField stylesheets="@../styleSheets/VerificationBlocks.css" />
+                  <TextField stylesheets="@../styleSheets/VerificationBlocks.css" />
+                  <TextField stylesheets="@../styleSheets/VerificationBlocks.css" />
+               </children>
+            </HBox>
+            <HBox alignment="CENTER" prefHeight="19.0" prefWidth="380.0">
+               <children>
+                  <Label text="Didn't get an Email?" />
+                  <Hyperlink text="Resend Code" />
+               </children>
+            </HBox>
+            <HBox alignment="CENTER" prefHeight="14.0" prefWidth="380.0">
+               <children>
+                  <Button maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="30.0" prefWidth="349.0" text="Verify Code" />
+               </children>
+            </HBox>
+         </children>
+         <padding>
+            <Insets bottom="20.0" left="10.0" right="10.0" top="20.0" />
+         </padding>
+      </VBox>
+   </center>
+</BorderPane>
