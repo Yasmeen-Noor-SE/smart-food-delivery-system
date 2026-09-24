@@ -1,9 +1,15 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.presentation.SceneManager;
+import com.example.smartfooddeliverysystem.repository.UserRepositoryPostgres;
+import com.example.smartfooddeliverysystem.service.AuthService;
+import com.example.smartfooddeliverysystem.service.AuthenticationException;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Hyperlink;
@@ -90,6 +96,35 @@ public class SignUpController {
     private Button uploadProof;
 
     @FXML
+    private TextField managerPhone;
+
+    private final AuthService authService = new AuthService(new UserRepositoryPostgres());
+
+    @FXML
+    public void initialize() {
+        // Check if customer fields are empty
+        BooleanBinding fieldsEmpty = Bindings.isEmpty(customerFirstName.textProperty())
+                .or(Bindings.isEmpty(customerLastName.textProperty()))
+                .or(Bindings.isEmpty(customerEmail.textProperty()))
+                .or(Bindings.isEmpty(customerPassword.textProperty()))
+                .or(Bindings.isEmpty(customerConfrimPassword.textProperty()))
+                .or(Bindings.isEmpty(customerPhone.textProperty()));
+
+        // Check if passwords match
+        BooleanBinding passwordsMismatch = Bindings.notEqual(
+                customerPassword.textProperty(),
+                customerConfrimPassword.textProperty()
+        );
+
+        // Keep sign-up button disabled until fields are filled, passwords match, and policy is agreed to
+        signUp.disableProperty().bind(
+                fieldsEmpty
+                        .or(passwordsMismatch)
+                        .or(customerPolicyCheck.selectedProperty().not())
+        );
+    }
+
+    @FXML
     void applyAction(ActionEvent event) {
 
     }
@@ -116,12 +151,36 @@ public class SignUpController {
 
     @FXML
     void signUpAction(ActionEvent event) {
+        String fullName = customerFirstName.getText().trim() + " " + customerLastName.getText().trim();
 
+        try {
+            authService.signUpCustomer(
+                    customerEmail.getText().trim(),
+                    customerPassword.getText(),
+                    fullName,
+                    customerPhone.getText().trim(),
+                    ""
+            );
+
+            showAlert(Alert.AlertType.INFORMATION, "Registration Successful", "Account created successfully! Please log in.");
+            SceneManager.loadView("Login");
+
+        } catch (AuthenticationException e) {
+            showAlert(Alert.AlertType.ERROR, "Registration Failed", e.getMessage());
+        }
     }
 
     @FXML
     void uploadProofAction(ActionEvent event) {
 
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 
 }

@@ -75,7 +75,7 @@
                         </Label>
                         <ScrollPane hbarPolicy="NEVER" prefHeight="202.0" prefWidth="390.0" stylesheets="@../styleSheets/ScrollPane.css" vbarPolicy="ALWAYS">
                            <content>
-                              <VBox prefHeight="574.0" prefWidth="370.0" spacing="5.0">
+                              <VBox prefHeight="594.0" prefWidth="370.0" spacing="5.0">
                                  <children>
                                     <Label prefHeight="16.0" prefWidth="560.0" style="-fx-font-size: 20;" text="Personal information" />
                                     <TextField fx:id="managerFirstName" promptText="First name" />
@@ -83,6 +83,7 @@
                                     <TextField fx:id="managerEmail" promptText="Email address" />
                                     <PasswordField fx:id="managerPassword" promptText="Password" />
                                     <PasswordField fx:id="managerConfirm" promptText="Confirm Password" />
+                                    <TextField fx:id="managerPhone" layoutX="10.0" layoutY="106.0" promptText="Personal phone number" />
                                     <Label layoutX="10.0" layoutY="10.0" prefHeight="16.0" prefWidth="560.0" style="-fx-font-size: 20;" text="Restaurant information" />
                                     <TextField fx:id="restName" layoutX="10.0" layoutY="39.0" promptText="Restaurant name" />
                                     <TextField fx:id="restPhone" layoutX="10.0" layoutY="232.0" promptText="Restaurant phone number" />

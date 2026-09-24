@@ -1,3 +1,3 @@
-   db.url=jdbc:postgresql://your-host/your-database?sslmode=require
-   db.username=your_username
-   db.password=your_password
+db.url=jdbc:postgresql://ep-holy-waterfall-b5mzbyrz-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+db.username=neondb_owner
+db.password=npg_U3bQAPg2fZSR
