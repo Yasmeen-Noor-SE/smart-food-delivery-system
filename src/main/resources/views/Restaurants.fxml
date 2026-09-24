@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.text.Font?>
+
+
+<BorderPane style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <center>
+      <ScrollPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" stylesheets="@../styleSheets/ScrollPane.css">
+         <content>
+            <TilePane prefHeight="212.0" prefWidth="397.0" />
+         </content>
+      </ScrollPane>
+   </center>
+   <top>
+      <HBox alignment="CENTER" prefHeight="39.0" prefWidth="600.0" spacing="5.0" BorderPane.alignment="CENTER">
+         <children>
+            <Button mnemonicParsing="false" prefHeight="19.0" prefWidth="33.0" text="⌕">
+               <font>
+                  <Font size="11.0" />
+               </font>
+            </Button>
+            <TextField prefHeight="30.0" prefWidth="319.0" promptText="search" />
+         </children>
+      </HBox>
+   </top>
+</BorderPane>

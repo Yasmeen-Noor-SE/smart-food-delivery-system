@@ -1,0 +1,39 @@
+/* Sidebar Container */
+.sidebar {
+    -fx-background-color: #065446;
+    -fx-pref-width: 220px;
+    -fx-padding: 20 10 20 10;
+    -fx-spacing: 8px;
+}
+
+/* Base Navigation Button */
+.sidebar-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #CBD5E1;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER-LEFT;
+    -fx-padding: 10 15 10 15;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+
+/* Hover State */
+.sidebar-btn:hover {
+    -fx-background-color: #3368A0;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Pressed / Active State */
+.sidebar-btn:pressed, .sidebar-btn:selected {
+    -fx-background-color: #3B82F6;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* Sidebar Title / Header Label */
+.sidebar-title {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 15 10;
+}
