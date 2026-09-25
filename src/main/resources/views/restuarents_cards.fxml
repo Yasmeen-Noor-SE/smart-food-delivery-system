@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" styleClass="restaurant-card" stylesheets="@../styleSheets/RestaurantsCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentCardController">
+   <children>
+      <HBox prefHeight="214.0" prefWidth="600.0">
+         <children>
+            <ImageView fx:id="PhotoOfTheRestuarent" fitHeight="221.0" fitWidth="599.0" pickOnBounds="true" preserveRatio="true" />
+         </children>
+      </HBox>
+      <HBox prefHeight="40.0" prefWidth="600.0" styleClass="name-label">
+         <children>
+            <Label fx:id="nameLabel" styleClass="name-label" text="Name" />
+         </children>
+      </HBox>
+      <HBox layoutX="10.0" layoutY="224.0" prefHeight="40.0" prefWidth="600.0">
+         <children>
+            <Label fx:id="CuisineLabel" styleClass="cuisine-label" text="Cuisine" />
+         </children>
+      </HBox>
+      <HBox alignment="BOTTOM_RIGHT" layoutX="10.0" layoutY="264.0" prefHeight="107.0" prefWidth="600.0">
+         <children>
+            <Label fx:id="StatusLabel" styleClass="status-label" text="Status" />
+         </children>
+      </HBox>
+   </children>
+</VBox>
