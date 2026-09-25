@@ -1,4 +1,4 @@
-/* Card Root VBox Style */
+
 .restaurant-card {
     -fx-background-color: #C8DFDB;
     -fx-background-radius: 12px;
@@ -8,24 +8,24 @@
     -fx-spacing: 10px;
     -fx-alignment: center;
     -fx-color-primary: #0b3f73;
-    /* Optional smooth shadow effect */
+
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 8, 0, 0, 4);
 }
 
-/* Mouse Hover State: Slightly darker version of #C8DFDB */
+
 .restaurant-card:hover {
     -fx-background-color: #B2D0CA;
     -fx-text-fill: -fx-color-primary;
 }
 
-/* General Font Settings for Labels inside the card */
+
 .restaurant-card .label {
     -fx-font-family: "Cambria";
 
 }
 
 
-/* Restaurant Name Label */
+
 .name-label {
     -fx-font-size: 35px;
     -fx-font-weight: bold;
@@ -33,7 +33,7 @@
 }
 
 
-/* Cuisine Label */
+
 .cuisine-label {
     -fx-font-size: 20px;
     -fx-text-fill: #3368A0;
@@ -44,7 +44,7 @@
     -fx-padding: 4px 10px;
 }
 
-/* Status Label */
+
 .status-label {
     -fx-font-size: 18px;
     -fx-text-fill: #ffffff;

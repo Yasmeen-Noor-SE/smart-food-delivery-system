@@ -1,0 +1,12 @@
+.card-tile-pane {
+
+    -fx-background-color: transparent;
+
+
+    -fx-hgap: 25px;
+    -fx-vgap: 25px;
+    -fx-padding: 20px;
+
+
+    -fx-alignment: top-center;
+}
