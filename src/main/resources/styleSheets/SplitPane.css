@@ -1,0 +1,19 @@
+/* The divider bar itself */
+.split-pane > .split-pane-divider {
+    -fx-background-color: #2a1d6e; /* Your primary color (or any color you want) */
+    -fx-background-insets: 0;
+    -fx-padding: 0 2px; /* Adjust width/thickness of the line */
+    -fx-border-width: 0;
+}
+
+/* Hover state for the divider */
+.split-pane > .split-pane-divider:hover {
+    -fx-background-color: #3d2b9e; /* Lighter color when hovering */
+}
+
+/* Remove or recolor the small grab dots/lines inside the divider */
+.split-pane > .split-pane-divider > .vertical-grab-ber,
+.split-pane > .split-pane-divider > .horizontal-grab-ber {
+    -fx-padding: 0;
+    -fx-background-color: transparent; /* Makes the small dots invisible */
+}

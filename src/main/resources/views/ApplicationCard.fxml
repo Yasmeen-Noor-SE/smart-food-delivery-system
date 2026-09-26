@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="98.0" prefWidth="387.0" style="-fx-background-color: #9f92e3; -fx-background-radius: 10;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <padding>
+      <Insets left="10.0" right="10.0" top="10.0" />
+   </padding>
+   <children>
+      <Label fx:id="restName" prefHeight="20.0" prefWidth="368.0" style="-fx-font-weight: bold;" text="Restaurant name" textFill="#2a1d6e">
+         <font>
+            <Font name="Cambria" size="25.0" />
+         </font>
+      </Label>
+      <Label fx:id="appliedTime" layoutX="20.0" layoutY="20.0" prefHeight="0.0" prefWidth="368.0" text="Applied time ago" textFill="#2a1d6e">
+         <font>
+            <Font name="Cambria" size="20.0" />
+         </font>
+      </Label>
+   </children>
+</VBox>

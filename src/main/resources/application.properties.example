@@ -1,3 +1,5 @@
 db.url=jdbc:postgresql://ep-holy-waterfall-b5mzbyrz-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 db.username=neondb_owner
 db.password=npg_U3bQAPg2fZSR
+supabase.url=your_supabase_project_url
+supabase.apikey=your_supabase_anon_key
