@@ -1,5 +1,6 @@
 package com.example.smartfooddeliverysystem.service;
 
+import com.example.smartfooddeliverysystem.model.user.User;
 import org.mindrot.jbcrypt.BCrypt;
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.restaurant.RestaurantStatus;
@@ -8,6 +9,8 @@ import com.example.smartfooddeliverysystem.repository.RestaurantRepository;
 import com.example.smartfooddeliverysystem.repository.UserRepository;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 public class RestaurantOnboardingService {
 
@@ -49,5 +52,14 @@ public class RestaurantOnboardingService {
 
     public void rejectApplication(Long restaurantId) {
         restaurantRepository.updateStatus(restaurantId, RestaurantStatus.REJECTED);
+    }
+
+    // add to RestaurantOnboardingService
+    public List<Restaurant> getPendingApplications() {
+        return restaurantRepository.findByStatus(RestaurantStatus.PENDING);
+    }
+
+    public Optional<User> getManagerForRestaurant(Restaurant restaurant) {
+        return userRepository.findById(restaurant.getManagerId());
     }
 }

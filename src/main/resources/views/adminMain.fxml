@@ -5,13 +5,12 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 
-
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.AdminMainController">
    <left>
       <VBox prefHeight="750.0" prefWidth="288.0" style="-fx-background-color: #2a1d6e;" stylesheets="@../styleSheets/AdminSideBar.css" BorderPane.alignment="CENTER">
          <children>
             <Label alignment="CENTER" prefHeight="79.0" prefWidth="306.0" style="-fx-text-fill: #ffffff; -fx-font-size: 25; -fx-font-weight: regular;" text="Admin panel" />
-            <Button fx:id="pendingApplications" mnemonicParsing="false" prefHeight="45.0" prefWidth="477.0" text="Pending applications" />
+            <Button fx:id="pendingApplications" mnemonicParsing="false" onAction="#pendingApplicationsAction" prefHeight="45.0" prefWidth="477.0" text="Pending applications" />
          </children>
       </VBox>
    </left>
