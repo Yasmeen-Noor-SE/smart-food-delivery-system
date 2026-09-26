@@ -6,7 +6,6 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-
 <VBox fx:id="DishCard" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" styleClass="dish-card" stylesheets="@../styleSheets/DishCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
    <children>
       <HBox prefHeight="195.0" prefWidth="600.0">
@@ -24,9 +23,15 @@
             <Label fx:id="DishPrice" prefHeight="24.0" prefWidth="59.0" styleClass="dish-price-label" text="Price" />
          </children>
       </HBox>
-      <HBox alignment="BOTTOM_RIGHT" layoutX="10.0" layoutY="198.0" prefHeight="126.0" prefWidth="600.0">
+      <HBox alignment="CENTER_RIGHT" layoutX="10.0" layoutY="198.0" prefHeight="42.0" prefWidth="569.0" spacing="10.0">
          <children>
-            <Button fx:id="OrderButton" mnemonicParsing="false" styleClass="order-button" text="Order" />
+            <Label styleClass="order-label" text="Order" textFill="#f2eded" />
+            <VBox alignment="CENTER" prefHeight="56.0" prefWidth="30.0" spacing="5.0">
+               <children>
+                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="51.0" styleClass="order-button" text="+" />
+                  <Button mnemonicParsing="false" styleClass="order-button" text="-" />
+               </children>
+            </VBox>
          </children>
       </HBox>
    </children>

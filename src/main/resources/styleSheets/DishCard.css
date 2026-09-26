@@ -32,6 +32,17 @@
     -fx-font-weight: bold;
 }
 
+.order-label {
+    -fx-font-family: "Cambria";
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #ffffff;
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+    -fx-padding: 8px 20px;
+    -fx-cursor: hand;
+}
 .order-button {
     -fx-font-family: "Cambria";
     -fx-font-size: 16px;

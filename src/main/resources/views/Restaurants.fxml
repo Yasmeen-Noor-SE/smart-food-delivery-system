@@ -12,19 +12,19 @@
    <center>
       <ScrollPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="1000.0" stylesheets="@../styleSheets/ScrollPane.css">
          <content>
-            <TilePane prefColumns="3" prefHeight="650.0" prefRows="3" prefWidth="1000.0" stylesheets="@../styleSheets/TilePane.css" />
+            <TilePane fx:id="restaurantTilePane" prefColumns="3" prefHeight="650.0" prefRows="3" prefWidth="1000.0" stylesheets="@../styleSheets/TilePane.css" />
          </content>
       </ScrollPane>
    </center>
    <top>
       <HBox alignment="CENTER" prefHeight="39.0" prefWidth="600.0" spacing="5.0" BorderPane.alignment="CENTER">
          <children>
-            <Button mnemonicParsing="false" prefHeight="19.0" prefWidth="33.0" text="⌕">
+            <Button fx:id="searchButton" mnemonicParsing="false" onAction="#onSearchClicked" prefHeight="19.0" prefWidth="33.0" text="⌕">
                <font>
                   <Font size="11.0" />
                </font>
             </Button>
-            <TextField prefHeight="30.0" prefWidth="319.0" promptText="search" styleClass="text-field" />
+            <TextField fx:id="searchTextField" prefHeight="30.0" prefWidth="319.0" promptText="search" styleClass="text-field" />
          </children>
       </HBox>
    </top>
