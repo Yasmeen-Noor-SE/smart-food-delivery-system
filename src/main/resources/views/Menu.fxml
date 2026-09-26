@@ -23,9 +23,9 @@
       </HBox>
    </top>
    <center>
-      <ScrollPane prefHeight="200.0" prefWidth="200.0" stylesheets="@../styleSheets/ScrollPane.css" BorderPane.alignment="CENTER">
+      <ScrollPane hbarPolicy="NEVER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="650.0" prefWidth="1200.0" stylesheets="@../styleSheets/ScrollPane.css" BorderPane.alignment="CENTER">
          <content>
-            <TilePane prefHeight="615.0" prefWidth="1191.0" stylesheets="@../styleSheets/TilePane.css" />
+            <TilePane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="615.0" prefWidth="1191.0" stylesheets="@../styleSheets/TilePane.css" />
          </content>
       </ScrollPane>
    </center>
