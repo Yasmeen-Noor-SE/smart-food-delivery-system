@@ -20,4 +20,7 @@ public interface RestaurantRepository {
 
     void updateStatus(Long restaurantId, RestaurantStatus newStatus);
 
+    // added for the hidden and displayed restaurants
+    List<Restaurant> findOpenRestaurants();
+
 }

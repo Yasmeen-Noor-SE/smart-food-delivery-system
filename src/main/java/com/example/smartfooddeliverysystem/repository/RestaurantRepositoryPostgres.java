@@ -168,6 +168,26 @@ public class RestaurantRepositoryPostgres implements RestaurantRepository {
         }
     }
 
+    // added to get the opened and the approved resturents
+    @Override
+    public List<Restaurant> findOpenRestaurants() {
+        String sql = "SELECT * FROM restaurants WHERE status = 'APPROVED' AND is_open = true";
+        List<Restaurant> results = new ArrayList<>();
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                results.add(mapRow(rs));
+            }
+            return results;
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find open restaurants", e);
+        }
+    }
+
     private Restaurant mapRow(ResultSet rs) throws SQLException {
         return new Restaurant(
                 rs.getLong("id"),

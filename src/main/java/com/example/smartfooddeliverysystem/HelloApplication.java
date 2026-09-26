@@ -22,3 +22,11 @@ public class HelloApplication extends Application {
         SceneManager.loadView("Login");
     }
 }
+
+//public class HelloApplication extends Application {
+//    @Override
+//    public void start(Stage stage) throws IOException {
+//        SceneManager.setStage(stage);
+//        SceneManager.loadView("Restaurants");
+//    }
+//}
