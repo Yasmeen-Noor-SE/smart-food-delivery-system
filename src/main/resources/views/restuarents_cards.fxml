@@ -1,31 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox fx:id="cardContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onCardClicked" prefHeight="400.0" prefWidth="600.0" styleClass="restaurant-card" stylesheets="@../styleSheets/RestaurantsCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentCardController">
+<VBox fx:id="cardContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onCardClicked" prefHeight="150.0" prefWidth="350.0" styleClass="restaurant-card" stylesheets="@../styleSheets/RestaurantsCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentCardController">
    <children>
-      <HBox prefHeight="214.0" prefWidth="600.0">
+      <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="40.0" prefWidth="348.0">
          <children>
-            <ImageView fx:id="PhotoOfTheRestaurant" fitHeight="221.0" fitWidth="599.0" pickOnBounds="true" preserveRatio="true" />
+            <ImageView fx:id="PhotoOfTheRestaurant" fitHeight="42.0" fitWidth="349.0" pickOnBounds="true" preserveRatio="true" />
          </children>
       </HBox>
-      <HBox prefHeight="40.0" prefWidth="600.0" styleClass="name-label">
+      <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="23.0" prefWidth="310.0" styleClass="name-label">
          <children>
-            <Label fx:id="nameLabel" styleClass="name-label" text="Name" />
+            <Label fx:id="nameLabel" prefHeight="24.0" prefWidth="320.0" styleClass="name-label" text="Name" />
          </children>
       </HBox>
-      <HBox layoutX="10.0" layoutY="224.0" prefHeight="40.0" prefWidth="600.0">
+      <HBox layoutX="10.0" layoutY="224.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" prefHeight="21.0" prefWidth="360.0">
          <children>
-            <Label fx:id="CuisineLabel" styleClass="cuisine-label" text="Cuisine" />
+            <Label fx:id="CuisineLabel" prefHeight="27.0" prefWidth="61.0" styleClass="cuisine-label" text="Cuisine" />
          </children>
       </HBox>
-      <HBox alignment="BOTTOM_RIGHT" layoutX="10.0" layoutY="264.0" prefHeight="107.0" prefWidth="600.0">
+      <HBox alignment="BOTTOM_RIGHT" layoutX="10.0" layoutY="264.0" prefHeight="16.0" prefWidth="334.0">
          <children>
-            <Label fx:id="StatusLabel" styleClass="status-label" text="Status" />
+            <Label fx:id="StatusLabel" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="59.0" styleClass="status-label" text="Status" />
          </children>
       </HBox>
    </children>
+   <padding>
+      <Insets bottom="10.0" left="5.0" right="5.0" top="5.0" />
+   </padding>
 </VBox>

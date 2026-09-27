@@ -22,6 +22,7 @@ public class RestuarentCardController {
     private Consumer<Restaurant> onCardClicked;
 
     public void setData(Restaurant restaurant){
+        this.restaurant = restaurant;
         nameLabel.setText(restaurant.getName() != null ? restaurant.getName() : "Unknown Restaurant");
 
         if (restaurant.isOpen()) {

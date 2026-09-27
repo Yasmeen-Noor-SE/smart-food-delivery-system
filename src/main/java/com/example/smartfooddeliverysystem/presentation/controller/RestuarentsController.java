@@ -92,7 +92,7 @@ public class RestuarentsController {
 
     //  temporary for testing the clicking will be changed when menu is ready
     private void openRestaurantMenu(Restaurant selectedRestaurant) {
-        System.out.println("Opening menu for restaurant: " + selectedRestaurant.getName());
+       System.out.println("Opening menu for restaurant: " + selectedRestaurant.getName());
     }
 
 

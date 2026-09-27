@@ -1,6 +1,6 @@
 /* Sidebar Container */
 .sidebar {
-    -fx-background-color: #065446;
+    -fx-background-color: #3368A0;
     -fx-pref-width: 220px;
     -fx-padding: 20 10 20 10;
     -fx-spacing: 8px;
@@ -8,7 +8,7 @@
 
 /* Base Navigation Button */
 .sidebar-btn {
-    -fx-background-color: transparent;
+    -fx-background-color: #3368A0;
     -fx-text-fill: #CBD5E1;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
@@ -20,7 +20,7 @@
 
 /* Hover State */
 .sidebar-btn:hover {
-    -fx-background-color: #3368A0;
+    -fx-background-color: #457cb4;
     -fx-text-fill: #FFFFFF;
 }
 
