@@ -62,4 +62,19 @@ public class RestaurantOnboardingService {
     public Optional<User> getManagerForRestaurant(Restaurant restaurant) {
         return userRepository.findById(restaurant.getManagerId());
     }
+
+    public Optional<Restaurant> getRestaurantForManager(Long managerId) {
+        return restaurantRepository.findByManagerId(managerId);
+    }
+
+    public void setRestaurantOpen(Long restaurantId, boolean open) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));
+
+        if (restaurant.getStatus() != RestaurantStatus.APPROVED) {
+            throw new IllegalStateException("Cannot change open status until the restaurant is approved");
+        }
+
+        restaurantRepository.setOpen(restaurantId, open);
+    }
 }

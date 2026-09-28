@@ -23,4 +23,6 @@ public interface RestaurantRepository {
     // added for the hidden and displayed restaurants
     List<Restaurant> findOpenRestaurants();
 
+    void setOpen(Long restaurantId, boolean open);
+
 }

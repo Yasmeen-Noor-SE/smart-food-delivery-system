@@ -2,6 +2,7 @@ package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.SceneManager;
+import com.example.smartfooddeliverysystem.presentation.UserSession;
 import com.example.smartfooddeliverysystem.repository.UserRepositoryPostgres;
 import com.example.smartfooddeliverysystem.service.AuthService;
 import com.example.smartfooddeliverysystem.service.AuthenticationException;
@@ -52,7 +53,7 @@ public class LoginController {
     void loginAction(ActionEvent event) {
         try {
             User user = authService.login(email.getText().trim(), password.getText().trim());
-
+            UserSession.setCurrentUser(user);
             switch (user.getRole()) {
                 case CUSTOMER -> SceneManager.loadView("customerMain");
                 case MANAGER -> SceneManager.loadView("managerMain");

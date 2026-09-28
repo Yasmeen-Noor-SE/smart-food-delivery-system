@@ -15,18 +15,18 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Optional;
 
-//public class HelloApplication extends Application {
-//    @Override
-//    public void start(Stage stage) throws IOException {
-//        SceneManager.setStage(stage);
-//        SceneManager.loadView("Login");
-//    }
-//}
-
 public class HelloApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         SceneManager.setStage(stage);
-        SceneManager.loadView("CustomerMain");
+        SceneManager.loadView("Login");
     }
 }
+
+//public class HelloApplication extends Application {
+//    @Override
+//    public void start(Stage stage) throws IOException {
+//        SceneManager.setStage(stage);
+//        SceneManager.loadView("Restaurants");
+//    }
+//}

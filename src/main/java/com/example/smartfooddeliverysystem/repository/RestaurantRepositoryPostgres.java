@@ -206,4 +206,20 @@ public class RestaurantRepositoryPostgres implements RestaurantRepository {
                 rs.getTimestamp("created_at").toLocalDateTime()
         );
     }
+
+    @Override
+    public void setOpen(Long restaurantId, boolean open) {
+        String sql = "UPDATE restaurants SET is_open = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setBoolean(1, open);
+            stmt.setLong(2, restaurantId);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to update restaurant open status", e);
+        }
+    }
 }

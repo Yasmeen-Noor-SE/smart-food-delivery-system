@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="162.0" prefWidth="882.0" style="-fx-background-color: #9f92e3; -fx-background-radius: 10;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.MenuItemCardManagerController">
+   <children>
+      <VBox prefHeight="127.0" prefWidth="430.0">
+         <children>
+            <Label fx:id="itemName" alignment="BOTTOM_LEFT" prefHeight="59.0" prefWidth="415.0" style="-fx-font-size: 25; -fx-font-family: cambria; -fx-font-weight: bold;" text="Item Name here" textFill="#2a1d6e" />
+            <Label fx:id="itemDesc" alignment="TOP_LEFT" prefHeight="50.0" prefWidth="417.0" style="-fx-font-size: 15; -fx-font-family: cambria;" text="item descreption here" textFill="#2a1d6e">
+               <font>
+                  <Font name="Cambria" size="12.0" />
+               </font>
+            </Label>
+            <GridPane>
+               <columnConstraints>
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+               </columnConstraints>
+               <rowConstraints>
+                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+               </rowConstraints>
+               <children>
+                  <Button fx:id="editBtn" mnemonicParsing="false" onAction="#editAction" prefHeight="26.0" prefWidth="157.0" text="edit" />
+                  <Button fx:id="removeBtn" mnemonicParsing="false" onAction="#removeAction" prefHeight="26.0" prefWidth="180.0" text="Remove" GridPane.columnIndex="1" />
+                  <ToggleButton fx:id="availableToggle" mnemonicParsing="false" onAction="#availableToggleAction" prefHeight="26.0" prefWidth="246.0" text="available" GridPane.columnIndex="2" />
+               </children>
+            </GridPane>
+         </children>
+         <padding>
+            <Insets left="10.0" />
+         </padding>
+      </VBox>
+      <Label fx:id="itemPrice" alignment="CENTER" prefHeight="157.0" prefWidth="150.0" style="-fx-font-size: 25; -fx-font-family: cambria; -fx-font-weight: bold;" text="999" textFill="#2a1d6e" />
+      <ImageView fx:id="itemImage" fitHeight="150.0" fitWidth="305.0" pickOnBounds="true" preserveRatio="true">
+         <HBox.margin>
+            <Insets right="10.0" top="10.0" />
+         </HBox.margin></ImageView>
+   </children>
+</HBox>
