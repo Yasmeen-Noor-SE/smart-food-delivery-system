@@ -18,14 +18,14 @@
                   <Font size="11.0" />
                </font>
             </Button>
-            <TextField prefHeight="30.0" prefWidth="320.0" promptText="search" />
+            <TextField fx:id="searchTextField" prefHeight="30.0" prefWidth="320.0" promptText="search" />
          </children>
       </HBox>
    </top>
    <center>
       <ScrollPane fitToWidth="true" hbarPolicy="NEVER" stylesheets="@../styleSheets/ScrollPane.css" vbarPolicy="AS_NEEDED" BorderPane.alignment="CENTER">
          <content>
-            <TilePane fx:id="menuTilePane" hgap="30.0" prefColumns="2" prefTileHeight="200.0" prefTileWidth="420.0" stylesheets="@../styleSheets/TilePane.css" tileAlignment="TOP_CENTER" vgap="25.0">
+            <TilePane fx:id="menuTilePane" hgap="30.0" prefColumns="2" prefTileHeight="200.0" prefTileWidth="470.0" stylesheets="@../styleSheets/TilePane.css" tileAlignment="TOP_CENTER" vgap="25.0">
                <padding>
                   <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                </padding>

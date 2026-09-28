@@ -9,7 +9,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
-
+import javafx.scene.control.TextField;
 import java.io.IOException;
 import java.util.List;
 
@@ -19,7 +19,7 @@ public class MenuController {
 
     @FXML
     private Button backButton;
-
+    @FXML private TextField searchTextField;
     private final MenuItemRepository menuItemRepository = new MenuItemRepositoryPostgres();
     private Runnable onBackCallback;
 

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox fx:id="DishCard" alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="400.0" styleClass="dish-card" stylesheets="@../styleSheets/DishCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DishCardController">
+<VBox fx:id="DishCard" alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="450.0" styleClass="dish-card" stylesheets="@../styleSheets/DishCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DishCardController">
    <children>
       <HBox>
          <children>
@@ -14,7 +15,7 @@
                <children>
                   <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="24.0" prefWidth="215.0">
                      <children>
-                        <Label fx:id="DishName" prefHeight="24.0" prefWidth="229.0" styleClass="dish-name-label" text="Name" />
+                        <Label fx:id="DishName" prefHeight="24.0" prefWidth="221.0" styleClass="dish-name-label" text="Name" />
                      </children>
                   </HBox>
                   <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="20.0" prefWidth="171.0">
@@ -32,10 +33,13 @@
             </VBox>
             <HBox prefHeight="163.0" prefWidth="121.0">
                <children>
-                  <ImageView fx:id="dishImage" fitHeight="192.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true" />
+                  <ImageView fx:id="dishImage" fitHeight="192.0" fitWidth="171.0" pickOnBounds="true" preserveRatio="true" />
                </children>
             </HBox>
          </children>
       </HBox>
    </children>
+   <padding>
+      <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+   </padding>
 </VBox>
