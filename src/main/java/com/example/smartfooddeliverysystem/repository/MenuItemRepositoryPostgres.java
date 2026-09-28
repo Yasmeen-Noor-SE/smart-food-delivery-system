@@ -151,4 +151,26 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
                 rs.getTimestamp("created_at").toLocalDateTime()
         );
     }
+
+
+    @Override
+    public List<MenuItem> findAvailableByRestaurantId(Long restaurantId) {
+        String sql = "SELECT * FROM menu_items WHERE restaurant_id = ? AND is_active = true AND is_available = true ORDER BY created_at";
+        List<MenuItem> results = new ArrayList<>();
+
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setLong(1, restaurantId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    results.add(mapRow(rs));
+                }
+            }
+            return results;
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to find available menu items by restaurant", e);
+        }
+    }
 }

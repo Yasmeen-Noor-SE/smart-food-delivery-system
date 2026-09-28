@@ -6,32 +6,35 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox fx:id="DishCard" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" styleClass="dish-card" stylesheets="@../styleSheets/DishCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<VBox fx:id="DishCard" alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="400.0" styleClass="dish-card" stylesheets="@../styleSheets/DishCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DishCardController">
    <children>
-      <HBox prefHeight="195.0" prefWidth="600.0">
+      <HBox>
          <children>
-            <ImageView fx:id="DishImage" fitHeight="185.0" fitWidth="600.0" pickOnBounds="true" preserveRatio="true" />
-         </children>
-      </HBox>
-      <HBox prefHeight="85.0" prefWidth="600.0">
-         <children>
-            <Label fx:id="DishName" styleClass="dish-name-label" text="Name" />
-         </children>
-      </HBox>
-      <HBox layoutX="10.0" layoutY="160.0" prefHeight="55.0" prefWidth="600.0">
-         <children>
-            <Label fx:id="DishPrice" prefHeight="24.0" prefWidth="59.0" styleClass="dish-price-label" text="Price" />
-         </children>
-      </HBox>
-      <HBox alignment="CENTER_RIGHT" layoutX="10.0" layoutY="198.0" prefHeight="42.0" prefWidth="569.0" spacing="10.0">
-         <children>
-            <Label styleClass="order-label" text="Order" textFill="#f2eded" />
-            <VBox alignment="CENTER" prefHeight="56.0" prefWidth="30.0" spacing="5.0">
+            <VBox alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="190.0" prefWidth="255.0" spacing="20.0">
                <children>
-                  <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="51.0" styleClass="order-button" text="+" />
-                  <Button mnemonicParsing="false" styleClass="order-button" text="-" />
+                  <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="24.0" prefWidth="215.0">
+                     <children>
+                        <Label fx:id="DishName" prefHeight="24.0" prefWidth="229.0" styleClass="dish-name-label" text="Name" />
+                     </children>
+                  </HBox>
+                  <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="20.0" prefWidth="171.0">
+                     <children>
+                        <Label fx:id="DishPrice" prefHeight="9.0" prefWidth="59.0" styleClass="dish-price-label" text="Price" />
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER_RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="43.0" prefWidth="105.0" spacing="10.0">
+                     <children>
+                        <Button fx:id="addButton" mnemonicParsing="false" prefHeight="36.0" prefWidth="33.0" styleClass="order-button" text="+" />
+                        <Button fx:id="removeButton" mnemonicParsing="false" prefHeight="36.0" prefWidth="29.0" styleClass="order-button" text="-" />
+                     </children>
+                  </HBox>
                </children>
             </VBox>
+            <HBox prefHeight="163.0" prefWidth="121.0">
+               <children>
+                  <ImageView fx:id="dishImage" fitHeight="192.0" fitWidth="124.0" pickOnBounds="true" preserveRatio="true" />
+               </children>
+            </HBox>
          </children>
       </HBox>
    </children>

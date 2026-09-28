@@ -19,4 +19,6 @@ public interface MenuItemRepository {
 
     void softDelete(Long id);
 
+    List<MenuItem> findAvailableByRestaurantId(Long restaurantId);
+
 }

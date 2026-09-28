@@ -9,6 +9,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 
+import java.util.function.Consumer;
 import java.io.IOException;
 import java.util.List;
 
@@ -23,6 +24,11 @@ public class RestuarentsController {
     private Button searchButton;
 
     private RestaurantCatalogService restaurantCatalogService;
+
+    private Consumer<Restaurant> onRestaurantSelectedHandler;
+    public void setOnRestaurantSelected(Consumer<Restaurant> handler) {
+        this.onRestaurantSelectedHandler = handler;
+    }
 
     @FXML
     public void initialize() {
@@ -77,8 +83,12 @@ public class RestuarentsController {
 
 
                     cardController.setOnCardClicked(selectedRestaurant -> {
-                        openRestaurantMenu(selectedRestaurant);
+                        if (onRestaurantSelectedHandler != null) {
+                            onRestaurantSelectedHandler.accept(selectedRestaurant);
+                        }
                     });
+
+
 
                     restaurantTilePane.getChildren().add(cardNode);
 
@@ -90,10 +100,11 @@ public class RestuarentsController {
     }
 
 
-    //  temporary for testing the clicking will be changed when menu is ready
-    private void openRestaurantMenu(Restaurant selectedRestaurant) {
-       System.out.println("Opening menu for restaurant: " + selectedRestaurant.getName());
-    }
+//    //  temporary for testing the clicking will be changed when menu is ready
+//    private void openRestaurantMenu(Restaurant selectedRestaurant) {
+////       System.out.println("Opening menu for restaurant: " + selectedRestaurant.getName());
+//
+//    }
 
 
 

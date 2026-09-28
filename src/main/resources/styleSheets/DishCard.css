@@ -6,7 +6,7 @@
     -fx-cursor: hand;
     -fx-padding: 15px;
     -fx-spacing: 10px;
-    -fx-alignment: center;
+    -fx-alignment: center_left;
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 8, 0, 0, 4);
 }
 
@@ -22,19 +22,19 @@
 
 
 .dish-name-label {
-    -fx-font-size: 35px;
+    -fx-font-size: 20px;
     -fx-font-weight: bold;
 }
 
 
 .dish-price-label {
-    -fx-font-size: 20px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
 }
 
 .order-label {
     -fx-font-family: "Cambria";
-    -fx-font-size: 16px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-background-color: #ffffff;
     -fx-text-fill: #ffffff;
@@ -45,7 +45,7 @@
 }
 .order-button {
     -fx-font-family: "Cambria";
-    -fx-font-size: 16px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-background-color: #3368A0;
     -fx-text-fill: #ffffff;
