@@ -25,12 +25,12 @@
                   <Font name="Cambria" size="20.0" />
                </font>
             </Label>
-            <TextField fx:id="email" promptText="email address">
+            <TextField fx:id="email" promptText="email address" style="-fx-font-size: 15;">
                <font>
                   <Font name="Arial" size="15.0" />
                </font>
             </TextField>
-            <PasswordField fx:id="password" promptText="Password" style="-fx-background-radius: 5;">
+            <PasswordField fx:id="password" promptText="Password" style="-fx-background-radius: 5; -fx-font-size: 15;">
                <font>
                   <Font size="15.0" />
                </font>

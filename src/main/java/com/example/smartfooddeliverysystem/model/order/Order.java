@@ -1,0 +1,74 @@
+package com.example.smartfooddeliverysystem.model.order;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+public class Order {
+
+    private Long id;
+    private Long customerId;
+    private Long restaurantId;
+    private OrderStatus status;
+    private String deliveryAddress;
+    private double deliveryLatitude;
+    private double deliveryLongitude;
+    private BigDecimal totalAmount;
+    private LocalDateTime createdAt;
+    private List<OrderItem> items;
+
+    public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
+                 String deliveryAddress, double deliveryLatitude, double deliveryLongitude,
+                 BigDecimal totalAmount, LocalDateTime createdAt, List<OrderItem> items) {
+        this.id = id;
+        this.customerId = customerId;
+        this.restaurantId = restaurantId;
+        this.status = status;
+        this.deliveryAddress = deliveryAddress;
+        this.deliveryLatitude = deliveryLatitude;
+        this.deliveryLongitude = deliveryLongitude;
+        this.totalAmount = totalAmount;
+        this.createdAt = createdAt;
+        this.items = items;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getCustomerId() {
+        return customerId;
+    }
+
+    public Long getRestaurantId() {
+        return restaurantId;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public String getDeliveryAddress() {
+        return deliveryAddress;
+    }
+
+    public double getDeliveryLatitude() {
+        return deliveryLatitude;
+    }
+
+    public double getDeliveryLongitude() {
+        return deliveryLongitude;
+    }
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public List<OrderItem> getItems() {
+        return items;
+    }
+}
