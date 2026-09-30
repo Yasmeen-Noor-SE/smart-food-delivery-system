@@ -1,0 +1,84 @@
+/* ==========================================================================
+   SplitPane Root Container Styling
+   ========================================================================== */
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* ==========================================================================
+   Divider (The Grabber / Separator Bar)
+   ========================================================================== */
+.split-pane > .split-pane-divider {
+    -fx-background-color: #3368A0;
+    -fx-padding: 0 3px 0 3px;      /* Width/thickness of divider handle */
+    -fx-border-color: transparent;
+    -fx-cursor: h-resize;
+}
+
+/* Hover & Pressed States for the Divider */
+.split-pane > .split-pane-divider:hover {
+    -fx-background-color: #457cb4; /* Slightly darker on hover */
+}
+
+.split-pane > .split-pane-divider:pressed {
+    -fx-background-color: #0b3f73; /* Dark teal when clicking/dragging */
+}
+
+/* Optional vertical grip line inside the divider */
+.split-pane > .split-pane-divider > .grabber {
+    -fx-background-color: #0b3f73;
+    -fx-background-radius: 2px;
+    -fx-padding: 15px 1px 15px 1px;
+}
+
+/* ==========================================================================
+   Order Details Sidebar Styling
+   ========================================================================== */
+.order-sidebar-container {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E0E0E0;
+    -fx-border-width: 0 0 0 1px; /* Subtle 1px left border */
+}
+
+/* Header bar inside Order Details */
+.order-header-box {
+    -fx-background-color: #0b3f73; /* Dark premium header */
+    -fx-background-radius: 8px 8px 0px 0px;
+    -fx-alignment: center;
+    -fx-padding: 12px 15px;
+}
+
+/* Label text inside header bar */
+.order-header-title {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-family: "Cambria", "Segoe UI", sans-serif;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.button {
+
+    -fx-text-fill: #ffffff;
+
+    /* Clean UI sans-serif font */
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-weight: bold;
+
+    /* Unified radius */
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+
+    /* Dynamic padding keeps sizes fluid without hardcoding dimensions */
+    -fx-padding: 0.6em 1.2em;
+
+    /* Prevents layout shift/shrinking during interactions */
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+/* Hover State (Lighter & Matte) */
+.button:hover {
+    -fx-background-color: -fx-color-button-hover;
+    -fx-cursor: hand;
+}

@@ -12,7 +12,7 @@
          <content>
             <VBox maxWidth="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="192.0" style="-fx-background-color: 0bf73;" styleClass="sidebar" stylesheets="@../styleSheets/sidebar.css">
                <children>
-                  <Button id="HomeScreenCustomer" fx:id="HomeScreenCustomer" mnemonicParsing="false" prefHeight="40.0" prefWidth="176.0" styleClass="sidebar-btn" text="Home Screen">
+                  <Button id="HomeScreenCustomer" fx:id="HomeScreenCustomer" mnemonicParsing="false" onAction="#handleHomeScreenAction" prefHeight="40.0" prefWidth="176.0" styleClass="sidebar-btn" text="Home Screen">
                      <font>
                         <Font size="20.0" />
                      </font>

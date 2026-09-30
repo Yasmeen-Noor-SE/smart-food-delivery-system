@@ -1,6 +1,7 @@
 package com.example.smartfooddeliverysystem.presentation;
 
 import com.example.smartfooddeliverysystem.model.user.User;
+import com.example.smartfooddeliverysystem.service.CartService;
 
 public final class UserSession {
 
@@ -10,6 +11,10 @@ public final class UserSession {
     }
 
     public static void setCurrentUser(User user) {
+        // clear active cart when a new user logs in to prevent cart contamination
+        if (currentUser != null && !currentUser.equals(user)) {
+            CartService.getInstance().clearCart();
+        }
         currentUser = user;
     }
 
@@ -21,6 +26,8 @@ public final class UserSession {
     }
 
     public static void clear() {
+
         currentUser = null;
+        CartService.getInstance().clearCart();
     }
 }

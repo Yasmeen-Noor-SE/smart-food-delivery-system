@@ -41,14 +41,14 @@ public class customerMainController {
     }
     private void loadMenuView(Restaurant selectedRestaurant) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/Menu.fxml"));
-            Parent menuView = loader.load();
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerMenuOrder.fxml"));
+            Parent orderView = loader.load();
 
-            MenuController menuController = loader.getController();
-            menuController.loadMenuForRestaurant(selectedRestaurant);
-            menuController.setOnBackCallback(this::loadRestaurantsView);
+            CustomerMenuOrderController controller = loader.getController();
+            controller.initializeData(selectedRestaurant);
 
-            mainBorderPane.setCenter(menuView);
+
+            mainBorderPane.setCenter(orderView);
         } catch (IOException e) {
             e.printStackTrace();
         }

@@ -11,49 +11,90 @@ import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.TextField;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 public class MenuController {
     @FXML
     private TilePane menuTilePane;
 
-    @FXML
-    private Button backButton;
-    @FXML private TextField searchTextField;
-    private final MenuItemRepository menuItemRepository = new MenuItemRepositoryPostgres();
-    private Runnable onBackCallback;
 
-    public void setOnBackCallback(Runnable onBackCallback) {
-        this.onBackCallback = onBackCallback;
+    @FXML
+    private TextField searchTextField;
+    private final MenuItemRepository menuItemRepository = new MenuItemRepositoryPostgres();
+    //private Runnable onBackCallback;
+    private BiConsumer<MenuItem, Integer> onQuantityChangedListener;
+    private List<MenuItem> allMenuItems = new ArrayList<>();
+
+    @FXML
+    public void initialize() {
+        if (searchTextField != null) {
+            searchTextField.textProperty().addListener((observable, oldValue, newValue) -> {
+                filterMenuItems(newValue);
+            });
+        }
     }
 
+    //  Preserved original method signature for backward compatibility
     public void loadMenuForRestaurant(Restaurant restaurant) {
-        if (menuTilePane != null) {
-            menuTilePane.getChildren().clear();
+        loadMenuForRestaurant(restaurant, null);
+    }
+    public void loadMenuForRestaurant(Restaurant restaurant, BiConsumer<MenuItem, Integer> listener) {
+        if (restaurant == null || menuTilePane == null) return;
 
 
-            List<MenuItem> items = menuItemRepository.findAvailableByRestaurantId(restaurant.getId());
+        this.onQuantityChangedListener = listener;
+        this.allMenuItems = menuItemRepository.findAvailableByRestaurantId(restaurant.getId());
 
-            for (MenuItem item : items) {
-                try {
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/DishCard.fxml"));
-                    VBox dishCardNode = loader.load();
+        renderMenuItems(allMenuItems);
+    }
+    @FXML
+    private void onSearchClicked(ActionEvent event) {
+        if (searchTextField != null) {
+            filterMenuItems(searchTextField.getText());
+        }
+    }
 
-                    DishCardController cardController = loader.getController();
-                    cardController.setData(item);
+    private void filterMenuItems(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            renderMenuItems(allMenuItems);
+            return;
+        }
 
-                    menuTilePane.getChildren().add(dishCardNode);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+        String lowerCaseQuery = query.trim().toLowerCase();
+        List<MenuItem> filteredList = new ArrayList<>();
+
+        for (MenuItem item : allMenuItems) {
+            if (item.getName() != null && item.getName().toLowerCase().contains(lowerCaseQuery)) {
+                filteredList.add(item);
+            }
+        }
+        renderMenuItems(filteredList);
+    }
+
+    private void renderMenuItems(List<MenuItem> items) {
+        if (menuTilePane == null) return;
+
+        menuTilePane.getChildren().clear();
+
+        for (MenuItem item : items) {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/DishCard.fxml"));
+                VBox dishCardNode = loader.load();
+
+                DishCardController cardController = loader.getController();
+                cardController.setData(item, onQuantityChangedListener);
+
+
+                menuTilePane.getChildren().add(dishCardNode);
+            } catch (IOException e) {
+                e.printStackTrace();
             }
         }
     }
-
-    @FXML
-    private void onBackClicked(ActionEvent event) {
-        if (onBackCallback != null) {
-            onBackCallback.run();
-        }
+    public void resetAllQuantities() {
+        renderMenuItems(allMenuItems);
     }
+
 }
