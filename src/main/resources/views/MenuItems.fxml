@@ -36,7 +36,7 @@
                   <Button fx:id="newItemBtn" mnemonicParsing="false" onAction="#newItemAction" prefHeight="26.0" prefWidth="141.0" text="Add new item" />
                </children>
             </HBox>
-            <ScrollPane>
+            <ScrollPane hbarPolicy="NEVER" stylesheets="@../styleSheets/PurpleScrollPane.css">
                <content>
                   <VBox fx:id="itemsContainer" prefHeight="675.0" prefWidth="891.0" spacing="10.0">
                      <padding>

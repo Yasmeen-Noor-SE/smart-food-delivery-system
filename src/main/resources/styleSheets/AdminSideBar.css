@@ -1,114 +1,126 @@
 /* Core Root Styling */
 .root {
-    /* Global Font Setting */
-    -fx-font-family: "Cambria";
+    /* Global Font Setting (Modern Sans-Serif) */
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
     -fx-font-size: 14px;
 
-    /* Global Text Color Base */
-    -fx-text-background-color: white;
+    /* Global Color Palette */
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
 }
 
 /* ==========================================================================
-   BUTTONS
+   SIDEBAR & HEADER LABELS
    ========================================================================== */
 
-.button {
-    -fx-background-color: #2a1d6e;
-    -fx-text-fill: white;
-    -fx-font-family: "Cambria";
-    -fx-font-size: 20px;
-    -fx-padding: 10px 20px;
-    -fx-background-radius: 4px;
-    -fx-background-insets: 0;
-    -fx-border-width: 0;
-    -fx-cursor: hand;
+/* Header / Title Label in Sidebar */
+.sidebar-title {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-padding: 20px 0 10px 0;
 }
-
-/* Hover State - Lighter Shade */
-.button:hover {
-    -fx-background-color: #3d2b9e;
-}
-
-/* Pressed/Clicked State - Darker Shade */
-.button:pressed {
-    -fx-background-color: #1a1245;
-}
-
-/* Focused State - Remove Default Border/Outline */
-.button:focused {
-    -fx-background-insets: 0;
-    -fx-border-width: 0;
-}
-
-/* ==========================================================================
-   LABELS & TEXT
-   ========================================================================== */
 
 .label {
-    -fx-text-fill: white;
-    -fx-font-family: "Cambria";
+    -fx-text-fill: #ffffff;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
 }
 
 .text {
-    -fx-fill: white;
-    -fx-font-family: "Cambria";
+    -fx-fill: #ffffff;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
 }
 
 /* ==========================================================================
-   FORM CONTROLS & INPUTS (NO BORDERS)
+   NAVIGATION BUTTONS
    ========================================================================== */
 
-/* Text Fields & Areas */
+.button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #d1caee;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 15px;
+    -fx-font-weight: semi-bold;
+    -fx-alignment: CENTER-LEFT;
+    -fx-padding: 12px 24px;
+    -fx-background-radius: 8px;
+    -fx-margin: 4px 12px;
+    -fx-cursor: hand;
+}
+
+/* Hover State - Soft Highlight */
+.button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-text-fill: #ffffff;
+}
+
+/* Pressed State */
+.button:pressed {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-text-fill: #ffffff;
+}
+
+/* Active / Selected Sidebar Button Class */
+.button.active-nav {
+    -fx-background-color: #3d2b9e;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+
+/* ==========================================================================
+   FORM CONTROLS & INPUTS
+   ========================================================================== */
+
 .text-field, .text-area {
-    -fx-background-color: #1a1a24;
-    -fx-text-fill: white;
-    -fx-prompt-text-fill: #a0a0a0;
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #2a1d6e;
+    -fx-prompt-text-fill: #8e8aa7;
     -fx-highlight-fill: #3d2b9e;
-    -fx-highlight-text-fill: white;
-    -fx-border-width: 0;
-    -fx-background-insets: 0;
-    -fx-background-radius: 4px;
+    -fx-highlight-text-fill: #ffffff;
+    -fx-border-color: #dcd8f0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 8px 12px;
 }
 
 .text-field:focused, .text-area:focused {
-    -fx-border-width: 0;
-    -fx-background-insets: 0;
+    -fx-border-color: #2a1d6e;
+    -fx-border-width: 1.5px;
 }
 
 /* CheckBoxes & RadioButtons */
 .check-box, .radio-button {
-    -fx-text-fill: white;
-    -fx-font-family: "Cambria";
+    -fx-text-fill: #ffffff;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
 }
 
 .check-box .box, .radio-button .radio {
-    -fx-background-color: #1a1a24;
-    -fx-border-width: 0;
-    -fx-background-insets: 0;
-    -fx-background-radius: 3px;
+    -fx-background-color: #1a1245;
+    -fx-border-color: #3d2b9e;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
 }
 
 .check-box:selected .mark, .radio-button:selected .dot {
-    -fx-background-color: white;
+    -fx-background-color: #ffffff;
 }
 
 /* ChoiceBox & ComboBox */
 .combo-box, .choice-box {
     -fx-background-color: #2a1d6e;
-    -fx-mark-color: white;
+    -fx-mark-color: #ffffff;
     -fx-border-width: 0;
-    -fx-background-insets: 0;
+    -fx-background-radius: 6px;
 }
 
 .combo-box .list-cell, .choice-box .list-cell {
-    -fx-text-fill: white;
+    -fx-text-fill: #ffffff;
 }
 
 .combo-box-popup .list-view {
     -fx-background-color: #1a1245;
-    -fx-border-width: 0;
+    -fx-background-radius: 6px;
 }
 
 .combo-box-popup .list-cell:hover {
@@ -116,7 +128,7 @@
 }
 
 /* ==========================================================================
-   CONTAINERS & PANES
+   SCROLL BARS & CONTAINERS
    ========================================================================== */
 
 .scroll-pane, .scroll-pane > .viewport {
@@ -126,15 +138,13 @@
 
 .scroll-bar:vertical, .scroll-bar:horizontal {
     -fx-background-color: transparent;
-    -fx-border-width: 0;
 }
 
 .scroll-bar .thumb {
-    -fx-background-color: #2a1d6e;
-    -fx-background-radius: 4px;
-    -fx-border-width: 0;
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-background-radius: 8px;
 }
 
 .scroll-bar .thumb:hover {
-    -fx-background-color: #3d2b9e;
+    -fx-background-color: rgba(255, 255, 255, 0.4);
 }

@@ -1,0 +1,47 @@
+/* ==========================================================================
+   EDIT & REMOVE ACTION BUTTONS
+   ========================================================================== */
+
+/* Shared base properties */
+.btn-edit,
+.btn-remove {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-padding: 7px 18px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+
+/* --------------------------------------------------------------------------
+   EDIT BUTTON (Modern Soft Blue)
+   -------------------------------------------------------------------------- */
+.btn-edit {
+    -fx-background-color: #5C6BC0; /* Soft Indigo/Blue that complements purple */
+}
+
+.btn-edit:hover {
+    -fx-background-color: #3F51B5; /* Darker blue on hover */
+}
+
+.btn-edit:pressed {
+    -fx-background-color: #303F9F; /* Deep blue when clicked */
+}
+
+/* --------------------------------------------------------------------------
+   REMOVE BUTTON (Soft Crimson / Danger Red)
+   -------------------------------------------------------------------------- */
+.btn-remove {
+    -fx-background-color: #E53935; /* Crisp red */
+}
+
+.btn-remove:hover {
+    -fx-background-color: #C62828; /* Darker red on hover */
+}
+
+.btn-remove:pressed {
+    -fx-background-color: #B71C1C; /* Deep red when clicked */
+}

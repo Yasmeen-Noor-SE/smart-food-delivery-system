@@ -1,0 +1,67 @@
+/* ==========================================================================
+   SCROLL PANE & SCROLL BAR (PURPLE THEME)
+   ========================================================================== */
+
+/* Main ScrollPane background transparency */
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ScrollBar base track width/height */
+.scroll-bar:vertical {
+    -fx-pref-width: 10px;
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 10px;
+    -fx-background-color: transparent;
+}
+
+/* Track (The background channel) */
+.scroll-bar:vertical .track,
+.scroll-bar:horizontal .track {
+    -fx-background-color: rgba(42, 29, 110, 0.08); /* Very soft purple tint */
+    -fx-background-radius: 5px;
+}
+
+/* Thumb (The draggable handle) */
+.scroll-bar:vertical .thumb,
+.scroll-bar:horizontal .thumb {
+    -fx-background-color:  #9f92e3; /* Primary accent purple */
+    -fx-background-radius: 5px;
+    -fx-background-insets: 1px;
+}
+
+/* Thumb Hover State */
+.scroll-bar:vertical .thumb:hover,
+.scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: #2a1d6e; /* Darker primary purple */
+    -fx-cursor: hand;
+}
+
+/* Thumb Click / Drag State */
+.scroll-bar:vertical .thumb:pressed,
+.scroll-bar:horizontal .thumb:pressed {
+    -fx-background-color: #1a1245; /* Deepest purple shade */
+}
+
+/* Hide increment/decrement arrow buttons for a clean, modern look */
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-shape: none;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: none;
+    -fx-padding: 0;
+}
+
+/* Corner junction where horizontal and vertical scrollbars meet */
+.scroll-pane > .corner {
+    -fx-background-color: transparent;
+}

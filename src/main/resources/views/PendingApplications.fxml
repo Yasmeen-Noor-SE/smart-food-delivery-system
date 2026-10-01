@@ -20,14 +20,14 @@
          <items>
             <VBox prefHeight="749.0" prefWidth="415.0">
                <children>
-                  <Label prefHeight="83.0" prefWidth="368.0" text="Pending applications" textFill="#2a1d6e">
+                  <Label prefHeight="83.0" prefWidth="368.0" style="-fx-font-size: 25; -fx-font-weight: bold;" text="Pending applications" textFill="#2a1d6e">
                      <font>
                         <Font name="Cambria" size="25.0" />
                      </font>
                   </Label>
-                  <ScrollPane prefHeight="673.0" prefWidth="391.0" stylesheets="@../styleSheets/ScrollPane.css">
+                  <ScrollPane prefHeight="673.0" prefWidth="391.0" stylesheets="@../styleSheets/PurpleScrollPane.css">
                      <content>
-                        <VBox fx:id="ApplicationCardContainer" prefHeight="678.0" prefWidth="390.0" spacing="5.0" />
+                        <VBox fx:id="ApplicationCardContainer" prefHeight="659.0" prefWidth="390.0" spacing="5.0" />
                      </content>
                   </ScrollPane>
                </children>
@@ -35,7 +35,7 @@
                   <Insets left="10.0" right="10.0" />
                </padding>
             </VBox>
-            <ScrollPane fx:id="detailsScrollPane" prefHeight="831.0" prefWidth="456.0">
+            <ScrollPane fx:id="detailsScrollPane" hbarPolicy="NEVER" prefHeight="831.0" prefWidth="456.0" stylesheets="@../styleSheets/PurpleScrollPane.css">
                <content>
                   <VBox fx:id="detailsContainer" prefHeight="1138.0" prefWidth="463.0" spacing="10.0">
                      <children>
@@ -44,7 +44,7 @@
                               <Insets />
                            </VBox.margin>
                            <children>
-                              <Label fx:id="RestNameTop" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold;" text="Restaurant name" textFill="#2a1d6e">
+                              <Label fx:id="RestNameTop" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 25;" text="Restaurant name" textFill="#2a1d6e">
                                  <font>
                                     <Font name="Cambria" size="25.0" />
                                  </font>
@@ -53,7 +53,7 @@
                         </VBox>
                         <VBox layoutX="20.0" layoutY="20.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="309.0" prefWidth="441.0" spacing="5.0" style="-fx-background-color: #9f92e3; -fx-background-radius: 10;">
                            <children>
-                              <Label alignment="CENTER" prefHeight="40.0" prefWidth="420.0" style="-fx-font-weight: bold;" text="Manager information" textFill="#2a1d6e">
+                              <Label alignment="CENTER" prefHeight="40.0" prefWidth="420.0" style="-fx-font-weight: bold; -fx-font-size: 25;" text="Manager information" textFill="#2a1d6e">
                                  <font>
                                     <Font name="Cambria" size="25.0" />
                                  </font>
@@ -69,22 +69,22 @@
                                     <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                                  </rowConstraints>
                                  <children>
-                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold;" text="First name" textFill="#2a1d6e">
+                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 20;" text="First name" textFill="#2a1d6e">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="managerFirstName" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular;" text="NAME" textFill="#2a1d6e" GridPane.rowIndex="1">
+                                    <Label fx:id="managerFirstName" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular; -fx-font-size: 20;" text="NAME" textFill="#2a1d6e" GridPane.rowIndex="1">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
                                     </Label>
-                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold;" text="Last name" textFill="#2a1d6e" GridPane.rowIndex="2">
+                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 20;" text="Last name" textFill="#2a1d6e" GridPane.rowIndex="2">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="managerLastName" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular;" text="NAME" textFill="#2a1d6e" GridPane.rowIndex="3">
+                                    <Label fx:id="managerLastName" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular; -fx-font-size: 20;" text="NAME" textFill="#2a1d6e" GridPane.rowIndex="3">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
@@ -100,12 +100,12 @@
                                     <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                                  </rowConstraints>
                                  <children>
-                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold;" text="Email address" textFill="#2a1d6e">
+                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 20;" text="Email address" textFill="#2a1d6e">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="managerEmail" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular;" text="example@email.com" textFill="#2a1d6e" GridPane.rowIndex="1">
+                                    <Label fx:id="managerEmail" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular; -fx-font-size: 20;" text="example@email.com" textFill="#2a1d6e" GridPane.rowIndex="1">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
@@ -121,12 +121,12 @@
                                     <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                                  </rowConstraints>
                                  <children>
-                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold;" text="Phone number" textFill="#2a1d6e">
+                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 20;" text="Phone number" textFill="#2a1d6e">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="managerPhone" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular;" text="0590000000" textFill="#2a1d6e" GridPane.rowIndex="1">
+                                    <Label fx:id="managerPhone" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular; -fx-font-size: 20;" text="0590000000" textFill="#2a1d6e" GridPane.rowIndex="1">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
@@ -140,7 +140,7 @@
                         </VBox>
                         <VBox layoutX="20.0" layoutY="108.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="670.0" prefWidth="442.0" spacing="5.0" style="-fx-background-color: #9f92e3; -fx-background-radius: 10;">
                            <children>
-                              <Label alignment="CENTER" prefHeight="40.0" prefWidth="420.0" style="-fx-font-weight: bold;" text="Restaurant information" textFill="#2a1d6e">
+                              <Label alignment="CENTER" prefHeight="40.0" prefWidth="420.0" style="-fx-font-weight: bold; -fx-font-size: 25;" text="Restaurant information" textFill="#2a1d6e">
                                  <font>
                                     <Font name="Cambria" size="25.0" />
                                  </font>
@@ -154,12 +154,12 @@
                                     <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                                  </rowConstraints>
                                  <children>
-                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold;" text="Restaurant name" textFill="#2a1d6e">
+                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 20;" text="Restaurant name" textFill="#2a1d6e">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="restNameDetails" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular;" text="NAME" textFill="#2a1d6e" GridPane.rowIndex="1">
+                                    <Label fx:id="restNameDetails" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular; -fx-font-size: 20;" text="NAME" textFill="#2a1d6e" GridPane.rowIndex="1">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
@@ -175,12 +175,12 @@
                                     <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                                  </rowConstraints>
                                  <children>
-                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold;" text="Restaurant phone number" textFill="#2a1d6e">
+                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 20;" text="Restaurant phone number" textFill="#2a1d6e">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="restPhone" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular;" text="059999999" textFill="#2a1d6e" GridPane.rowIndex="1">
+                                    <Label fx:id="restPhone" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular; -fx-font-size: 20;" text="059999999" textFill="#2a1d6e" GridPane.rowIndex="1">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
@@ -196,12 +196,12 @@
                                     <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                                  </rowConstraints>
                                  <children>
-                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold;" text="Location" textFill="#2a1d6e">
+                                    <Label prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 20;" text="Location" textFill="#2a1d6e">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="restLocation" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular;" text="City , street" textFill="#2a1d6e" GridPane.rowIndex="1">
+                                    <Label fx:id="restLocation" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: regular; -fx-font-size: 20;" text="City , street" textFill="#2a1d6e" GridPane.rowIndex="1">
                                        <font>
                                           <Font name="Cambria" size="20.0" />
                                        </font>
@@ -209,7 +209,7 @@
                                  </children>
                               </GridPane>
                               <WebView fx:id="locationView" prefHeight="323.0" prefWidth="422.0" />
-                              <Label prefHeight="59.0" prefWidth="422.0" style="-fx-font-weight: bold;" text="Business proof" textFill="#2a1d6e">
+                              <Label prefHeight="59.0" prefWidth="422.0" style="-fx-font-weight: bold; -fx-font-size: 20;" text="Business proof" textFill="#2a1d6e">
                                  <font>
                                     <Font name="Cambria" size="20.0" />
                                  </font>
@@ -220,7 +220,7 @@
                               <Insets left="10.0" right="10.0" />
                            </padding>
                         </VBox>
-                        <GridPane>
+                        <GridPane hgap="5.0" stylesheets="@../styleSheets/ActionButtons.css">
                            <columnConstraints>
                               <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                               <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
@@ -229,8 +229,8 @@
                               <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                            </rowConstraints>
                            <children>
-                              <Button fx:id="approveBtn" mnemonicParsing="false" onAction="#approveAction" prefHeight="26.0" prefWidth="286.0" text="Approve" />
-                              <Button fx:id="rejectBtn" mnemonicParsing="false" onAction="#rejectAction" prefHeight="26.0" prefWidth="398.0" text="Reject" GridPane.columnIndex="1" />
+                              <Button fx:id="approveBtn" mnemonicParsing="false" onAction="#approveAction" prefHeight="26.0" prefWidth="286.0" styleClass="btn-approve" text="Approve" />
+                              <Button fx:id="rejectBtn" mnemonicParsing="false" onAction="#rejectAction" prefHeight="26.0" prefWidth="398.0" styleClass="btn-reject" text="Reject" GridPane.columnIndex="1" />
                            </children>
                         </GridPane>
                      </children>

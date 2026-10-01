@@ -22,7 +22,7 @@
                   <Font name="Cambria" size="12.0" />
                </font>
             </Label>
-            <GridPane>
+            <GridPane hgap="5.0">
                <columnConstraints>
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
@@ -32,8 +32,8 @@
                   <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
                </rowConstraints>
                <children>
-                  <Button fx:id="editBtn" mnemonicParsing="false" onAction="#editAction" prefHeight="26.0" prefWidth="157.0" text="edit" />
-                  <Button fx:id="removeBtn" mnemonicParsing="false" onAction="#removeAction" prefHeight="26.0" prefWidth="180.0" text="Remove" GridPane.columnIndex="1" />
+                  <Button fx:id="editBtn" mnemonicParsing="false" onAction="#editAction" prefHeight="26.0" prefWidth="157.0" styleClass="btn-edit" stylesheets="@../styleSheets/EditRemoveButtons.css" text="edit" />
+                  <Button fx:id="removeBtn" mnemonicParsing="false" onAction="#removeAction" prefHeight="26.0" prefWidth="180.0" styleClass="btn-remove" stylesheets="@../styleSheets/EditRemoveButtons.css" text="Remove" GridPane.columnIndex="1" />
                   <ToggleButton fx:id="availableToggle" mnemonicParsing="false" onAction="#availableToggleAction" prefHeight="26.0" prefWidth="246.0" text="available" GridPane.columnIndex="2" />
                </children>
             </GridPane>

@@ -1,0 +1,176 @@
+/* ==========================================================================
+   GLOBAL SETTINGS
+   ========================================================================== */
+.root {
+    /* Purple Theme Color Palette Variables */
+    -fx-color-primary: #2a1d6e;         /* Deep primary purple */
+    -fx-color-button: #3d2b9e;          /* Accent purple for buttons/highlights */
+    -fx-color-button-hover: #4e38c4;    /* Lighter shade on hover */
+    -fx-color-button-focused: #1a1245;  /* Darker shade when pressed/focused */
+
+    /* Clean UI Sans-Serif Font */
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+}
+
+/* ==========================================================================
+   LABELS & TEXT
+   ========================================================================== */
+.label {
+    -fx-text-fill: -fx-color-primary;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+}
+
+/* Specific Header Class for Page Titles like "Restaurant name here" */
+.page-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -fx-color-primary;
+}
+
+/* ==========================================================================
+   HYPERLINKS
+   ========================================================================== */
+.hyperlink {
+    -fx-text-fill: -fx-color-primary;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-underline: true;
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+    -fx-padding: 0.1em 0.2em;
+}
+
+.hyperlink:hover {
+    -fx-text-fill: -fx-color-button-hover;
+    -fx-underline: true;
+    -fx-cursor: hand;
+}
+
+.hyperlink:visited {
+    -fx-text-fill: -fx-color-primary;
+    -fx-underline: true;
+}
+
+.hyperlink:focused {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+}
+
+/* ==========================================================================
+   BUTTONS
+   ========================================================================== */
+.button {
+    -fx-background-color: -fx-color-button;
+    -fx-text-fill: #ffffff;
+
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-weight: bold;
+
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+
+    -fx-padding: 0.6em 1.2em;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+/* Hover State */
+.button:hover {
+    -fx-background-color: -fx-color-button-hover;
+    -fx-cursor: hand;
+}
+
+/* Pressed State */
+.button:pressed {
+    -fx-background-color: -fx-color-button-focused;
+}
+
+/* Focused State */
+.button:focused {
+    -fx-background-color: -fx-color-button-hover;
+    -fx-background-insets: 0;
+}
+
+/* ==========================================================================
+   INPUT FIELDS (TextField, PasswordField, TextArea)
+   ========================================================================== */
+.text-field,
+.password-field,
+.text-area {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-text-fill: #2a1d6e;              /* Typed text color */
+    -fx-prompt-text-fill: #8e8aa7;       /* Placeholder text color */
+    -fx-highlight-fill: #3d2b9e;         /* Selection highlight background */
+    -fx-highlight-text-fill: #ffffff;    /* Selected text color */
+
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+
+    -fx-border-color: #cccccc;
+    -fx-border-width: 1px;
+    -fx-background-color: #ffffff;
+
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-padding: 0.5em 0.8em;
+}
+
+/* Focused State */
+.text-field:focused,
+.password-field:focused,
+.text-area:focused {
+    -fx-border-color: -fx-color-primary;
+    -fx-border-width: 2px;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+/* ==========================================================================
+   CHECKBOX
+   ========================================================================== */
+.check-box {
+    -fx-text-fill: -fx-color-primary;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+}
+
+.check-box:hover {
+    -fx-cursor: hand;
+}
+
+.check-box .box {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cccccc;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+.check-box:hover .box {
+    -fx-border-color: -fx-color-button-hover;
+}
+
+.check-box:focused .box {
+    -fx-border-color: -fx-color-primary;
+    -fx-border-width: 2px;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -fx-color-button;
+    -fx-border-color: -fx-color-button;
+}
+
+.check-box:selected:hover .box {
+    -fx-background-color: -fx-color-button-hover;
+    -fx-border-color: -fx-color-button-hover;
+}
+
+.check-box .mark {
+    -fx-background-color: transparent;
+    -fx-shape: "M1.73,12.91 8.1,19.28 22.79,4.59";
+}
+
+.check-box:selected .mark {
+    -fx-background-color: #ffffff;
+}

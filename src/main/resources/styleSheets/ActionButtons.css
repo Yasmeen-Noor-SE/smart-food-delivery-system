@@ -1,0 +1,47 @@
+/* ==========================================================================
+   APPROVE & REJECT ACTION BUTTONS
+   ========================================================================== */
+
+/* Base style for both action buttons */
+.btn-approve,
+.btn-reject {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-padding: 8px 20px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+
+/* --------------------------------------------------------------------------
+   APPROVE BUTTON (Soft Green -> Darker Green on Hover)
+   -------------------------------------------------------------------------- */
+.btn-approve {
+    -fx-background-color: #4CAF50; /* Soft, modern light green */
+}
+
+.btn-approve:hover {
+    -fx-background-color: #388E3C; /* Darker green on hover */
+}
+
+.btn-approve:pressed {
+    -fx-background-color: #2E7D32; /* Deep green when clicked */
+}
+
+/* --------------------------------------------------------------------------
+   REJECT BUTTON (Muted Red -> Darker Red on Hover)
+   -------------------------------------------------------------------------- */
+.btn-reject {
+    -fx-background-color: #E53935; /* Crisp, suitable red */
+}
+
+.btn-reject:hover {
+    -fx-background-color: #C62828; /* Darker red on hover */
+}
+
+.btn-reject:pressed {
+    -fx-background-color: #B71C1C; /* Deep red when clicked */
+}
