@@ -34,13 +34,21 @@ public class OrderService {
     public Order placeOrder(Long customerId, Long restaurantId, String deliveryAddress,
                             double deliveryLat, double deliveryLng, List<OrderItemRequest> itemRequests) {
 
+        if (customerId == null || customerId <= 0 || restaurantId == null || restaurantId <= 0) {
+            throw new OrderValidationException("A customer and restaurant are required");
+        }
+        if (!Double.isFinite(deliveryLat) || !Double.isFinite(deliveryLng)
+                || Math.abs(deliveryLat) > 90 || Math.abs(deliveryLng) > 180) {
+            throw new OrderValidationException("Invalid delivery location");
+        }
+
         // US2.2: Reject empty orders
         if (itemRequests == null || itemRequests.isEmpty()) {
             throw new OrderValidationException("Order must contain at least one item");
         }
 
         // Validate address
-        if (deliveryAddress == null || deliveryAddress.isBlank()) {
+        if (deliveryAddress == null || deliveryAddress.isBlank() || deliveryAddress.trim().length() > 255) {
             throw new OrderValidationException("Invalid delivery address");
         }
 
@@ -69,6 +77,9 @@ public class OrderService {
         List<OrderItem> orderItems = new ArrayList<>();
 
         for (OrderItemRequest request : itemRequests) {
+            if (request == null || request.getMenuItemId() == null) {
+                throw new OrderValidationException("Invalid menu item");
+            }
             // US2.2: Reject invalid quantities
             if (request.getQuantity() <= 0) {
                 throw new OrderValidationException("Item quantity must be greater than zero");
@@ -123,6 +134,15 @@ public class OrderService {
         return orderRepository.save(newOrder);
     }
 
+    public void validateMinimumOrderValue(Long restaurantId, BigDecimal total) {
+        Restaurant restaurant = restaurantRepository.findById(restaurantId)
+                .orElseThrow(() -> new OrderValidationException("Restaurant not found"));
+        if (total == null || total.compareTo(restaurant.getMinimumOrderValue()) < 0) {
+            throw new OrderValidationException("Order less than minimum order value ($"
+                    + restaurant.getMinimumOrderValue().toPlainString() + ").");
+        }
+    }
+
     public void cancelOrder(Long orderId, Long customerId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
@@ -136,7 +156,42 @@ public class OrderService {
             throw new OrderValidationException("Cannot cancel order. Orders that have entered preparation or beyond cannot be cancelled.");
         }
 
-        orderRepository.updateStatus(orderId, OrderStatus.CANCELLED);
+        if (!orderRepository.updateStatusIfCurrent(orderId, OrderStatus.PENDING, OrderStatus.CANCELLED)) {
+            throw new OrderValidationException("Order status has changed. Refresh your orders.");
+        }
+    }
+
+    public List<Order> getManagerPendingOrders(com.example.smartfooddeliverysystem.model.user.User manager) {
+        Restaurant restaurant = requireManagerRestaurant(manager);
+        return orderRepository.findByRestaurantId(restaurant.getId()).stream()
+                .filter(Order::canConfirm)
+                .sorted(java.util.Comparator.comparing(Order::getCreatedAt,
+                        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public void confirmOrder(Long orderId, com.example.smartfooddeliverysystem.model.user.User manager) {
+        Restaurant restaurant = requireManagerRestaurant(manager);
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderValidationException("Order not found"));
+        if (!restaurant.getId().equals(order.getRestaurantId())) {
+            throw new OrderValidationException("You cannot manage another restaurant's orders");
+        }
+        if (!order.canConfirm()) {
+            throw new OrderValidationException("This order is no longer Pending. Refresh your orders.");
+        }
+        if (!orderRepository.confirmPendingForManager(orderId, manager.getId())) {
+            throw new OrderValidationException("Order status or restaurant ownership has changed. Refresh your orders.");
+        }
+    }
+
+    private Restaurant requireManagerRestaurant(com.example.smartfooddeliverysystem.model.user.User manager) {
+        if (manager == null || manager.getId() == null
+                || manager.getRole() != com.example.smartfooddeliverysystem.model.user.Role.MANAGER) {
+            throw new OrderValidationException("Please log in as a restaurant manager");
+        }
+        return restaurantRepository.findByManagerId(manager.getId())
+                .orElseThrow(() -> new OrderValidationException("No restaurant is linked to your account"));
     }
 
     public List<Order> getCustomerOrders(Long customerId) {

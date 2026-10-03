@@ -17,6 +17,34 @@ import java.util.Optional;
 public class OrderRepositoryPostgres implements OrderRepository {
 
     @Override
+    public boolean updateStatusIfCurrent(Long orderId, OrderStatus expected, OrderStatus next) {
+        String sql = "UPDATE orders SET status = ? WHERE id = ? AND status = ?";
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, next.name());
+            stmt.setLong(2, orderId);
+            stmt.setString(3, expected.name());
+            return stmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to change order status", e);
+        }
+    }
+
+    @Override
+    public boolean confirmPendingForManager(Long orderId, Long managerId) {
+        String sql = "UPDATE orders o SET status = 'CONFIRMED' WHERE o.id = ? AND o.status = 'PENDING' "
+                + "AND EXISTS (SELECT 1 FROM restaurants r WHERE r.id = o.restaurant_id AND r.manager_id = ?)";
+        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, orderId);
+            stmt.setLong(2, managerId);
+            return stmt.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to confirm order", e);
+        }
+    }
+
+    @Override
     public Order save(Order order) {
         String insertOrderSql = "INSERT INTO orders " +
                 "(customer_id, restaurant_id, status, delivery_address, delivery_latitude, delivery_longitude, total_amount) " +

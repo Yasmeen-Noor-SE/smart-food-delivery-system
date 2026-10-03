@@ -60,6 +60,7 @@ public class DishCardController {
     }
     private void handleAdd() {
         if (menuItem == null) return;
+        syncQuantityFromCart();
         currentQuantity++;
 
         // 1. Update CartService directly
@@ -73,7 +74,9 @@ public class DishCardController {
     }
 
     private void handleSubtract() {
-        if (menuItem == null || currentQuantity <= 0) return;
+        if (menuItem == null) return;
+        syncQuantityFromCart();
+        if (currentQuantity <= 0) return;
         currentQuantity--;
 
         // 1. Update CartService directly
@@ -87,6 +90,12 @@ public class DishCardController {
         if (quantityChangeListener != null && menuItem != null) {
             quantityChangeListener.accept(menuItem, currentQuantity);
         }
+    }
+
+    private void syncQuantityFromCart() {
+        currentQuantity = CartService.getInstance().getItems().stream()
+                .filter(item -> item.getMenuItem().getId().equals(menuItem.getId()))
+                .mapToInt(item -> item.getQuantity()).findFirst().orElse(0);
     }
 
     public void resetQuantity() {

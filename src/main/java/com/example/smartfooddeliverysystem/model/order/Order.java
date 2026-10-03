@@ -48,6 +48,10 @@ public class Order {
         return status;
     }
 
+    public boolean canConfirm() {
+        return status == OrderStatus.PENDING;
+    }
+
     public String getDeliveryAddress() {
         return deliveryAddress;
     }

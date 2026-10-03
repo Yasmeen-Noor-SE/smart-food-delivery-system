@@ -10,6 +10,12 @@ import javafx.scene.layout.BorderPane;
 import java.io.IOException;
 
 public class customerMainController {
+    private final com.example.smartfooddeliverysystem.service.OrderService orderService =
+            new com.example.smartfooddeliverysystem.service.OrderService(
+                    new com.example.smartfooddeliverysystem.repository.OrderRepositoryPostgres(),
+                    new com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres(),
+                    new com.example.smartfooddeliverysystem.repository.MenuItemRepositoryPostgres());
+
     @FXML
     private BorderPane mainBorderPane;
 
@@ -45,12 +51,25 @@ public class customerMainController {
             Parent orderView = loader.load();
 
             CustomerMenuOrderController controller = loader.getController();
+            controller.setOrderService(orderService);
+            controller.setOnCheckout(this::loadCheckoutView);
             controller.initializeData(selectedRestaurant);
 
 
             mainBorderPane.setCenter(orderView);
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+    private void loadCheckoutView(Restaurant restaurant) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerCheckout.fxml"));
+            Parent checkoutView = loader.load();
+            CustomerCheckoutController controller = loader.getController();
+            controller.initializeData(restaurant, orderService, () -> loadMenuView(restaurant), this::loadRestaurantsView);
+            mainBorderPane.setCenter(checkoutView);
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to load checkout", e);
         }
     }
 }

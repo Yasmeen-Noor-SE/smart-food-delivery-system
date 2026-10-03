@@ -110,33 +110,24 @@ public class CustomerMenuOrderController {
         refreshOrderSummary();
     }
 
+    private java.util.function.Consumer<Restaurant> onCheckout;
+
+    public void setOnCheckout(java.util.function.Consumer<Restaurant> onCheckout) {
+        this.onCheckout = onCheckout;
+    }
+
     private void handlePlaceOrder() {
-        if (cartService.isEmpty() || currentRestaurant == null || orderService == null) return;
-
+        if (cartService.isEmpty() || currentRestaurant == null) return;
         try {
-            User currentUser = UserSession.getCurrentUser();
-
-            // Explicitly pass delivery parameters matching OrderService's signature
-            String deliveryAddress = "Default Address"; // Replace with your address TextField input if available
-            double latitude = 0.0;
-            double longitude = 0.0;
-
-            orderService.placeOrder(
-                    currentUser.getId(),
-                    currentRestaurant.getId(),
-                    deliveryAddress,
-                    latitude,
-                    longitude,
-                    cartService.toOrderItemRequests()
-            );
-
-            showAlert(Alert.AlertType.INFORMATION, "Success", "Order placed successfully!");
-            handleCancelOrder();
-
+            if (orderService == null || onCheckout == null) {
+                throw new IllegalStateException("Checkout is not configured");
+            }
+            orderService.validateMinimumOrderValue(currentRestaurant.getId(), cartService.getTotalAmount());
+            onCheckout.accept(currentRestaurant);
         } catch (OrderValidationException e) {
-            showAlert(Alert.AlertType.ERROR, "Order Validation Error", e.getMessage());
+            showAlert(Alert.AlertType.WARNING, "Minimum Order Value", e.getMessage());
         } catch (Exception e) {
-            showAlert(Alert.AlertType.ERROR, "Error", "An error occurred while placing the order: " + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Checkout", "Unable to open checkout. Please try again.");
         }
     }
 

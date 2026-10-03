@@ -17,4 +17,8 @@ public interface OrderRepository {
     List<Order> findByRestaurantId(Long restaurantId);
 
     void updateStatus(Long orderId, OrderStatus status);
+
+    boolean updateStatusIfCurrent(Long orderId, OrderStatus expected, OrderStatus next);
+
+    boolean confirmPendingForManager(Long orderId, Long managerId);
 }

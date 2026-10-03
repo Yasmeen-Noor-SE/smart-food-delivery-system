@@ -12,6 +12,9 @@ import java.io.UncheckedIOException;
 public class managerMainController {
 
     @FXML
+    private Button OrdersPage;
+
+    @FXML
     private BorderPane contentPane;
 
     @FXML
@@ -33,6 +36,23 @@ public class managerMainController {
             contentPane.setCenter(loader.load());
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load the menu view", e);
+        }
+    }
+
+    @FXML
+    void OrdersPageAction(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/ManagerOrdersPage.fxml"));
+            javafx.scene.Parent view = loader.load();
+            ManagerOrdersPageController controller = loader.getController();
+            controller.initializeData(new com.example.smartfooddeliverysystem.service.OrderService(
+                    new com.example.smartfooddeliverysystem.repository.OrderRepositoryPostgres(),
+                    new com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres(),
+                    new com.example.smartfooddeliverysystem.repository.MenuItemRepositoryPostgres()),
+                    com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+            contentPane.setCenter(view);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load orders", e);
         }
     }
 }

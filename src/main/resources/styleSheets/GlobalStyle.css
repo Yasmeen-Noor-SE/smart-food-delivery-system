@@ -1,7 +1,7 @@
 /* ==========================================================================
    GLOBAL SETTINGS
    ========================================================================== */
-.root {
+.root, .global-style {
     /* Define reusable color variables for easy maintenance */
     -fx-color-primary: #0b3f73;
     -fx-color-button: #3368A0;
