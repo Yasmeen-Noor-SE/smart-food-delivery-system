@@ -1,6 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
 
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerMenuOrderController" />
+<SplitPane dividerPositions="0.65" prefHeight="582.0" prefWidth="922.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerMenuOrderController">
+   <items>
+      <TabPane style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/TabPane.css">
+         <tabs>
+            <Tab fx:id="ALLTab" text="ALL ">
+               <content>
+                  <AnchorPane prefHeight="200.0" prefWidth="200.0">
+                     <opaqueInsets>
+                        <Insets right="10.0" top="10.0" />
+                     </opaqueInsets>
+                  </AnchorPane>
+               </content>
+            </Tab>
+            <Tab fx:id="PendingTab" text="Pending">
+              <content>
+                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+              </content>
+            </Tab>
+            <Tab fx:id="Confirmed" text="Confirmed">
+              <content>
+                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" styleClass="tab" />
+              </content>
+            </Tab>
+            <Tab fx:id="pastOrders" text="Past Orders">
+              <content>
+                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+              </content>
+            </Tab>
+         </tabs>
+         <opaqueInsets>
+            <Insets />
+         </opaqueInsets>
+         <padding>
+            <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+         </padding>
+      </TabPane>
+      <BorderPane prefHeight="650.0" prefWidth="1200.0" style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/GlobalStyle.css">
+         <top>
+            <HBox alignment="CENTER" prefHeight="122.0" prefWidth="319.0" BorderPane.alignment="CENTER">
+               <children>
+                  <Label text="Order Details Will Appear Here">
+                     <font>
+                        <Font size="14.0" />
+                     </font>
+                  </Label>
+               </children>
+            </HBox>
+         </top>
+      </BorderPane>
+   </items>
+   <stylesheets>
+      <URL value="@../styleSheets/orderSplitPane.css" />
+      <URL value="@../styleSheets/GlobalStyle.css" />
+   </stylesheets>
+</SplitPane>

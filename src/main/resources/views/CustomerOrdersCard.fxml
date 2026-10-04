@@ -1,15 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="250.0" prefWidth="400.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerOrdersCardController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="400.0" styleClass="MyOrders-card" stylesheets="@../styleSheets/CustomerMyOrdersCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerOrdersCardController">
    <children>
-      <VBox prefHeight="249.0" prefWidth="400.0" spacing="5.0" styleClass="MyOrders-card" stylesheets="@../styleSheets/CustomerMyOrdersCard.css">
+      <VBox prefHeight="181.0" prefWidth="360.0" spacing="5.0">
          <padding>
             <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
          </padding>
+         <children>
+            <HBox spacing="50.0">
+               <children>
+                  <Label prefHeight="35.0" prefWidth="189.0" styleClass="ResturentName-label" text="Restureaunt Name.">
+                     <font>
+                        <Font name="System Bold" size="17.0" />
+                     </font>
+                  </Label>
+                  <Label prefHeight="39.0" prefWidth="123.0" styleClass="date-label" text="DD/MM/YYYY">
+                     <font>
+                        <Font size="17.0" />
+                     </font>
+                  </Label>
+               </children>
+            </HBox>
+         </children>
       </VBox>
    </children>
 </VBox>

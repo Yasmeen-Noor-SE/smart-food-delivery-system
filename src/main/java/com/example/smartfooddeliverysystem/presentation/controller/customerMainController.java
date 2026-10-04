@@ -23,6 +23,9 @@ public class customerMainController {
     private Button HomeScreenCustomer;
 
     @FXML
+    private Button MyOrdersBtn;
+
+    @FXML
     public void initialize() {
         loadRestaurantsView();
     }
@@ -70,6 +73,24 @@ public class customerMainController {
             mainBorderPane.setCenter(checkoutView);
         } catch (IOException e) {
             throw new IllegalStateException("Unable to load checkout", e);
+        }
+    }
+
+
+    public void showMyOrders(ActionEvent actionEvent) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerOrders.fxml"));
+            Parent customerOrdersView = loader.load();
+
+            // If CustomerOrdersController needs the orderService, pass it here:
+            CustomerOrdersController controller = loader.getController();
+            if (controller != null) {
+                // controller.setOrderService(orderService); // Uncomment if your controller requires the service
+            }
+
+            mainBorderPane.setCenter(customerOrdersView);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }
