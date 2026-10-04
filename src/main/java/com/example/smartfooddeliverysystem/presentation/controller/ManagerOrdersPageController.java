@@ -1,6 +1,8 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.model.order.Order;
+import com.example.smartfooddeliverysystem.model.order.OrderStatus;
+import javafx.util.StringConverter;
 import com.example.smartfooddeliverysystem.model.order.OrderItem;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.service.OrderService;
@@ -23,16 +25,18 @@ import java.util.function.Consumer;
 
 public class ManagerOrdersPageController {
     @FXML private WebView addressMapView;
-    @FXML private Label exactLoaction;
-    @FXML private Label noOrdersPlace;
+    @FXML private Label coordinatesLabel;
+    @FXML private Label emptyOrdersLabel;
     @FXML private VBox orderContainer;
     @FXML private VBox orderDetailsBox;
-    @FXML private Label orderDetailsplace;
+    @FXML private Label detailsPlaceholderLabel;
     @FXML private Label orderTotal;
     @FXML private Label orderNumber;
     @FXML private Label readableLocation;
-    @FXML private GridPane OrderItemInfo;
-    @FXML private Button refreshBtn;
+    @FXML private GridPane orderItemsGrid;
+    @FXML private Button refreshButton;
+    @FXML private ChoiceBox<OrderStatus> ordersType;
+    @FXML private Label ordersTypeLabel;
     private OrderService orderService;
     private User manager;
     private Order selectedOrder;
@@ -40,8 +44,23 @@ public class ManagerOrdersPageController {
     private boolean busy;
 
     @FXML public void initialize() {
+        ordersType.getItems().setAll(OrderStatus.values());
+        ordersType.setConverter(new StringConverter<>() {
+            @Override public String toString(OrderStatus status) { return status == null ? "" : status.getDisplayName(); }
+            @Override public OrderStatus fromString(String text) { throw new UnsupportedOperationException(); }
+        });
+        ordersType.setValue(OrderStatus.PENDING);
+        ordersTypeLabel.setText("Pending Orders");
+        ordersType.valueProperty().addListener((obs, previous, status) -> {
+            if (status == null) return;
+            ordersTypeLabel.setText(status.getDisplayName() + " Orders");
+            clearDetails();
+            orderContainer.getChildren().clear();
+            setShown(emptyOrdersLabel, false);
+            refreshAction();
+        });
         clearDetails();
-        setShown(noOrdersPlace, false);
+        setShown(emptyOrdersLabel, false);
         addressMapView.getEngine().getLoadWorker().stateProperty().addListener((obs, old, state) -> {
             mapReady = state == Worker.State.SUCCEEDED;
             if (mapReady) showMap();
@@ -56,7 +75,8 @@ public class ManagerOrdersPageController {
     }
     @FXML private void refreshAction() {
         if (busy || orderService == null) return;
-        runAsync(() -> orderService.getManagerPendingOrders(manager), this::renderOrders, false);
+        OrderStatus status = ordersType.getValue();
+        runAsync(() -> orderService.getManagerOrders(manager, status), this::renderOrders, false);
     }
     private void renderOrders(List<Order> orders) {
         try {
@@ -65,12 +85,12 @@ public class ManagerOrdersPageController {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/ManagerOrderCard.fxml"));
                 Parent card = loader.load();
                 ManagerOrderCardController controller = loader.getController();
-                controller.setData(order, this::confirmOrder, this::showDetails);
+                controller.setData(order, this::advanceOrder, this::showDetails);
                 cards.add(card);
             }
             orderContainer.getChildren().setAll(cards);
-            noOrdersPlace.setText("No pending orders at the moment");
-            setShown(noOrdersPlace, orders.isEmpty());
+            emptyOrdersLabel.setText("No " + ordersType.getValue().getDisplayName().toLowerCase(java.util.Locale.ROOT) + " orders at the moment");
+            setShown(emptyOrdersLabel, orders.isEmpty());
             if (selectedOrder != null) {
                 Long selectedId = selectedOrder.getId();
                 orders.stream().filter(order -> order.getId().equals(selectedId)).findFirst()
@@ -80,9 +100,9 @@ public class ManagerOrdersPageController {
             showError("Unable to display orders. Please refresh.");
         }
     }
-    private void confirmOrder(Order order) {
+    private void advanceOrder(Order order) {
         if (busy) return;
-        runAsync(() -> { orderService.confirmOrder(order.getId(), manager); return null; },
+        runAsync(() -> { orderService.advanceManagerOrder(order.getId(), manager, order.getStatus()); return null; },
                 ignored -> {
                     if (selectedOrder != null && selectedOrder.getId().equals(order.getId())) clearDetails();
                     refreshAction();
@@ -90,19 +110,19 @@ public class ManagerOrdersPageController {
     }
     private void showDetails(Order order) {
         selectedOrder = order;
-        setShown(orderDetailsplace, false);
+        setShown(detailsPlaceholderLabel, false);
         setShown(orderDetailsBox, true);
         orderNumber.setText("Order #" + order.getId());
         orderTotal.setText("Total: $" + order.getTotalAmount().toPlainString());
         readableLocation.setText(order.getDeliveryAddress());
-        exactLoaction.setText(String.format("Location: %.6f, %.6f", order.getDeliveryLatitude(), order.getDeliveryLongitude()));
-        OrderItemInfo.getChildren().clear();
-        OrderItemInfo.getRowConstraints().clear();
-        OrderItemInfo.addRow(0, cell("Item", true), cell("Qty", true), cell("Subtotal", true));
+        coordinatesLabel.setText(String.format("Location: %.6f, %.6f", order.getDeliveryLatitude(), order.getDeliveryLongitude()));
+        orderItemsGrid.getChildren().clear();
+        orderItemsGrid.getRowConstraints().clear();
+        orderItemsGrid.addRow(0, cell("Item", true), cell("Qty", true), cell("Subtotal", true));
         int row = 1;
         for (OrderItem item : order.getItems()) {
             BigDecimal subtotal = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-            OrderItemInfo.addRow(row++, cell(item.getItemName() + " ($" + item.getUnitPrice().toPlainString() + ")", false),
+            orderItemsGrid.addRow(row++, cell(item.getItemName() + " ($" + item.getUnitPrice().toPlainString() + ")", false),
                     cell("x" + item.getQuantity(), false), cell("$" + subtotal.toPlainString(), false));
         }
         // Wait for layout after revealing the previously hidden map.
@@ -121,7 +141,7 @@ public class ManagerOrdersPageController {
                 addressMapView.getEngine().executeScript("map.invalidateSize(); showLocation("
                         + selectedOrder.getDeliveryLatitude() + "," + selectedOrder.getDeliveryLongitude() + ")");
             } catch (RuntimeException e) {
-                exactLoaction.setText("Map unavailable. Location: " + selectedOrder.getDeliveryLatitude()
+                coordinatesLabel.setText("Map unavailable. Location: " + selectedOrder.getDeliveryLatitude()
                         + ", " + selectedOrder.getDeliveryLongitude());
             }
         }
@@ -129,7 +149,7 @@ public class ManagerOrdersPageController {
     private void clearDetails() {
         selectedOrder = null;
         setShown(orderDetailsBox, false);
-        setShown(orderDetailsplace, true);
+        setShown(detailsPlaceholderLabel, true);
     }
     private void setShown(Node node, boolean shown) {
         node.setVisible(shown);
@@ -137,7 +157,8 @@ public class ManagerOrdersPageController {
     }
     private void setBusy(boolean value) {
         busy = value;
-        refreshBtn.setDisable(value);
+        refreshButton.setDisable(value);
+        ordersType.setDisable(value);
         orderContainer.setDisable(value);
     }
     private <T> void runAsync(Callable<T> work, Consumer<T> success, boolean reloadOnValidation) {
