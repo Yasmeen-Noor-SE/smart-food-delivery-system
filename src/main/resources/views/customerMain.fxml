@@ -6,17 +6,18 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane fx:id="mainBorderPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="1200.0" style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.customerMainController" styleClass="global-style">
+<BorderPane fx:id="mainBorderPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="1200.0" style="-fx-background-color: #C8DFDB;" styleClass="global-style" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.customerMainController">
    <left>
-      <ScrollPane hbarPolicy="NEVER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="200.0" stylesheets="@../styleSheets/ScrollPane.css" BorderPane.alignment="CENTER">
+      <ScrollPane hbarPolicy="NEVER" prefHeight="650.0" prefWidth="200.0" stylesheets="@../styleSheets/ScrollPane.css" BorderPane.alignment="CENTER">
          <content>
-            <VBox maxWidth="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="192.0" style="-fx-background-color: 0bf73;" styleClass="sidebar" stylesheets="@../styleSheets/sidebar.css">
+            <VBox prefHeight="650.0" prefWidth="192.0" style="-fx-background-color: 0bf73;" styleClass="sidebar" stylesheets="@../styleSheets/sidebar.css">
                <children>
                   <Button id="HomeScreenCustomer" fx:id="HomeScreenCustomer" mnemonicParsing="false" onAction="#handleHomeScreenAction" prefHeight="40.0" prefWidth="176.0" styleClass="sidebar-btn" text="Home Screen">
                      <font>
                         <Font size="20.0" />
                      </font>
                   </Button>
+                  <Button fx:id="MyOrdersBtn" mnemonicParsing="false" onAction="#showMyOrders" prefHeight="45.0" prefWidth="174.0" styleClass="sidebar-btn" text="My Orders" />
                </children>
             </VBox>
          </content>
