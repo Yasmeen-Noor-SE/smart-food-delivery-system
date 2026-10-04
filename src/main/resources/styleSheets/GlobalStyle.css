@@ -270,3 +270,31 @@
 .choice-box .menu-item:focused > .label { -fx-text-fill: #ffffff; }
 .choice-box .menu-item .radio { -fx-background-color: #0b3f73; }
 .choice-box .menu-item:focused .radio { -fx-background-color: #ffffff; }
+/* ChoiceBox and its popup share the global palette. */
+.choice-box {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cccccc;
+    -fx-border-width: 1px;
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+    -fx-padding: 0.3em 0.6em;
+    -fx-font-family: "Cambria";
+    -fx-mark-color: #0b3f73;
+}
+.choice-box > .label { -fx-text-fill: #0b3f73; }
+.choice-box:hover { -fx-border-color: #457cb4; -fx-cursor: hand; }
+.choice-box:focused { -fx-border-color: #0b3f73; }
+.choice-box > .open-button > .arrow { -fx-background-color: #0b3f73; }
+.choice-box .context-menu {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 5px;
+    -fx-border-color: #cccccc;
+    -fx-border-radius: 5px;
+    -fx-padding: 0.3em;
+}
+.choice-box .menu-item { -fx-padding: 0.5em 0.8em; -fx-background-radius: 5px; }
+.choice-box .menu-item > .label { -fx-text-fill: #0b3f73; -fx-font-family: "Cambria"; }
+.choice-box .menu-item:focused { -fx-background-color: #3368A0; }
+.choice-box .menu-item:focused > .label { -fx-text-fill: #ffffff; }
+.choice-box .menu-item .radio { -fx-background-color: #0b3f73; }
+.choice-box .menu-item:focused .radio { -fx-background-color: #ffffff; }
