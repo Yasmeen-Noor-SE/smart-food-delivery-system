@@ -8,28 +8,36 @@ import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 
 public class ManagerOrderCardController {
-    @FXML private Label OrderNum;
-    @FXML private Label OrderTotal;
+    @FXML private Label orderNumberLabel;
+    @FXML private Label orderTotalLabel;
     @FXML private Label deliveryAddress;
     @FXML private Label deliveryExact;
     @FXML private Label placementTime;
-    @FXML private Button confirmBtn;
+    @FXML private Button actionBtn;
     private Order order;
-    private Consumer<Order> onConfirm;
+    private Consumer<Order> onAction;
     private Consumer<Order> onDetails;
 
-    public void setData(Order order, Consumer<Order> onConfirm, Consumer<Order> onDetails) {
+    public void setData(Order order, Consumer<Order> onAction, Consumer<Order> onDetails) {
         this.order = order;
-        this.onConfirm = onConfirm;
+        this.onAction = onAction;
         this.onDetails = onDetails;
-        OrderNum.setText("#" + order.getId());
-        OrderTotal.setText("$" + order.getTotalAmount().toPlainString());
+        orderNumberLabel.setText("#" + order.getId());
+        orderTotalLabel.setText("$" + order.getTotalAmount().toPlainString());
         placementTime.setText(order.getCreatedAt() == null ? "" :
                 order.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
         deliveryAddress.setText(order.getDeliveryAddress());
         deliveryExact.setText(String.format("%.6f, %.6f", order.getDeliveryLatitude(), order.getDeliveryLongitude()));
-        confirmBtn.setDisable(!order.canConfirm());
+        switch (order.getStatus()) {
+            case PENDING: actionBtn.setText("Confirm Order"); break;
+            case CONFIRMED: actionBtn.setText("Start Preparing"); break;
+            case PREPARING: actionBtn.setText("Mark Ready"); break;
+            case READY: actionBtn.setText("Awaiting Pickup"); break;
+            case OUT_FOR_DELIVERY: actionBtn.setText("Delivery in Progress"); break;
+            default: actionBtn.setVisible(false); actionBtn.setManaged(false);
+        }
+        actionBtn.setDisable(!order.getStatus().hasManagerAction());
     }
-    @FXML private void confirmAction() { onConfirm.accept(order); }
+    @FXML private void orderAction() { onAction.accept(order); }
     @FXML private void detailsAction() { onDetails.accept(order); }
 }

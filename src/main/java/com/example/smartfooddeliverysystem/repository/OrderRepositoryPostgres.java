@@ -31,16 +31,18 @@ public class OrderRepositoryPostgres implements OrderRepository {
     }
 
     @Override
-    public boolean confirmPendingForManager(Long orderId, Long managerId) {
-        String sql = "UPDATE orders o SET status = 'CONFIRMED' WHERE o.id = ? AND o.status = 'PENDING' "
+    public boolean updateStatusForManager(Long orderId, Long managerId, OrderStatus expected, OrderStatus next) {
+        String sql = "UPDATE orders o SET status = ? WHERE o.id = ? AND o.status = ? "
                 + "AND EXISTS (SELECT 1 FROM restaurants r WHERE r.id = o.restaurant_id AND r.manager_id = ?)";
         try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1, orderId);
-            stmt.setLong(2, managerId);
+            stmt.setString(1, next.name());
+            stmt.setLong(2, orderId);
+            stmt.setString(3, expected.name());
+            stmt.setLong(4, managerId);
             return stmt.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to confirm order", e);
+            throw new RuntimeException("Failed to update restaurant order status", e);
         }
     }
 

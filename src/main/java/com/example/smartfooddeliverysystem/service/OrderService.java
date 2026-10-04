@@ -161,26 +161,32 @@ public class OrderService {
         }
     }
 
-    public List<Order> getManagerPendingOrders(com.example.smartfooddeliverysystem.model.user.User manager) {
+    public List<Order> getManagerOrders(com.example.smartfooddeliverysystem.model.user.User manager, OrderStatus status) {
         Restaurant restaurant = requireManagerRestaurant(manager);
+        if (status == null) throw new OrderValidationException("Choose an order status");
         return orderRepository.findByRestaurantId(restaurant.getId()).stream()
-                .filter(Order::canConfirm)
+                .filter(order -> order.getStatus() == status)
                 .sorted(java.util.Comparator.comparing(Order::getCreatedAt,
                         java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    public void confirmOrder(Long orderId, com.example.smartfooddeliverysystem.model.user.User manager) {
+    public void advanceManagerOrder(Long orderId, com.example.smartfooddeliverysystem.model.user.User manager,
+                                    OrderStatus expectedStatus) {
         Restaurant restaurant = requireManagerRestaurant(manager);
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderValidationException("Order not found"));
         if (!restaurant.getId().equals(order.getRestaurantId())) {
             throw new OrderValidationException("You cannot manage another restaurant's orders");
         }
-        if (!order.canConfirm()) {
-            throw new OrderValidationException("This order is no longer Pending. Refresh your orders.");
+        if (expectedStatus == null || order.getStatus() != expectedStatus) {
+            throw new OrderValidationException("Order status has changed. Refresh your orders.");
         }
-        if (!orderRepository.confirmPendingForManager(orderId, manager.getId())) {
+        if (!expectedStatus.hasManagerAction()) {
+            throw new OrderValidationException("No restaurant action is available for this order");
+        }
+        if (!orderRepository.updateStatusForManager(orderId, manager.getId(), expectedStatus,
+                expectedStatus.nextManagerStatus())) {
             throw new OrderValidationException("Order status or restaurant ownership has changed. Refresh your orders.");
         }
     }

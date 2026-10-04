@@ -20,5 +20,5 @@ public interface OrderRepository {
 
     boolean updateStatusIfCurrent(Long orderId, OrderStatus expected, OrderStatus next);
 
-    boolean confirmPendingForManager(Long orderId, Long managerId);
+    boolean updateStatusForManager(Long orderId, Long managerId, OrderStatus expected, OrderStatus next);
 }

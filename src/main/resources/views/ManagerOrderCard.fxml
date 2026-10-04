@@ -18,13 +18,13 @@
          <children>
             <VBox prefHeight="111.0" prefWidth="271.0">
                <children>
-                  <Label fx:id="OrderNum" prefHeight="16.0" prefWidth="492.0" style="-fx-font-size: 25; -fx-font-weight: bold;" text="#99" />
+                  <Label fx:id="orderNumberLabel" prefHeight="16.0" prefWidth="492.0" style="-fx-font-size: 25; -fx-font-weight: bold;" text="#99" />
                   <Label fx:id="placementTime" prefHeight="16.0" prefWidth="577.0" style="-fx-font-size: 15;" text="placement time" />
                   <Label fx:id="deliveryAddress" prefHeight="16.0" prefWidth="507.0" style="-fx-font-size: 20;" text="delivery address" wrapText="true" />
                   <Label fx:id="deliveryExact" prefHeight="32.0" prefWidth="410.0" text="exact location" />
                </children>
             </VBox>
-            <Label fx:id="OrderTotal" alignment="CENTER" prefHeight="111.0" prefWidth="166.0" style="-fx-font-size: 22; -fx-font-weight: bold;" text="999" />
+            <Label fx:id="orderTotalLabel" alignment="CENTER" prefHeight="111.0" prefWidth="166.0" style="-fx-font-size: 22; -fx-font-weight: bold;" text="999" />
          </children>
       </HBox>
       <GridPane hgap="10.0">
@@ -36,7 +36,7 @@
             <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
          </rowConstraints>
          <children>
-            <Button fx:id="confirmBtn" mnemonicParsing="false" onAction="#confirmAction" prefHeight="30.0" prefWidth="280.0" text="Confirm order" />
+            <Button fx:id="actionBtn" mnemonicParsing="false" onAction="#orderAction" prefHeight="30.0" prefWidth="280.0" text="Confirm order" />
             <Button fx:id="detailsBtn" mnemonicParsing="false" onAction="#detailsAction" prefHeight="30.0" prefWidth="306.0" text="view order details" GridPane.columnIndex="1" />
          </children>
       </GridPane>
