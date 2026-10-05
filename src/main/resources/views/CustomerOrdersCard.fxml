@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -13,9 +14,9 @@
             <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
          </padding>
          <children>
-            <HBox spacing="50.0">
+            <HBox spacing="25.0">
                <children>
-                  <Label prefHeight="35.0" prefWidth="189.0" styleClass="ResturentName-label" text="Restureaunt Name.">
+                  <Label prefHeight="39.0" prefWidth="205.0" styleClass="ResturentName-label" text="Restureaunt Name.">
                      <font>
                         <Font name="System Bold" size="17.0" />
                      </font>
@@ -27,8 +28,26 @@
                   </Label>
                </children>
             </HBox>
-            <HBox prefHeight="100.0" prefWidth="200.0" />
-            <HBox prefHeight="100.0" prefWidth="200.0" />
+            <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="349.0" spacing="25.0">
+               <children>
+                  <Label prefHeight="29.0" prefWidth="49.0" styleClass="Total-label" text="Total" />
+               </children>
+               <padding>
+                  <Insets left="10.0" />
+               </padding></HBox>
+            <HBox alignment="CENTER_LEFT" prefHeight="43.0" prefWidth="349.0" spacing="5.0">
+               <children>
+                  <Label prefHeight="38.0" prefWidth="100.0" styleClass="status-label" text="Status " />
+                  <HBox alignment="CENTER_RIGHT" prefHeight="43.0" prefWidth="227.0" spacing="5.0">
+                     <children>
+                        <Button mnemonicParsing="false" prefHeight="30.0" prefWidth="149.0" styleClass="details-button" text="View Order Details" />
+                        <Button mnemonicParsing="false" styleClass="cancel-button" text="Cancel" />
+                     </children>
+                  </HBox>
+               </children>
+               <padding>
+                  <Insets left="10.0" right="10.0" />
+               </padding></HBox>
          </children>
       </VBox>
    </children>
