@@ -1,0 +1,12 @@
+package com.example.smartfooddeliverysystem.repository;
+import com.example.smartfooddeliverysystem.model.driver.Driver;
+import java.util.List;
+import java.util.Optional;
+public interface DriverRepository {
+    Driver create(Driver driver);
+    Optional<Driver> findById(Long id);
+    List<Driver> searchActive(String query);
+    List<Driver> findAvailable();
+    Optional<Driver> update(Driver driver, long expectedVersion);
+    boolean deactivate(Long id, long expectedVersion);
+}

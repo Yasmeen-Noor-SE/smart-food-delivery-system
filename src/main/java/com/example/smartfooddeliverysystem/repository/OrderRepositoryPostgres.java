@@ -238,7 +238,8 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 rs.getDouble("delivery_longitude"),
                 rs.getBigDecimal("total_amount"),
                 rs.getTimestamp("created_at").toLocalDateTime(),
-                items
+                items,
+                (Long) rs.getObject("driver_id")
         );
     }
 }

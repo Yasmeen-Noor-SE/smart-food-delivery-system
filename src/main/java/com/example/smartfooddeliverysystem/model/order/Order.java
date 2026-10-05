@@ -6,6 +6,7 @@ import java.util.List;
 
 public class Order {
 
+    private Long driverId;
     private Long id;
     private Long customerId;
     private Long restaurantId;
@@ -31,6 +32,14 @@ public class Order {
         this.createdAt = createdAt;
         this.items = items;
     }
+
+    public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
+                 String deliveryAddress, double deliveryLatitude, double deliveryLongitude,
+                 BigDecimal totalAmount, LocalDateTime createdAt, List<OrderItem> items, Long driverId) {
+        this(id,customerId,restaurantId,status,deliveryAddress,deliveryLatitude,deliveryLongitude,totalAmount,createdAt,items);
+        this.driverId = driverId;
+    }
+    public Long getDriverId() { return driverId; }
 
     public Long getId() {
         return id;
