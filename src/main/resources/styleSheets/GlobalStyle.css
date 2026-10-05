@@ -326,3 +326,15 @@
 .choice-box .menu-item:focused > .label { -fx-text-fill: #ffffff; }
 .choice-box .menu-item .radio { -fx-background-color: #0b3f73; }
 .choice-box .menu-item:focused .radio { -fx-background-color: #ffffff; }
+
+/* Driver availability has three states; disabled Busy remains legible. */
+.driver-status {
+    -fx-background-radius: 8px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+    -fx-cursor: hand;
+}
+.driver-status:available { -fx-background-color: #2a7c13; }
+.driver-status:offline { -fx-background-color: #b3261e; }
+.driver-status:busy { -fx-background-color: #b7791f; -fx-cursor: default; }
+.driver-status:busy:disabled { -fx-opacity: 1; }

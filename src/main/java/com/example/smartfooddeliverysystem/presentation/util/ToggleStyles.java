@@ -23,4 +23,16 @@ public final class ToggleStyles {
         toggle.setText(on ? "Now Open" : "Now Closed");
         toggle.setStyle(BASE + (on ? GREEN : RED));
     }
+    public static void applyDriverStatus(ToggleButton toggle,
+            com.example.smartfooddeliverysystem.model.driver.DriverStatus status) {
+        if (!toggle.getStyleClass().contains("driver-status")) toggle.getStyleClass().add("driver-status");
+        toggle.setText(status.name());
+        toggle.setSelected(status == com.example.smartfooddeliverysystem.model.driver.DriverStatus.AVAILABLE);
+        toggle.setDisable(status == com.example.smartfooddeliverysystem.model.driver.DriverStatus.BUSY);
+        for (com.example.smartfooddeliverysystem.model.driver.DriverStatus value
+                : com.example.smartfooddeliverysystem.model.driver.DriverStatus.values()) {
+            toggle.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass(
+                    value.name().toLowerCase(java.util.Locale.ROOT)), value == status);
+        }
+    }
 }
