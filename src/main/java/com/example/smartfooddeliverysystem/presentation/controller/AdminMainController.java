@@ -11,6 +11,9 @@ import java.io.IOException;
 public class AdminMainController {
 
     @FXML
+    private Button driversBtn;
+
+    @FXML
     private BorderPane contentPane;
 
     @FXML
@@ -34,6 +37,24 @@ public class AdminMainController {
             contentPane.setCenter(loader.load());
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    @FXML
+    void loadDrivers(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/DriversAdminPage.fxml"));
+            javafx.scene.Parent page = loader.load();
+            DriverAdminPageController controller = loader.getController();
+            controller.initializeData(new com.example.smartfooddeliverysystem.service.DriverService(
+                    new com.example.smartfooddeliverysystem.repository.DriverRepositoryPostgres()),
+                    com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+            contentPane.setCenter(page);
+        } catch (IOException error) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR,
+                    "Unable to open the drivers page. Please try again.");
+            alert.setHeaderText(null);
+            alert.showAndWait();
         }
     }
 }

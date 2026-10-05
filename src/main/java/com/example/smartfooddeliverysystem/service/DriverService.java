@@ -42,6 +42,13 @@ public class DriverService {
             throw new DriverValidationException(e.getMessage());
         }
     }
+    public Driver changeAvailability(User admin, Long id, long expectedVersion, DriverStatus status) {
+        Driver current = getDriver(admin, id);
+        return editDriver(admin, id, expectedVersion, new DriverDetailsRequest(current.getFullName(),
+                current.getPhoneNumber(), current.getLatitude(), current.getLongitude(),
+                current.getAverageSpeedKmh(), current.getVehicleType(), status));
+    }
+
     public void deactivateDriver(User admin, Long id, long expectedVersion) {
         Driver driver = getDriver(admin, id); requireVersion(expectedVersion);
         if (driver.getStatus() == DriverStatus.BUSY) throw new DriverValidationException("A busy driver cannot be deactivated");

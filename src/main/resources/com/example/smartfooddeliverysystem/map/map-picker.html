@@ -20,6 +20,14 @@
 
     let marker = null;
 
+    // Used by edit forms to display their saved location without changing the Java selection.
+    window.setSelectedLocation = function(lat, lng) {
+        map.invalidateSize();
+        map.setView([lat, lng], 15);
+        if (marker) marker.setLatLng([lat, lng]);
+        else marker = L.marker([lat, lng]).addTo(map);
+    };
+
     map.on('click', function (e) {
         const lat = e.latlng.lat;
         const lng = e.latlng.lng;

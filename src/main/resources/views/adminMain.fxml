@@ -11,6 +11,7 @@
          <children>
             <Label alignment="CENTER" prefHeight="79.0" prefWidth="306.0" style="-fx-text-fill: #ffffff; -fx-font-size: 25; -fx-font-weight: regular;" text="Admin panel" />
             <Button fx:id="pendingApplications" mnemonicParsing="false" onAction="#pendingApplicationsAction" prefHeight="45.0" prefWidth="477.0" text="Pending applications" />
+            <Button fx:id="driversBtn" layoutX="10.0" layoutY="89.0" mnemonicParsing="false" onAction="#loadDrivers" prefHeight="45.0" prefWidth="477.0" text="Drivers" />
          </children>
       </VBox>
    </left>
