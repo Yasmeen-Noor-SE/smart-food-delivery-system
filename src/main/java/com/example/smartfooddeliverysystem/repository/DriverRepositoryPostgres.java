@@ -1,0 +1,74 @@
+package com.example.smartfooddeliverysystem.repository;
+
+import com.example.smartfooddeliverysystem.model.driver.*;
+import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
+import com.example.smartfooddeliverysystem.repository.exception.DriverConflictException;
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.*;
+
+public class DriverRepositoryPostgres implements DriverRepository {
+    private final DataSource dataSource;
+    public DriverRepositoryPostgres() { this(DatabaseConnectionManager.getDataSource()); }
+    public DriverRepositoryPostgres(DataSource dataSource) { this.dataSource = Objects.requireNonNull(dataSource); }
+    @Override public Driver create(Driver driver) {
+        String sql = "INSERT INTO drivers (full_name,phone_number,latitude,longitude,average_speed_kmh,vehicle_type,status) VALUES (?,?,?,?,?,?,?) RETURNING *";
+        try (Connection c = dataSource.getConnection(); PreparedStatement s = c.prepareStatement(sql)) {
+            bindDetails(s, driver);
+            try (ResultSet rs = s.executeQuery()) { rs.next(); return mapRow(rs); }
+        } catch (SQLException e) { throw failure(e); }
+    }
+    @Override public Optional<Driver> findById(Long id) {
+        try (Connection c = dataSource.getConnection(); PreparedStatement s = c.prepareStatement("SELECT * FROM drivers WHERE id=?")) {
+            s.setLong(1, id);
+            try (ResultSet rs = s.executeQuery()) { return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty(); }
+        } catch (SQLException e) { throw failure(e); }
+    }
+    @Override public List<Driver> searchActive(String query) {
+        // strpos treats %, _ and backslashes as literal search characters.
+        return query("SELECT * FROM drivers WHERE is_active AND (strpos(lower(full_name),lower(?))>0 OR strpos(phone_number,?)>0) ORDER BY lower(full_name),id", query);
+    }
+    @Override public List<Driver> findAvailable() {
+        return query("SELECT * FROM drivers WHERE is_active AND status='AVAILABLE' ORDER BY id", null);
+    }
+    private List<Driver> query(String sql, String search) {
+        try (Connection c = dataSource.getConnection(); PreparedStatement s = c.prepareStatement(sql)) {
+            if (search != null) { s.setString(1, search); s.setString(2, search); }
+            List<Driver> results = new ArrayList<>();
+            try (ResultSet rs = s.executeQuery()) { while (rs.next()) results.add(mapRow(rs)); }
+            return results;
+        } catch (SQLException e) { throw failure(e); }
+    }
+    @Override public Optional<Driver> update(Driver driver, long expectedVersion) {
+        String sql = "UPDATE drivers SET full_name=?,phone_number=?,latitude=?,longitude=?,average_speed_kmh=?,vehicle_type=?,status=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND is_active AND status<>'BUSY' RETURNING *";
+        try (Connection c = dataSource.getConnection(); PreparedStatement s = c.prepareStatement(sql)) {
+            bindDetails(s, driver); s.setLong(8, driver.getId()); s.setLong(9, expectedVersion);
+            try (ResultSet rs = s.executeQuery()) { return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty(); }
+        } catch (SQLException e) { throw failure(e); }
+    }
+    @Override public boolean deactivate(Long id, long expectedVersion) {
+        String sql = "UPDATE drivers SET is_active=FALSE,status='OFFLINE',version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND is_active AND status<>'BUSY'";
+        try (Connection c = dataSource.getConnection(); PreparedStatement s = c.prepareStatement(sql)) {
+            s.setLong(1, id); s.setLong(2, expectedVersion); return s.executeUpdate() == 1;
+        } catch (SQLException e) { throw failure(e); }
+    }
+    private void bindDetails(PreparedStatement s, Driver d) throws SQLException {
+        s.setString(1,d.getFullName()); s.setString(2,d.getPhoneNumber()); s.setDouble(3,d.getLatitude());
+        s.setDouble(4,d.getLongitude()); s.setDouble(5,d.getAverageSpeedKmh());
+        s.setString(6,d.getVehicleType().name()); s.setString(7,d.getStatus().name());
+    }
+    private Driver mapRow(ResultSet rs) throws SQLException {
+        return new Driver(rs.getLong("id"),rs.getString("full_name"),rs.getString("phone_number"),
+                rs.getDouble("latitude"),rs.getDouble("longitude"),rs.getDouble("average_speed_kmh"),
+                VehicleType.valueOf(rs.getString("vehicle_type")),DriverStatus.valueOf(rs.getString("status")),
+                rs.getBoolean("is_active"),rs.getLong("version"),
+                rs.getTimestamp("created_at").toLocalDateTime(),rs.getTimestamp("updated_at").toLocalDateTime());
+    }
+    private RuntimeException failure(SQLException e) {
+        if ("23505".equals(e.getSQLState())) return new DriverConflictException("This phone number is already registered", e);
+        return new RuntimeException("Driver database operation failed", e);
+    }
+}

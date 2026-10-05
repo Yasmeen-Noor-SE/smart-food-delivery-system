@@ -1,0 +1,35 @@
+package com.example.smartfooddeliverysystem.repository;
+
+import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
+import javax.sql.DataSource;
+import java.sql.*;
+import java.util.Objects;
+
+public class DeliveryAssignmentRepositoryPostgres implements DeliveryAssignmentRepository {
+    private final DataSource dataSource;
+    public DeliveryAssignmentRepositoryPostgres() { this(DatabaseConnectionManager.getDataSource()); }
+    public DeliveryAssignmentRepositoryPostgres(DataSource source) { dataSource = Objects.requireNonNull(source); }
+    @Override public boolean tryAssign(Long orderId, Long driverId, long version) {
+        try (Connection c = dataSource.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                // Lock order first; assignment attempts for the same order are serialized.
+                try (PreparedStatement s = c.prepareStatement("SELECT id FROM orders WHERE id=? AND driver_id IS NULL AND status IN ('CONFIRMED','PREPARING','READY') FOR UPDATE")) {
+                    s.setLong(1,orderId);
+                    try (ResultSet rs = s.executeQuery()) { if (!rs.next()) { c.rollback(); return false; } }
+                }
+                try (PreparedStatement s = c.prepareStatement("UPDATE drivers SET status='BUSY',version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND is_active AND status='AVAILABLE'")) {
+                    s.setLong(1,driverId); s.setLong(2,version);
+                    if (s.executeUpdate()!=1) { c.rollback(); return false; }
+                }
+                try (PreparedStatement s = c.prepareStatement("UPDATE orders SET driver_id=? WHERE id=?")) {
+                    s.setLong(1,driverId); s.setLong(2,orderId); s.executeUpdate();
+                }
+                c.commit(); return true;
+            } catch (SQLException e) {
+                try { c.rollback(); } catch (SQLException rollback) { e.addSuppressed(rollback); }
+                throw e;
+            }
+        } catch (SQLException e) { throw new RuntimeException("Driver assignment failed",e); }
+    }
+}
