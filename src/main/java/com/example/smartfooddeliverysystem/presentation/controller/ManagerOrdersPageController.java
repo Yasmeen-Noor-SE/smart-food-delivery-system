@@ -8,7 +8,6 @@ import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.service.OrderService;
 import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
 import javafx.application.Platform;
-import javafx.concurrent.Task;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -37,6 +36,9 @@ public class ManagerOrdersPageController {
     @FXML private Button refreshButton;
     @FXML private ChoiceBox<OrderStatus> ordersType;
     @FXML private Label ordersTypeLabel;
+    @FXML private Label assignedDriverLabel;
+    private com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery;
+    private long detailsRevision;
     private OrderService orderService;
     private User manager;
     private Order selectedOrder;
@@ -68,15 +70,23 @@ public class ManagerOrdersPageController {
         addressMapView.getEngine().load(getClass().getResource(
                 "/com/example/smartfooddeliverysystem/map/map-viewer.html").toExternalForm());
     }
-    public void initializeData(OrderService service, User manager) {
+    public void initializeData(OrderService service, User manager, com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery) {
         this.orderService = service;
         this.manager = manager;
+        this.delivery = delivery;
         refreshAction();
     }
     @FXML private void refreshAction() {
         if (busy || orderService == null) return;
         OrderStatus status = ordersType.getValue();
-        runAsync(() -> orderService.getManagerOrders(manager, status), this::renderOrders, false);
+        runAsync(() -> {
+            String warning=delivery.retryDispatch(manager);
+            return new com.example.smartfooddeliverysystem.service.dto.DeliveryOperationResult<>(
+                    orderService.getManagerOrders(manager,status),warning);
+        }, result->{
+            if(result.warning()!=null) showError(result.warning());
+            renderOrders(result.value());
+        }, false);
     }
     private void renderOrders(List<Order> orders) {
         try {
@@ -102,14 +112,32 @@ public class ManagerOrdersPageController {
     }
     private void advanceOrder(Order order) {
         if (busy) return;
-        runAsync(() -> { orderService.advanceManagerOrder(order.getId(), manager, order.getStatus()); return null; },
-                ignored -> {
+        if(order.getStatus()==OrderStatus.OUT_FOR_DELIVERY) {
+            Alert confirm=new Alert(Alert.AlertType.CONFIRMATION,
+                    "Has the driver confirmed that order #"+order.getId()+" was handed to the customer?",ButtonType.CANCEL,ButtonType.OK);
+            confirm.setHeaderText("Confirm completed delivery");
+            confirm.initOwner(orderContainer.getScene().getWindow());
+            if(confirm.showAndWait().orElse(ButtonType.CANCEL)!=ButtonType.OK) return;
+        }
+        runAsync(() -> delivery.advanceOrder(manager,order.getId(),order.getStatus()),
+                result -> {
+                    if(result.warning()!=null) showError(result.warning());
                     if (selectedOrder != null && selectedOrder.getId().equals(order.getId())) clearDetails();
                     refreshAction();
                 }, true);
     }
     private void showDetails(Order order) {
         selectedOrder = order;
+        long revision=++detailsRevision;
+        assignedDriverLabel.setText(order.getDriverId()==null?(order.getStatus()==OrderStatus.READY?"Waiting for driver assignment":"No assigned driver"):"Loading assigned driver...");
+        if(order.getDriverId()!=null) {
+            com.example.smartfooddeliverysystem.presentation.util.UiTasks.run(
+                    ()->delivery.getAssignedDriver(manager,order.getId()), driver->{
+                        if(revision!=detailsRevision) return;
+                        assignedDriverLabel.setText(driver.map(d->"Driver: "+d.getFullName()+" | "+d.getPhoneNumber()
+                                +" | "+d.getVehicleType().getDisplayName()).orElse("Assigned driver unavailable"));
+                    }, error->{ if(revision==detailsRevision) assignedDriverLabel.setText("Unable to load driver details. Refresh to retry."); });
+        }
         setShown(detailsPlaceholderLabel, false);
         setShown(orderDetailsBox, true);
         orderNumber.setText("Order #" + order.getId());
@@ -147,6 +175,7 @@ public class ManagerOrdersPageController {
         }
     }
     private void clearDetails() {
+        detailsRevision++;
         selectedOrder = null;
         setShown(orderDetailsBox, false);
         setShown(detailsPlaceholderLabel, true);
@@ -163,23 +192,14 @@ public class ManagerOrdersPageController {
     }
     private <T> void runAsync(Callable<T> work, Consumer<T> success, boolean reloadOnValidation) {
         setBusy(true);
-        Task<T> task = new Task<>() {
-            @Override protected T call() throws Exception { return work.call(); }
-        };
-        task.setOnSucceeded(event -> { setBusy(false); success.accept(task.getValue()); });
-        task.setOnFailed(event -> {
-            setBusy(false);
-            Throwable error = task.getException();
-            if (error instanceof OrderValidationException) {
-                showError(error.getMessage());
-                if (reloadOnValidation) refreshAction();
-            } else {
-                showError("Unable to access orders. Please try refreshing.");
-            }
-        });
-        Thread thread = new Thread(task, "manager-orders");
-        thread.setDaemon(true);
-        thread.start();
+        com.example.smartfooddeliverysystem.presentation.util.UiTasks.run(work,
+                value->{setBusy(false); success.accept(value);}, error->{
+                    setBusy(false);
+                    if(error instanceof OrderValidationException) {
+                        showError(error.getMessage());
+                        if(reloadOnValidation) refreshAction();
+                    } else showError("Unable to access orders. Please try refreshing.");
+                });
     }
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING);

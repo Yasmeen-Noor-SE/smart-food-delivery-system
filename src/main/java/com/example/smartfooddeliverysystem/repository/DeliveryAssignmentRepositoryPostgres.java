@@ -13,8 +13,12 @@ public class DeliveryAssignmentRepositoryPostgres implements DeliveryAssignmentR
         try (Connection c = dataSource.getConnection()) {
             c.setAutoCommit(false);
             try {
-                // Lock order first; assignment attempts for the same order are serialized.
-                try (PreparedStatement s = c.prepareStatement("SELECT id FROM orders WHERE id=? AND driver_id IS NULL AND status IN ('CONFIRMED','PREPARING','READY') FOR UPDATE")) {
+                // Serialize dispatch across app instances without a background queue server.
+                try (PreparedStatement lock = c.prepareStatement("SELECT pg_advisory_xact_lock(73642101)")) {
+                    lock.executeQuery().close();
+                }
+                // Always reserve the oldest waiting order, never bypass it.
+                try (PreparedStatement s = c.prepareStatement("SELECT id FROM orders WHERE id=? AND driver_id IS NULL AND status='READY' AND id=(SELECT id FROM orders WHERE status='READY' AND driver_id IS NULL ORDER BY created_at,id LIMIT 1) FOR UPDATE")) {
                     s.setLong(1,orderId);
                     try (ResultSet rs = s.executeQuery()) { if (!rs.next()) { c.rollback(); return false; } }
                 }

@@ -24,7 +24,7 @@ public class DriverFormController {
     @FXML private TextField averageSpeedField;
     @FXML private ChoiceBox<VehicleType> vehicleTypeChoice;
     @FXML private Label validationLabel;
-    private DriverService driverService;
+    private com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery;
     private User admin;
     private Driver original;
     private Runnable onSaved;
@@ -40,7 +40,7 @@ public class DriverFormController {
             @Override public String toString(VehicleType type) { return type == null ? "" : type.getDisplayName(); }
             @Override public VehicleType fromString(String text) { throw new UnsupportedOperationException(); }
         });
-        locationLabel.setText("Click the map to select the driver's location.");
+        locationLabel.setText("Click the map to select the driver's base location.");
         validationLabel.setText("");
         locationMap.getEngine().getLoadWorker().stateProperty().addListener((obs, old, state) -> {
             if (state == Worker.State.SUCCEEDED) {
@@ -54,8 +54,8 @@ public class DriverFormController {
         locationMap.getEngine().load(getClass().getResource(
                 "/com/example/smartfooddeliverysystem/map/map-picker.html").toExternalForm());
     }
-    public void initializeData(DriverService service, User admin, Driver driver, Runnable onSaved) {
-        this.driverService = service;
+    public void initializeData(com.example.smartfooddeliverysystem.service.DeliveryWorkflowService service, User admin, Driver driver, Runnable onSaved) {
+        this.delivery = service;
         this.admin = admin;
         this.original = driver;
         this.onSaved = onSaved;
@@ -66,7 +66,7 @@ public class DriverFormController {
             phoneNumber.setText(driver.getPhoneNumber());
             averageSpeedField.setText(Double.toString(driver.getAverageSpeedKmh()));
             vehicleTypeChoice.setValue(driver.getVehicleType());
-            latitude = driver.getLatitude(); longitude = driver.getLongitude();
+            latitude = driver.getBaseLatitude(); longitude = driver.getBaseLongitude();
             updateLocationLabel(); showSavedLocation();
         }
     }
@@ -85,7 +85,7 @@ public class DriverFormController {
         }
     }
     private void updateLocationLabel() {
-        locationLabel.setText(String.format(java.util.Locale.ROOT, "Location: %.6f, %.6f", latitude, longitude));
+        locationLabel.setText(String.format(java.util.Locale.ROOT, "Base: %.6f, %.6f", latitude, longitude));
     }
     @FXML private void saveAction() {
         if (saving) return;
@@ -98,9 +98,15 @@ public class DriverFormController {
                 speed, vehicleTypeChoice.getValue(), original == null ? DriverStatus.OFFLINE : original.getStatus());
         setSaving(true);
         validationLabel.setText("Saving...");
-        UiTasks.run(() -> original == null ? driverService.addDriver(admin, request)
-                : driverService.editDriver(admin, original.getId(), original.getVersion(), request),
-                saved -> { setSaving(false); onSaved.run(); }, error -> {
+        UiTasks.run(() -> delivery.saveDriver(admin, original, request),
+                saved -> {
+                    setSaving(false);
+                    if(saved.warning()!=null) {
+                        Alert alert=new Alert(Alert.AlertType.WARNING,saved.warning());
+                        alert.setHeaderText("Driver saved"); alert.initOwner(saveButton.getScene().getWindow()); alert.showAndWait();
+                    }
+                    onSaved.run();
+                }, error -> {
                     setSaving(false);
                     validationLabel.setText(error instanceof DriverValidationException ? error.getMessage()
                             : "Unable to save the driver. Your entries have been kept. Please try again.");

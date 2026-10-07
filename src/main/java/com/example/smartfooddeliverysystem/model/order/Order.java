@@ -57,6 +57,9 @@ public class Order {
         return status;
     }
 
+    public boolean canRecordPickup() { return status == OrderStatus.READY && driverId != null; }
+    public boolean canRecordDelivery() { return status == OrderStatus.OUT_FOR_DELIVERY && driverId != null; }
+
     public boolean canConfirm() {
         return status == OrderStatus.PENDING;
     }

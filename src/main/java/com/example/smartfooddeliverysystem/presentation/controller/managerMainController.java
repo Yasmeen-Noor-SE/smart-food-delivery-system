@@ -49,7 +49,8 @@ public class managerMainController {
                     new com.example.smartfooddeliverysystem.repository.OrderRepositoryPostgres(),
                     new com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres(),
                     new com.example.smartfooddeliverysystem.repository.MenuItemRepositoryPostgres()),
-                    com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+                    com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser(),
+                    com.example.smartfooddeliverysystem.presentation.DeliveryServices.createWorkflow());
             contentPane.setCenter(view);
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load orders", e);

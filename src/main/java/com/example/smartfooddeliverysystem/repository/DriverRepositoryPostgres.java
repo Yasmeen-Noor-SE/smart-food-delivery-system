@@ -15,9 +15,9 @@ public class DriverRepositoryPostgres implements DriverRepository {
     public DriverRepositoryPostgres() { this(DatabaseConnectionManager.getDataSource()); }
     public DriverRepositoryPostgres(DataSource dataSource) { this.dataSource = Objects.requireNonNull(dataSource); }
     @Override public Driver create(Driver driver) {
-        String sql = "INSERT INTO drivers (full_name,phone_number,latitude,longitude,average_speed_kmh,vehicle_type,status) VALUES (?,?,?,?,?,?,?) RETURNING *";
+        String sql = "INSERT INTO drivers (full_name,phone_number,latitude,longitude,average_speed_kmh,vehicle_type,status,base_latitude,base_longitude) VALUES (?,?,?,?,?,?,?,?,?) RETURNING *";
         try (Connection c = dataSource.getConnection(); PreparedStatement s = c.prepareStatement(sql)) {
-            bindDetails(s, driver);
+            bindDetails(s, driver); s.setDouble(8,driver.getBaseLatitude()); s.setDouble(9,driver.getBaseLongitude());
             try (ResultSet rs = s.executeQuery()) { rs.next(); return mapRow(rs); }
         } catch (SQLException e) { throw failure(e); }
     }
@@ -43,11 +43,21 @@ public class DriverRepositoryPostgres implements DriverRepository {
         } catch (SQLException e) { throw failure(e); }
     }
     @Override public Optional<Driver> update(Driver driver, long expectedVersion) {
-        String sql = "UPDATE drivers SET full_name=?,phone_number=?,latitude=?,longitude=?,average_speed_kmh=?,vehicle_type=?,status=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND is_active AND status<>'BUSY' RETURNING *";
+        String sql = "UPDATE drivers SET full_name=?,phone_number=?,latitude=?,longitude=?,average_speed_kmh=?,vehicle_type=?,status=?,base_latitude=?,base_longitude=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND is_active AND status<>'BUSY' RETURNING *";
         try (Connection c = dataSource.getConnection(); PreparedStatement s = c.prepareStatement(sql)) {
-            bindDetails(s, driver); s.setLong(8, driver.getId()); s.setLong(9, expectedVersion);
+            bindDetails(s, driver); s.setDouble(8,driver.getBaseLatitude()); s.setDouble(9,driver.getBaseLongitude()); s.setLong(10, driver.getId()); s.setLong(11, expectedVersion);
             try (ResultSet rs = s.executeQuery()) { return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty(); }
         } catch (SQLException e) { throw failure(e); }
+    }
+    @Override public Optional<Driver> changeAvailability(Long id, long expectedVersion, DriverStatus status) {
+        String sql="UPDATE drivers SET latitude=CASE WHEN status='OFFLINE' AND ?='AVAILABLE' THEN base_latitude ELSE latitude END, "
+                + "longitude=CASE WHEN status='OFFLINE' AND ?='AVAILABLE' THEN base_longitude ELSE longitude END, "
+                + "status=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND is_active AND status<>'BUSY' RETURNING *";
+        try(Connection c=dataSource.getConnection(); PreparedStatement s=c.prepareStatement(sql)) {
+            s.setString(1,status.name()); s.setString(2,status.name()); s.setString(3,status.name());
+            s.setLong(4,id); s.setLong(5,expectedVersion);
+            try(ResultSet rs=s.executeQuery()) { return rs.next()?Optional.of(mapRow(rs)):Optional.empty(); }
+        } catch(SQLException e) { throw failure(e); }
     }
     @Override public boolean deactivate(Long id, long expectedVersion) {
         String sql = "UPDATE drivers SET is_active=FALSE,status='OFFLINE',version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND is_active AND status<>'BUSY'";
@@ -65,7 +75,8 @@ public class DriverRepositoryPostgres implements DriverRepository {
                 rs.getDouble("latitude"),rs.getDouble("longitude"),rs.getDouble("average_speed_kmh"),
                 VehicleType.valueOf(rs.getString("vehicle_type")),DriverStatus.valueOf(rs.getString("status")),
                 rs.getBoolean("is_active"),rs.getLong("version"),
-                rs.getTimestamp("created_at").toLocalDateTime(),rs.getTimestamp("updated_at").toLocalDateTime());
+                rs.getTimestamp("created_at").toLocalDateTime(),rs.getTimestamp("updated_at").toLocalDateTime(),
+                rs.getDouble("base_latitude"),rs.getDouble("base_longitude"));
     }
     private RuntimeException failure(SQLException e) {
         if ("23505".equals(e.getSQLState())) return new DriverConflictException("This phone number is already registered", e);

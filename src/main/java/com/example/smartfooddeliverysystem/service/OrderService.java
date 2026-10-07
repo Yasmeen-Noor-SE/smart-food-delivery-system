@@ -191,7 +191,7 @@ public class OrderService {
     }
 
     private Restaurant requireManagerRestaurant(com.example.smartfooddeliverysystem.model.user.User manager) {
-        if (manager == null || manager.getId() == null
+        if (manager == null || manager.getId() == null || !manager.isActive()
                 || manager.getRole() != com.example.smartfooddeliverysystem.model.user.Role.MANAGER) {
             throw new OrderValidationException("Please log in as a restaurant manager");
         }
