@@ -16,32 +16,32 @@
          <children>
             <HBox spacing="25.0">
                <children>
-                  <Label prefHeight="32.0" prefWidth="346.0" styleClass="ResturentName-label" text="Restureaunt Name.">
+                  <Label fx:id="restaurantNameLabel" prefHeight="32.0" prefWidth="346.0" styleClass="ResturentName-label" text="Restureaunt Name.">
                      <font>
                         <Font name="System Bold" size="17.0" />
                      </font>
                   </Label>
                </children>
             </HBox>
-            <Label prefHeight="21.0" prefWidth="269.0" styleClass="date-label" text="DD/MM/YYYY">
+            <Label fx:id="dateLabel" prefHeight="21.0" prefWidth="269.0" styleClass="date-label" text="DD/MM/YYYY">
                <font>
                   <Font size="17.0" />
                </font>
             </Label>
             <HBox alignment="CENTER_LEFT" prefHeight="52.0" prefWidth="349.0" spacing="25.0">
                <children>
-                  <Label prefHeight="29.0" prefWidth="63.0" styleClass="Total-label" text="Total" />
+                  <Label fx:id="totalAmountLabel" prefHeight="29.0" prefWidth="63.0" styleClass="Total-label" text="Total" />
                </children>
                <padding>
                   <Insets left="10.0" />
                </padding></HBox>
             <HBox alignment="CENTER_LEFT" prefHeight="43.0" prefWidth="349.0" spacing="5.0">
                <children>
-                  <Label prefHeight="27.0" prefWidth="98.0" styleClass="status-label" text="Status " />
+                  <Label fx:id="statusLabel" prefHeight="27.0" prefWidth="98.0" styleClass="status-label" text="Status " />
                   <HBox alignment="CENTER_RIGHT" prefHeight="36.0" prefWidth="281.0" spacing="5.0">
                      <children>
-                        <Button mnemonicParsing="false" prefHeight="30.0" prefWidth="160.0" styleClass="details-button" text="View Order Details" />
-                        <Button mnemonicParsing="false" styleClass="cancel-button" text="Cancel" />
+                        <Button fx:id="viewDetailsBtn" mnemonicParsing="false" onAction="#handleViewDetails" prefHeight="30.0" prefWidth="160.0" styleClass="details-button" text="View Order Details" />
+                        <Button fx:id="cancelBtn" mnemonicParsing="false" onAction="#handleCancel" styleClass="cancel-button" text="Cancel" />
                      </children>
                   </HBox>
                </children>

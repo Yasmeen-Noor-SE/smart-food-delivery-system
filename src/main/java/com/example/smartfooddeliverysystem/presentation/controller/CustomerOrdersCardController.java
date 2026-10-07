@@ -11,9 +11,7 @@ import javafx.scene.control.Label;
 import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 
-/**
- * Controller for individual Order Card UI components rendered inside TilePanes.
- */
+
 public class CustomerOrdersCardController {
 
     @FXML
@@ -38,9 +36,7 @@ public class CustomerOrdersCardController {
     private Consumer<Order> onSelectDetailsListener;
     private Consumer<Order> onCancelOrderListener;
 
-    /**
-     * Binds order model data to the UI components and sets action listeners.
-     */
+
     public void setOrderData(Order order, String restaurantName,
                              Consumer<Order> onSelectDetailsListener,
                              Consumer<Order> onCancelOrderListener) {
@@ -48,7 +44,7 @@ public class CustomerOrdersCardController {
         this.onSelectDetailsListener = onSelectDetailsListener;
         this.onCancelOrderListener = onCancelOrderListener;
 
-        // Populate basic information
+
         restaurantNameLabel.setText(restaurantName != null ? restaurantName : "Restaurant #" + order.getRestaurantId());
 
         if (order.getCreatedAt() != null) {
@@ -57,13 +53,13 @@ public class CustomerOrdersCardController {
             dateLabel.setText("N/A");
         }
 
-        // Format total price
+
         totalAmountLabel.setText(String.format("$%.2f", order.getTotalAmount()));
 
-        // Apply status formatting and colors
+
         applyStatusStyle(order.getStatus());
 
-        // Cancel button is only active when order is in PENDING state
+
         if (order.getStatus() == OrderStatus.PENDING) {
             cancelBtn.setVisible(true);
             cancelBtn.setManaged(true);
@@ -73,12 +69,10 @@ public class CustomerOrdersCardController {
         }
     }
 
-    /**
-     * Changes status label text and styling based on order state transitions.
-     */
+
     private void applyStatusStyle(OrderStatus status) {
         statusLabel.setText(status.name());
-        statusLabel.setStyle(""); // Reset inline style
+        statusLabel.setStyle("");
 
         switch (status) {
             case PENDING:
@@ -113,7 +107,7 @@ public class CustomerOrdersCardController {
 
     @FXML
     private void handleCancel(ActionEvent event) {
-        // Updated to use AlertHelper.confirm
+
         boolean isConfirmed = AlertHelper.confirm("Cancel Order",
                 "Are you sure you want to cancel order #" + order.getId() + "?");
         if (isConfirmed && onCancelOrderListener != null) {
