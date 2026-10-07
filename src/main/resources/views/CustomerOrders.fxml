@@ -3,42 +3,69 @@
 <?import java.net.URL?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
-<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-
-<SplitPane dividerPositions="0.65" prefHeight="582.0" prefWidth="922.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerMenuOrderController">
+<SplitPane dividerPositions="0.65" prefHeight="582.0" prefWidth="922.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerOrdersController">
    <items>
-      <TabPane style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/TabPane.css">
+      <TabPane fx:id="ordersTabPane" style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/TabPane.css">
          <tabs>
-            <Tab fx:id="ALLTab" text="ALL ">
+            <Tab fx:id="allTab" text="ALL ">
                <content>
-                  <AnchorPane prefHeight="200.0" prefWidth="200.0">
-                     <opaqueInsets>
-                        <Insets right="10.0" top="10.0" />
-                     </opaqueInsets>
-                  </AnchorPane>
+
+               </content>
+               <content>
+                  <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" stylesheets="@../styleSheets/ScrollPane.css">
+                     <content>
+                        <TilePane fx:id="allOrdersContainer" prefHeight="546.0" prefWidth="586.0" stylesheets="@../styleSheets/TilePane.css" />
+                     </content>
+                     <padding>
+                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                     </padding></ScrollPane>
                </content>
             </Tab>
             <Tab fx:id="PendingTab" text="Pending">
-              <content>
-                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
-              </content>
+               <content>
+                  <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" stylesheets="@../styleSheets/ScrollPane.css">
+                     <content>
+                        <TilePane fx:id="pendingOrdersContainer" prefHeight="546.0" prefWidth="586.0" stylesheets="@../styleSheets/TilePane.css" />
+                     </content>
+                     <padding>
+                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                     </padding>
+                  </ScrollPane>
+               </content>
             </Tab>
             <Tab fx:id="Confirmed" text="Confirmed">
-              <content>
-                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" styleClass="tab" />
-              </content>
+               <content>
+                  <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" stylesheets="@../styleSheets/ScrollPane.css">
+                     <content>
+                        <TilePane fx:id="confirmedOrdersContainer" prefHeight="546.0" prefWidth="586.0" stylesheets="@../styleSheets/TilePane.css" />
+                     </content>
+                     <padding>
+                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                     </padding>
+                  </ScrollPane>
+               </content>
             </Tab>
             <Tab fx:id="pastOrders" text="Past Orders">
-              <content>
-                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
-              </content>
+               <content>
+                  <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" stylesheets="@../styleSheets/ScrollPane.css">
+                     <content>
+                        <TilePane fx:id="pastOrdersContainer" prefHeight="546.0" prefWidth="586.0" stylesheets="@../styleSheets/TilePane.css" />
+                     </content>
+                     <padding>
+                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                     </padding>
+                  </ScrollPane>
+               </content>
             </Tab>
          </tabs>
          <opaqueInsets>
@@ -50,16 +77,55 @@
       </TabPane>
       <BorderPane prefHeight="650.0" prefWidth="1200.0" style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/GlobalStyle.css">
          <top>
-            <HBox alignment="CENTER" prefHeight="122.0" prefWidth="319.0" BorderPane.alignment="CENTER">
+            <VBox BorderPane.alignment="CENTER">
                <children>
-                  <Label text="Order Details Will Appear Here">
-                     <font>
-                        <Font size="14.0" />
-                     </font>
-                  </Label>
+                  <HBox alignment="CENTER" prefHeight="122.0" prefWidth="319.0">
+                     <children>
+                        <Label fx:id="detailsHeaderLabel" text="select order to see details ">
+                           <font>
+                              <Font size="14.0" />
+                           </font>
+                        </Label>
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER" prefHeight="49.0" prefWidth="319.0">
+                     <children>
+                        <Label fx:id="detailsAddressLabel" text="Address">
+                           <font>
+                              <Font size="14.0" />
+                           </font>
+                        </Label>
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER" prefHeight="30.0" prefWidth="319.0">
+                     <children>
+                        <Label fx:id="detailsStatusLabel" text="Order Status">
+                           <font>
+                              <Font size="14.0" />
+                           </font>
+                        </Label>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </top>
+         <center>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" stylesheets="@../styleSheets/ScrollPane.css" BorderPane.alignment="CENTER">
+               <content>
+                  <VBox fx:id="orderDetailsItemsContainer" prefHeight="379.0" prefWidth="319.0" />
+               </content>
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+               </padding>
+            </ScrollPane>
+         </center>
+         <bottom>
+            <HBox alignment="CENTER" prefHeight="61.0" prefWidth="319.0" BorderPane.alignment="CENTER">
+               <children>
+                  <Label fx:id="detailsTotalLabel" text="Total 00.0$" />
                </children>
             </HBox>
-         </top>
+         </bottom>
       </BorderPane>
    </items>
    <stylesheets>

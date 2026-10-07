@@ -1,4 +1,5 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -10,6 +11,7 @@ import javafx.scene.layout.BorderPane;
 import java.io.IOException;
 
 public class customerMainController {
+
     private final com.example.smartfooddeliverysystem.service.OrderService orderService =
             new com.example.smartfooddeliverysystem.service.OrderService(
                     new com.example.smartfooddeliverysystem.repository.OrderRepositoryPostgres(),
@@ -35,7 +37,6 @@ public class customerMainController {
         loadRestaurantsView();
     }
 
-
     private void loadRestaurantsView() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/Restaurants.fxml"));
@@ -46,8 +47,8 @@ public class customerMainController {
         } catch (IOException e) {
             e.printStackTrace();
         }
-
     }
+
     private void loadMenuView(Restaurant selectedRestaurant) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerMenuOrder.fxml"));
@@ -58,12 +59,12 @@ public class customerMainController {
             controller.setOnCheckout(this::loadCheckoutView);
             controller.initializeData(selectedRestaurant);
 
-
             mainBorderPane.setCenter(orderView);
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
+
     private void loadCheckoutView(Restaurant restaurant) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerCheckout.fxml"));
@@ -76,16 +77,14 @@ public class customerMainController {
         }
     }
 
-
     public void showMyOrders(ActionEvent actionEvent) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerOrders.fxml"));
             Parent customerOrdersView = loader.load();
 
-            // If CustomerOrdersController needs the orderService, pass it here:
             CustomerOrdersController controller = loader.getController();
             if (controller != null) {
-                // controller.setOrderService(orderService); // Uncomment if your controller requires the service
+                controller.setOrderService(orderService);
             }
 
             mainBorderPane.setCenter(customerOrdersView);
