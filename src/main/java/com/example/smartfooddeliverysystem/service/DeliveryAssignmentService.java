@@ -30,8 +30,8 @@ public class DeliveryAssignmentService {
         if (actor.getRole()==Role.MANAGER && !actor.getId().equals(restaurant.getManagerId()))
             throw new DriverValidationException("You cannot assign another restaurant's order");
         if (order.getDriverId()!=null) throw new DriverValidationException("Order already has a driver");
-        if (order.getStatus()!=OrderStatus.CONFIRMED && order.getStatus()!=OrderStatus.PREPARING && order.getStatus()!=OrderStatus.READY)
-            throw new DriverValidationException("Only confirmed, preparing or ready orders can receive a driver");
+        if (order.getStatus()!=OrderStatus.READY)
+            throw new DriverValidationException("Only Ready orders can receive a driver");
         List<Driver> candidates=new ArrayList<>(drivers.findAvailable());
         while (!candidates.isEmpty()) {
             Driver selected=strategy.select(List.copyOf(candidates),restaurant.getLatitude(),restaurant.getLongitude())
@@ -42,7 +42,7 @@ public class DeliveryAssignmentService {
                 return new Driver(selected.getId(),selected.getFullName(),selected.getPhoneNumber(),selected.getLatitude(),
                         selected.getLongitude(),selected.getAverageSpeedKmh(),selected.getVehicleType(),
                         com.example.smartfooddeliverysystem.model.driver.DriverStatus.BUSY,true,selected.getVersion()+1,
-                        selected.getCreatedAt(),null);
+                        selected.getCreatedAt(),null,selected.getBaseLatitude(),selected.getBaseLongitude());
             }
             candidates.removeIf(d -> d.getId().equals(selected.getId()));
         }

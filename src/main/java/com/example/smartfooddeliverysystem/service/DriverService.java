@@ -44,9 +44,11 @@ public class DriverService {
     }
     public Driver changeAvailability(User admin, Long id, long expectedVersion, DriverStatus status) {
         Driver current = getDriver(admin, id);
-        return editDriver(admin, id, expectedVersion, new DriverDetailsRequest(current.getFullName(),
-                current.getPhoneNumber(), current.getLatitude(), current.getLongitude(),
-                current.getAverageSpeedKmh(), current.getVehicleType(), status));
+        requireVersion(expectedVersion);
+        if (current.getStatus()==DriverStatus.BUSY || (status!=DriverStatus.AVAILABLE && status!=DriverStatus.OFFLINE))
+            throw new DriverValidationException("Only nonbusy drivers can change between Available and Offline");
+        return repository.changeAvailability(id,expectedVersion,status)
+                .orElseThrow(()->new DriverValidationException("Driver changed or became busy. Refresh and try again."));
     }
 
     public void deactivateDriver(User admin, Long id, long expectedVersion) {

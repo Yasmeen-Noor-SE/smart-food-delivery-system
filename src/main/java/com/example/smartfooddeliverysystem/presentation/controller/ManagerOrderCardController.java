@@ -32,11 +32,11 @@ public class ManagerOrderCardController {
             case PENDING: actionBtn.setText("Confirm Order"); break;
             case CONFIRMED: actionBtn.setText("Start Preparing"); break;
             case PREPARING: actionBtn.setText("Mark Ready"); break;
-            case READY: actionBtn.setText("Awaiting Pickup"); break;
-            case OUT_FOR_DELIVERY: actionBtn.setText("Delivery in Progress"); break;
+            case READY: actionBtn.setText(order.canRecordPickup()?"Handed to Driver":"Waiting for Driver"); break;
+            case OUT_FOR_DELIVERY: actionBtn.setText("Confirm Delivered"); break;
             default: actionBtn.setVisible(false); actionBtn.setManaged(false);
         }
-        actionBtn.setDisable(!order.getStatus().hasManagerAction());
+        actionBtn.setDisable(!(order.getStatus().hasManagerAction() || order.canRecordPickup() || order.canRecordDelivery()));
     }
     @FXML private void orderAction() { onAction.accept(order); }
     @FXML private void detailsAction() { onDetails.accept(order); }
