@@ -1,0 +1,18 @@
+
+.application-card {
+    -fx-background-color: #C8DFDB;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 8, 0, 0, 4);
+    -fx-padding: 15px;
+    -fx-spacing: 10px;
+}
+
+.application-card:hover {
+    -fx-background-color: #B0CCC7;
+}
+.application-card .label {
+    -fx-font-family: "Cambria";
+    -fx-text-fill: #0b3f73;
+}

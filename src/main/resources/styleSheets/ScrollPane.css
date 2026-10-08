@@ -60,3 +60,13 @@
 .scroll-pane > .corner {
     -fx-background-color: transparent;
 }
+
+.cancel-button:hover {
+    -fx-background-color: #f7615c;
+    -fx-cursor: hand;
+}
+
+.order-button:hover {
+    -fx-background-color: #2073c7;
+    -fx-cursor: hand;
+}

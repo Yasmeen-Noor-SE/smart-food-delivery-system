@@ -15,6 +15,7 @@ public class DishCardController {
     @FXML private ImageView dishImage;
     @FXML private Button addButton;
     @FXML private Button removeButton;
+    @FXML private Label dishDescription;
 
     private MenuItem menuItem;
 
@@ -33,6 +34,10 @@ public class DishCardController {
         DishName.setText(menuItem.getName() != null ? menuItem.getName() : "Item");
         DishPrice.setText(menuItem.getPrice() != null ? "$" + menuItem.getPrice().toString() : "$0.00");
 
+        if (dishDescription != null) {
+            dishDescription.setText(menuItem.getDescription() != null ? menuItem.getDescription() : "");
+        }
+
         if (menuItem.getImageUrl() != null && !menuItem.getImageUrl().isBlank()) {
             try {
                 dishImage.setImage(new Image(menuItem.getImageUrl(), true));
@@ -49,6 +54,11 @@ public class DishCardController {
 
         DishName.setText(menuItem.getName() != null ? menuItem.getName() : "Item");
         DishPrice.setText(menuItem.getPrice() != null ? "$" + menuItem.getPrice().toString() : "$0.00");
+
+        if (dishDescription != null) {
+            dishDescription.setText(menuItem.getDescription() != null ? menuItem.getDescription() : "");
+        }
+
 
         if (menuItem.getImageUrl() != null && !menuItem.getImageUrl().isBlank()) {
             try {

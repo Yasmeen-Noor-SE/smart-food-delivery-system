@@ -15,7 +15,7 @@
 
 <SplitPane dividerPositions="0.65" prefHeight="582.0" prefWidth="922.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerOrdersController">
    <items>
-      <TabPane fx:id="ordersTabPane" style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/TabPane.css">
+      <TabPane fx:id="ordersTabPane" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/TabPane.css">
          <tabs>
             <Tab fx:id="allTab" text="ALL ">
                <content>
@@ -75,7 +75,7 @@
             <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
          </padding>
       </TabPane>
-      <BorderPane prefHeight="650.0" prefWidth="1200.0" style="-fx-background-color: #C8DFDB;" stylesheets="@../styleSheets/GlobalStyle.css">
+      <BorderPane prefHeight="650.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/GlobalStyle.css">
          <top>
             <VBox BorderPane.alignment="CENTER">
                <children>

@@ -1,0 +1,28 @@
+
+.Item-card {
+    -fx-background-color: #C8DFDB;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-cursor: hand;
+    -fx-padding: 15px;
+    -fx-spacing: 10px;
+    -fx-alignment: center_left;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 8, 0, 0, 4);
+}
+
+.Item-card:hover {
+    -fx-background-color: #B0CCC7;
+}
+
+
+.Item-card .label {
+    -fx-font-family: "Cambria";
+    -fx-text-fill: #0b3f73;
+}
+
+.av-togbtn:hover {
+    -fx-background-color: #B0CCC7;
+}
+
+
+
