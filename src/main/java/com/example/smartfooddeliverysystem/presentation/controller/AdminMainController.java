@@ -48,7 +48,8 @@ public class AdminMainController {
             DriverAdminPageController controller = loader.getController();
             controller.initializeData(new com.example.smartfooddeliverysystem.service.DriverService(
                     new com.example.smartfooddeliverysystem.repository.DriverRepositoryPostgres()),
-                    com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+                    com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser(),
+                    com.example.smartfooddeliverysystem.presentation.DeliveryServices.createWorkflow());
             contentPane.setCenter(page);
         } catch (IOException error) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR,

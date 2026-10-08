@@ -29,7 +29,7 @@ public class DriverCardController {
         this.onStatusChange = onStatusChange;
         driverName.setText(driver.getFullName());
         driverPhone.setText(driver.getPhoneNumber());
-        driverLocation.setText(String.format(java.util.Locale.ROOT, "%.6f, %.6f", driver.getLatitude(), driver.getLongitude()));
+        driverLocation.setText(String.format(java.util.Locale.ROOT, "Current: %.6f, %.6f\nBase: %.6f, %.6f", driver.getLatitude(), driver.getLongitude(), driver.getBaseLatitude(), driver.getBaseLongitude()));
         driverVehicle.setText(driver.getVehicleType().getDisplayName());
         driverSpeed.setText(String.format(java.util.Locale.ROOT, "Average speed: %.1f km/h", driver.getAverageSpeedKmh()));
         ToggleStyles.applyDriverStatus(statusToggle, driver.getStatus());

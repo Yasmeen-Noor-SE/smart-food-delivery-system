@@ -8,5 +8,6 @@ public interface DriverRepository {
     List<Driver> searchActive(String query);
     List<Driver> findAvailable();
     Optional<Driver> update(Driver driver, long expectedVersion);
+    Optional<Driver> changeAvailability(Long id, long expectedVersion, com.example.smartfooddeliverysystem.model.driver.DriverStatus status);
     boolean deactivate(Long id, long expectedVersion);
 }
