@@ -12,13 +12,13 @@
 <SplitPane fx:id="mainSplitPane" dividerPositions="0.5" stylesheets="@../styleSheets/orderSplitPane.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerMenuOrderController">
    <items>
       <fx:include fx:id="menuView" source="Menu.fxml" />
-      <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minHeight="-Infinity" minWidth="-Infinity" style="-fx-background-color: #C8DFDB;" styleClass="order-sidebar-container" stylesheets="@../styleSheets/ScrollPane.css">
+      <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minHeight="-Infinity" minWidth="-Infinity" style="-fx-background-color: #F2EFE7;" styleClass="order-sidebar-container" stylesheets="@../styleSheets/ScrollPane.css">
          <content>
             <VBox>
                <children>
                   <HBox alignment="CENTER" minHeight="-Infinity" minWidth="-Infinity" prefHeight="50.0">
                      <children>
-                        <Label text="Order Details" textFill="#4c5763">
+                        <Label style="-fx-font-size: 20; -fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif; -fx-font-weight: bold;" text="Order Details" textFill="#4c5763">
                            <font>
                               <Font name="Cambria Bold" size="20.0" />
                            </font>
@@ -31,26 +31,12 @@
                            <children>
                               <HBox>
                                  <children>
-                                    <Label prefHeight="22.0" prefWidth="146.0" text="Restuarant Name:" textFill="#4c5763">
+                                    <Label prefHeight="22.0" prefWidth="146.0" style="-fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif; -fx-font-size: 18;" text="Restuarant Name:" textFill="#4c5763">
                                        <font>
                                           <Font name="Cambria" size="18.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="restaurantNameLabel" prefHeight="22.0" prefWidth="176.0" text="Restuarant Name" textFill="#4c5763">
-                                       <font>
-                                          <Font name="Cambria" size="18.0" />
-                                       </font>
-                                    </Label>
-                                 </children>
-                              </HBox>
-                              <HBox>
-                                 <children>
-                                    <Label prefHeight="22.0" prefWidth="99.0" text="Total Order:" textFill="#4c5763">
-                                       <font>
-                                          <Font name="Cambria" size="18.0" />
-                                       </font>
-                                    </Label>
-                                    <Label fx:id="totalAmountLabel" prefHeight="25.0" prefWidth="82.0" style="-fx-border-color: #3368A0; -fx-border-radius: 5;" text="Totla Sum" textAlignment="CENTER" textFill="#4c5763">
+                                    <Label fx:id="restaurantNameLabel" prefHeight="22.0" prefWidth="141.0" style="-fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif; -fx-font-size: 18;" text="Restuarant Name" textFill="#4c5763">
                                        <font>
                                           <Font name="Cambria" size="18.0" />
                                        </font>
@@ -62,11 +48,33 @@
                               <Insets left="10.0" right="10.0" />
                            </opaqueInsets>
                         </HBox>
-                        <VBox fx:id="orderItemsVBox" prefHeight="200.0" prefWidth="100.0" />
-                        <HBox alignment="BOTTOM_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+                        <HBox alignment="CENTER" prefHeight="31.0" prefWidth="539.0">
                            <children>
-                              <Button fx:id="orderButton" mnemonicParsing="false" style="-fx-background-color: #0b3f73;" text="Order" />
-                              <Button fx:id="cancelButton" mnemonicParsing="false" style="-fx-background-color: #bd3737;" text="Cancel" />
+                              <HBox alignment="CENTER" prefHeight="43.0" prefWidth="318.0">
+                                 <children>
+                                    <Label prefHeight="22.0" prefWidth="144.0" style="-fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif; -fx-font-size: 18;" text="Total Order:" textFill="#4c5763">
+                                       <font>
+                                          <Font name="Cambria" size="18.0" />
+                                       </font>
+                                    </Label>
+                                    <Label fx:id="totalAmountLabel" prefHeight="25.0" prefWidth="101.0" style="-fx-border-color: #3368A0; -fx-border-radius: 5;" text="Totla Sum" textAlignment="CENTER" textFill="#4c5763">
+                                       <font>
+                                          <Font name="Cambria" size="18.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </HBox>
+                           </children>
+                        </HBox>
+                        <ScrollPane hbarPolicy="NEVER" prefHeight="114.0" prefWidth="510.0">
+                           <content>
+                              <VBox fx:id="orderItemsVBox" prefHeight="110.0" prefWidth="439.0" />
+                           </content>
+                        </ScrollPane>
+                        <HBox alignment="BOTTOM_RIGHT" prefHeight="27.0" prefWidth="539.0" spacing="10.0">
+                           <children>
+                              <Button fx:id="orderButton" mnemonicParsing="false" style="-fx-background-color: #0b3f73;" styleClass="order-button" text="Order" />
+                              <Button fx:id="cancelButton" mnemonicParsing="false" style="-fx-background-color: #bd3737;" styleClass="cancel-button" text="Cancel" />
                            </children>
                         </HBox>
                      </children>
@@ -82,4 +90,7 @@
          </padding>
       </ScrollPane>
    </items>
+   <opaqueInsets>
+      <Insets />
+   </opaqueInsets>
 </SplitPane>

@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="162.0" prefWidth="882.0" style="-fx-background-color: #9f92e3; -fx-background-radius: 10;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.MenuItemCardManagerController">
+<HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="162.0" prefWidth="882.0" styleClass="Item-card" stylesheets="@../styleSheets/ManagerMenuItemsCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.MenuItemCardManagerController">
    <children>
       <VBox prefHeight="127.0" prefWidth="430.0">
          <children>
@@ -34,7 +34,7 @@
                <children>
                   <Button fx:id="editBtn" mnemonicParsing="false" onAction="#editAction" prefHeight="26.0" prefWidth="157.0" styleClass="btn-edit" stylesheets="@../styleSheets/EditRemoveButtons.css" text="edit" />
                   <Button fx:id="removeBtn" mnemonicParsing="false" onAction="#removeAction" prefHeight="26.0" prefWidth="180.0" styleClass="btn-remove" stylesheets="@../styleSheets/EditRemoveButtons.css" text="Remove" GridPane.columnIndex="1" />
-                  <ToggleButton fx:id="availableToggle" mnemonicParsing="false" onAction="#availableToggleAction" prefHeight="26.0" prefWidth="246.0" text="available" GridPane.columnIndex="2" />
+                  <ToggleButton fx:id="availableToggle" mnemonicParsing="false" onAction="#availableToggleAction" prefHeight="26.0" prefWidth="246.0" style="-fx-border-radius: 5;" text="available" GridPane.columnIndex="2" />
                </children>
             </GridPane>
          </children>

@@ -59,7 +59,7 @@ public class PendingApplicationsController {
         rejectBtn.setDisable(true);
 
         placeholderLabel = new Label("Application details will show here");
-        placeholderLabel.setStyle("-fx-font-size: 16; -fx-text-fill: #8577a8; -fx-padding: 40;");
+        placeholderLabel.setStyle("-fx-font-size: 16; -fx-text-fill: #0b3f73; -fx-padding: 40; font-family: Cambria, Georgia, \"Times New Roman\", Times, serif;");
 
         showPlaceholder();
 

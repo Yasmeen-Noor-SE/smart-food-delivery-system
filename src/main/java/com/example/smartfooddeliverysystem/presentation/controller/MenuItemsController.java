@@ -87,7 +87,7 @@ public class MenuItemsController {
         openCloseToggle.setSelected(restaurant.isOpen());
         ToggleStyles.applyOpenClosed(openCloseToggle);
 
-        emptyLabel.setStyle("-fx-font-size: 15; -fx-text-fill: #8577a8; -fx-padding: 20;");
+        emptyLabel.setStyle("-fx-font-size: 15; -fx-text-fill: #3368A0; -fx-padding: 20;");
 
         // Live search: filters the already-built cards, no reloading per keystroke
         searchBar.textProperty().addListener((obs, oldText, newText) -> applyFilter(newText));

@@ -14,13 +14,13 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
 
-<BorderPane fx:id="contentPane" prefHeight="750.4" prefWidth="912.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.PendingApplicationsController">
+<BorderPane fx:id="contentPane" prefHeight="750.4" prefWidth="912.0" style="-fx-background-color: #F2EFE7;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.PendingApplicationsController">
    <center>
-      <SplitPane dividerPositions="0.47825131810193316" prefHeight="160.0" prefWidth="200.0" stylesheets="@../styleSheets/SplitPane.css" BorderPane.alignment="CENTER">
+      <SplitPane dividerPositions="0.47825131810193316" prefHeight="160.0" prefWidth="200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/SplitPane.css" BorderPane.alignment="CENTER">
          <items>
             <VBox prefHeight="749.0" prefWidth="415.0">
                <children>
-                  <Label prefHeight="83.0" prefWidth="368.0" style="-fx-font-size: 25; -fx-font-weight: bold;" text="Pending applications" textFill="#2a1d6e">
+                  <Label prefHeight="83.0" prefWidth="368.0" style="-fx-font-size: 25; -fx-font-weight: bold; -fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif; -fx-text-fill: #0b3f73;" text="Pending applications" textFill="#2a1d6e">
                      <font>
                         <Font name="Cambria" size="25.0" />
                      </font>
@@ -35,25 +35,25 @@
                   <Insets left="10.0" right="10.0" />
                </padding>
             </VBox>
-            <ScrollPane fx:id="detailsScrollPane" hbarPolicy="NEVER" prefHeight="831.0" prefWidth="456.0" stylesheets="@../styleSheets/PurpleScrollPane.css">
+            <ScrollPane fx:id="detailsScrollPane" hbarPolicy="NEVER" prefHeight="831.0" prefWidth="478.0" stylesheets="@../styleSheets/ScrollPane.css">
                <content>
                   <VBox fx:id="detailsContainer" prefHeight="1138.0" prefWidth="463.0" spacing="10.0">
                      <children>
-                        <VBox prefHeight="77.0" prefWidth="441.0" style="-fx-background-color: #9f92e3; -fx-background-radius: 10;">
+                        <VBox prefHeight="77.0" prefWidth="441.0" style="-fx-background-color: #C8DFDB; -fx-background-radius: 10;">
                            <VBox.margin>
                               <Insets />
                            </VBox.margin>
                            <children>
-                              <Label fx:id="RestNameTop" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 25;" text="Restaurant name" textFill="#2a1d6e">
+                              <Label fx:id="RestNameTop" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="75.0" prefWidth="441.0" style="-fx-font-weight: bold; -fx-font-size: 25; -fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif;" text="Restaurant name" textFill="#2a1d6e">
                                  <font>
                                     <Font name="Cambria" size="25.0" />
                                  </font>
                               </Label>
                            </children>
                         </VBox>
-                        <VBox layoutX="20.0" layoutY="20.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="309.0" prefWidth="441.0" spacing="5.0" style="-fx-background-color: #9f92e3; -fx-background-radius: 10;">
+                        <VBox layoutX="20.0" layoutY="20.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="309.0" prefWidth="441.0" spacing="5.0" style="-fx-background-color: #C8DFDB; -fx-background-radius: 10;">
                            <children>
-                              <Label alignment="CENTER" prefHeight="40.0" prefWidth="420.0" style="-fx-font-weight: bold; -fx-font-size: 25;" text="Manager information" textFill="#2a1d6e">
+                              <Label alignment="CENTER" prefHeight="40.0" prefWidth="420.0" style="-fx-font-weight: bold; -fx-font-size: 25; -fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif;" text="Manager information" textFill="#2a1d6e">
                                  <font>
                                     <Font name="Cambria" size="25.0" />
                                  </font>
@@ -138,9 +138,9 @@
                               <Insets left="10.0" right="10.0" />
                            </padding>
                         </VBox>
-                        <VBox layoutX="20.0" layoutY="108.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="670.0" prefWidth="442.0" spacing="5.0" style="-fx-background-color: #9f92e3; -fx-background-radius: 10;">
+                        <VBox layoutX="20.0" layoutY="108.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="670.0" prefWidth="442.0" spacing="5.0" style="-fx-background-color: #C8DFDB; -fx-background-radius: 10;">
                            <children>
-                              <Label alignment="CENTER" prefHeight="40.0" prefWidth="420.0" style="-fx-font-weight: bold; -fx-font-size: 25;" text="Restaurant information" textFill="#2a1d6e">
+                              <Label alignment="CENTER" prefHeight="40.0" prefWidth="420.0" style="-fx-font-weight: bold; -fx-font-size: 25; -fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif;" text="Restaurant information" textFill="#2a1d6e">
                                  <font>
                                     <Font name="Cambria" size="25.0" />
                                  </font>

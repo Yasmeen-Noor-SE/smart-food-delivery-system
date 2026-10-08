@@ -1,7 +1,7 @@
 /* Sidebar Container */
 .sidebar {
     -fx-background-color: #3368A0;
-    -fx-pref-width: 220px;
+    -fx-pref-width: 300px;
     -fx-padding: 20 10 20 10;
     -fx-spacing: 8px;
 }

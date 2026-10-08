@@ -338,3 +338,36 @@
 .driver-status:offline { -fx-background-color: #b3261e; }
 .driver-status:busy { -fx-background-color: #b7791f; -fx-cursor: default; }
 .driver-status:busy:disabled { -fx-opacity: 1; }
+
+
+
+
+
+
+
+/* added for the manager order card that used the global as its style sheet */
+
+.order-card {
+    -fx-background-color: #C8DFDB;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 8, 0, 0, 4);
+}
+
+.order-card:hover {
+    -fx-background-color: #B0CCC7;
+
+}
+
+/* added 4 driver card hover and shadow effects*/
+
+.driver-card {
+    -fx-background-color: #C8DFDB;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.15), 8, 0, 0, 4);
+}
+
+.driver-card:hover {
+    -fx-background-color: #B0CCC7;
+
+}

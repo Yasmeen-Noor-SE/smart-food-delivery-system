@@ -4,14 +4,23 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.AdminMainController">
    <left>
-      <VBox prefHeight="750.0" prefWidth="288.0" style="-fx-background-color: #2a1d6e;" stylesheets="@../styleSheets/AdminSideBar.css" BorderPane.alignment="CENTER">
+      <VBox prefHeight="750.0" prefWidth="296.0" styleClass="sidebar" stylesheets="@../styleSheets/sidebar.css">
          <children>
-            <Label alignment="CENTER" prefHeight="79.0" prefWidth="306.0" style="-fx-text-fill: #ffffff; -fx-font-size: 25; -fx-font-weight: regular;" text="Admin panel" />
-            <Button fx:id="pendingApplications" mnemonicParsing="false" onAction="#pendingApplicationsAction" prefHeight="45.0" prefWidth="477.0" text="Pending applications" />
-            <Button fx:id="driversBtn" layoutX="10.0" layoutY="89.0" mnemonicParsing="false" onAction="#loadDrivers" prefHeight="45.0" prefWidth="477.0" text="Drivers" />
+            <Label alignment="CENTER" prefHeight="79.0" prefWidth="306.0" style="-fx-text-fill: #ffffff; -fx-font-size: 25; -fx-font-weight: regular;" styleClass="sidebar-title" text="Admin panel" />
+            <Button fx:id="pendingApplications" graphicTextGap="10.0" mnemonicParsing="false" onAction="#pendingApplicationsAction" prefHeight="45.0" prefWidth="477.0" styleClass="sidebar-btn" text="Pending applications">
+               <graphic>
+                  <SVGPath content="m 307.5,305 c -1.38281,0 -2.5,0.83789 -2.5,1.875 0,1.03711 1.11719,1.875 2.5,1.875 v 0.64453 c 0,2.48438 1.32031,4.86914 3.66406,6.62695 l 5.30469,3.97852 -5.30469,3.97852 c -2.34375,1.75781 -3.66406,4.14257 -3.66406,6.62695 V 331.25 c -1.38281,0 -2.5,0.83789 -2.5,1.875 0,1.03711 1.11719,1.875 2.5,1.875 h 25 c 1.38281,0 2.5,-0.83789 2.5,-1.875 0,-1.03711 -1.11719,-1.875 -2.5,-1.875 v -0.64453 c 0,-2.48438 -1.32031,-4.86914 -3.66406,-6.62695 L 323.53125,320 l 5.30469,-3.97852 c 2.34375,-1.75781 3.66406,-4.14257 3.66406,-6.62695 V 308.75 c 1.38281,0 2.5,-0.83789 2.5,-1.875 0,-1.03711 -1.11719,-1.875 -2.5,-1.875 z m 5,4.39453 V 308.75 h 15 v 0.64453 c 0,1.11328 -0.4375,2.19141 -1.25,3.10547 h -12.5 c -0.80469,-0.91406 -1.25,-1.99219 -1.25,-3.10547 z M 313.75,327.5 c 0.27344,-0.31055 0.59375,-0.60352 0.94531,-0.87305 L 320,322.64844 l 5.30469,3.97851 c 0.35937,0.26953 0.67187,0.5625 0.95312,0.87305 z" fill="WHITE" />
+               </graphic>
+            </Button>
+            <Button fx:id="driversBtn" graphicTextGap="10.0" layoutX="10.0" layoutY="89.0" mnemonicParsing="false" onAction="#loadDrivers" prefHeight="45.0" prefWidth="477.0" styleClass="sidebar-btn" text="Drivers">
+               <graphic>
+                  <SVGPath content="M 312.92187,309.17187 311.39258,315 h 17.21484 l -1.5293,-5.82813 c -0.26367,-1 -0.97265,-1.67187 -1.76953,-1.67187 h -10.61718 c -0.79688,0 -1.50586,0.67187 -1.76954,1.67187 z m -5.60156,6.20313 2.0625,-7.85156 c 0.79102,-3.00782 2.91797,-5.02344 5.3086,-5.02344 h 10.61718 c 2.39063,0 4.51758,2.01562 5.3086,5.02344 l 2.0625,7.85156 C 334.03906,316.125 335,317.91406 335,320 v 15 c 0,1.38281 -0.83789,2.5 -1.875,2.5 h -1.875 c -1.03711,0 -1.875,-1.11719 -1.875,-2.5 v -2.5 h -18.75 v 2.5 c 0,1.38281 -0.83789,2.5 -1.875,2.5 h -1.875 C 305.83789,337.5 305,336.38281 305,335 v -15 c 0,-2.08594 0.96094,-3.875 2.32031,-4.625 z M 312.5,323.75 c 0,-1.38281 -0.83789,-2.5 -1.875,-2.5 -1.03711,0 -1.875,1.11719 -1.875,2.5 0,1.38281 0.83789,2.5 1.875,2.5 1.03711,0 1.875,-1.11719 1.875,-2.5 z m 16.875,2.5 c 1.03711,0 1.875,-1.11719 1.875,-2.5 0,-1.38281 -0.83789,-2.5 -1.875,-2.5 -1.03711,0 -1.875,1.11719 -1.875,2.5 0,1.38281 0.83789,2.5 1.875,2.5 z" fill="WHITE" />
+               </graphic>
+            </Button>
          </children>
       </VBox>
    </left>

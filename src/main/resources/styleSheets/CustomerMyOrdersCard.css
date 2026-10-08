@@ -105,7 +105,7 @@
 }
 
 
-.cancel-button:hover {
+.details-button:hover {
     -fx-background-color:#457cb4;
     -fx-cursor: hand;
 }
