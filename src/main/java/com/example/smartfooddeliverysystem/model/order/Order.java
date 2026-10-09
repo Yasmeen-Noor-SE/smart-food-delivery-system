@@ -30,7 +30,7 @@ public class Order {
         this.deliveryLongitude = deliveryLongitude;
         this.totalAmount = totalAmount;
         this.createdAt = createdAt;
-        this.items = items;
+        this.items = List.copyOf(items);
     }
 
     public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,

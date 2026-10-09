@@ -47,6 +47,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
 
     @Override
     public boolean updateStatusIfCurrent(Long orderId, OrderStatus expected, OrderStatus next) {
+        requirePreparationOrCancellation(expected, next);
         String sql = "UPDATE orders SET status = ? WHERE id = ? AND status = ? AND status <> ?";
         return updateAndNotify(sql, orderId, next, stmt -> {
             stmt.setString(1, next.name());
@@ -58,6 +59,9 @@ public class OrderRepositoryPostgres implements OrderRepository {
 
     @Override
     public boolean updateStatusForManager(Long orderId, Long managerId, OrderStatus expected, OrderStatus next) {
+        if (expected == null || !expected.hasManagerAction() || next != expected.nextManagerStatus()) {
+            throw new IllegalArgumentException("Managers must advance one preparation stage at a time");
+        }
         String sql = "UPDATE orders o SET status = ? WHERE o.id = ? AND o.status = ? "
                 + "AND EXISTS (SELECT 1 FROM restaurants r WHERE r.id = o.restaurant_id AND r.manager_id = ?) AND o.status <> ?";
         return updateAndNotify(sql, orderId, next, stmt -> {
@@ -71,6 +75,9 @@ public class OrderRepositoryPostgres implements OrderRepository {
 
     @Override
     public Order save(Order order) {
+        if (order == null || order.getId() != null || order.getStatus() != OrderStatus.PENDING) {
+            throw new IllegalArgumentException("Only new Pending orders can be saved");
+        }
         String insertOrderSql = "INSERT INTO orders " +
                 "(customer_id, restaurant_id, status, delivery_address, delivery_latitude, delivery_longitude, total_amount) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
@@ -191,14 +198,13 @@ public class OrderRepositoryPostgres implements OrderRepository {
         }
     }
 
-    @Override
-    public void updateStatus(Long orderId, OrderStatus status) {
-        String sql = "UPDATE orders SET status = ? WHERE id = ? AND status <> ?";
-        updateAndNotify(sql, orderId, status, stmt -> {
-            stmt.setString(1, status.name());
-            stmt.setLong(2, orderId);
-            stmt.setString(3, status.name());
-        });
+    private void requirePreparationOrCancellation(OrderStatus expected, OrderStatus next) {
+        if (expected == null || !expected.canTransitionTo(next)) {
+            throw new IllegalArgumentException("Invalid order status transition");
+        }
+        if (!expected.hasManagerAction()) {
+            throw new IllegalArgumentException("Delivery transitions require the delivery workflow");
+        }
     }
 
     private List<OrderItem> findItemsByOrderId(Long orderId, Connection conn) throws SQLException {

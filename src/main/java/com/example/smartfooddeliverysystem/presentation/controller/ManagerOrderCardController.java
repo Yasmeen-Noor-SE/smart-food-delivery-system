@@ -28,6 +28,8 @@ public class ManagerOrderCardController {
                 order.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
         deliveryAddress.setText(order.getDeliveryAddress());
         deliveryExact.setText(String.format("%.6f, %.6f", order.getDeliveryLatitude(), order.getDeliveryLongitude()));
+        actionBtn.setVisible(!order.getStatus().isTerminal());
+        actionBtn.setManaged(!order.getStatus().isTerminal());
         switch (order.getStatus()) {
             case PENDING: actionBtn.setText("Confirm Order"); break;
             case CONFIRMED: actionBtn.setText("Start Preparing"); break;
