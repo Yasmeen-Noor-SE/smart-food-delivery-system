@@ -7,6 +7,8 @@ import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 
 import com.example.smartfooddeliverysystem.presentation.UserSession;
 import com.example.smartfooddeliverysystem.presentation.util.AlertHelper;
+import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
+import com.example.smartfooddeliverysystem.model.user.User;
 
 import com.example.smartfooddeliverysystem.repository.RestaurantRepository;
 import com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres;
@@ -64,8 +66,34 @@ public class CustomerOrdersController {
     private VBox orderDetailsItemsContainer;
 
     private OrderService orderService;
-    private final RestaurantRepository restaurantRepository = new RestaurantRepositoryPostgres();
+    private RestaurantRepository restaurantRepository = new RestaurantRepositoryPostgres();
     private final Map<Long, String> restaurantNameCache = new HashMap<>();
+    private List<Order> loadedOrders = List.of();
+    private Long requestedOrderId;
+    private boolean ordersLoaded;
+    private long loadVersion;
+
+    public void setRestaurantRepository(RestaurantRepository repository) { restaurantRepository = java.util.Objects.requireNonNull(repository); }
+
+
+    public void selectOrder(Long orderId) {
+        requestedOrderId = orderId;
+        if (ordersLoaded) showRequestedOrder();
+    }
+
+    private void showRequestedOrder() {
+        if (requestedOrderId == null) return;
+        ordersTabPane.getSelectionModel().select(0);
+        loadedOrders.stream().filter(order -> requestedOrderId.equals(order.getId())).findFirst()
+                .ifPresentOrElse(this::displayOrderDetails,
+                        () -> {
+                            detailsHeaderLabel.setText("This order is no longer available for your account.");
+                            detailsAddressLabel.setText(""); detailsStatusLabel.setText(""); detailsTotalLabel.setText("");
+                            orderDetailsItemsContainer.getChildren().clear();
+                        });
+    }
+
+    private record OrdersData(List<Order> orders, Map<Long, String> names) { }
 
     public void setOrderService(OrderService orderService) {
         this.orderService = orderService;
@@ -94,30 +122,52 @@ public class CustomerOrdersController {
             return;
         }
 
-        Long customerId;
+        User customer;
         try {
-            customerId = UserSession.getCurrentUser().getId();
+            customer = UserSession.getCurrentUser();
         } catch (IllegalStateException e) {
             System.err.println("[DEBUG] Session Exception: " + e.getMessage());
             AlertHelper.showError("Session Error", "No user logged in. Please log in again.");
             return;
         }
 
-        List<Order> rawOrders = orderService.getCustomerOrders(customerId);
+        long version = ++loadVersion;
+        ordersLoaded = false;
+        detailsHeaderLabel.setText("Loading orders…");
+        UiTasks.run(() -> {
+            List<Order> sorted = orderService.getCustomerOrders(customer.getId()).stream()
+                    .filter(order -> customer.getId().equals(order.getCustomerId()))
+                    .sorted(Comparator.comparing(Order::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                    .collect(Collectors.toList());
+            Map<Long, String> names = new HashMap<>();
+            for (Order order : sorted) names.computeIfAbsent(order.getRestaurantId(), id -> restaurantRepository.findById(id)
+                    .map(Restaurant::getName).orElse("Restaurant #" + id));
+            return new OrdersData(sorted, names);
+        }, data -> {
+            if (version != loadVersion || !sameSession(customer)) return;
+            restaurantNameCache.clear(); restaurantNameCache.putAll(data.names());
+            loadedOrders = data.orders();
+            ordersLoaded = true;
+            renderOrders(loadedOrders);
+            detailsHeaderLabel.setText("Select an order to see details");
+            showRequestedOrder();
+        }, error -> {
+            if (version == loadVersion && sameSession(customer)) detailsHeaderLabel.setText("Could not load orders. Reopen My Orders to retry.");
+        });
+    }
 
-        if (rawOrders == null || rawOrders.isEmpty()) {
-            displayEmptyState();
-            return;
-        }
+    private boolean sameSession(User customer) {
+        try { return UserSession.getCurrentUser() == customer; }
+        catch (IllegalStateException e) { return false; }
+    }
 
-        List<Order> sortedOrders = rawOrders.stream()
-                .sorted(Comparator.comparing(Order::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
-                .collect(Collectors.toList());
+    private void renderOrders(List<Order> sortedOrders) {
 
         allOrdersContainer.getChildren().clear();
         pendingOrdersContainer.getChildren().clear();
         confirmedOrdersContainer.getChildren().clear();
         pastOrdersContainer.getChildren().clear();
+        if (sortedOrders.isEmpty()) { displayEmptyState(); return; }
 
         for (Order order : sortedOrders) {
             String restaurantName = getRestaurantName(order.getRestaurantId());
@@ -220,10 +270,6 @@ public class CustomerOrdersController {
 
     private String getRestaurantName(Long restaurantId) {
         if (restaurantId == null) return "Unknown";
-        return restaurantNameCache.computeIfAbsent(restaurantId, id ->
-                restaurantRepository.findById(id)
-                        .map(Restaurant::getName)
-                        .orElse("Restaurant #" + id)
-        );
+        return restaurantNameCache.getOrDefault(restaurantId, "Restaurant #" + restaurantId);
     }
 }

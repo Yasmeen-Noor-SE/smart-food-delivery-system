@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import java.lang.String?>
+<?import java.net.URL?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+<BorderPane prefWidth="983.0" prefHeight="650.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerNotificationsController">
+    <styleClass><String fx:value="global-style"/><String fx:value="notifications-page"/></styleClass>
+    <stylesheets>
+        <URL value="@../styleSheets/GlobalStyle.css"/>
+        <URL value="@../styleSheets/ScrollPane.css"/>
+        <URL value="@../styleSheets/CustomerNotifications.css"/>
+    </stylesheets>
+    <top>
+        <VBox spacing="14.0" styleClass="notifications-header">
+            <HBox alignment="CENTER_LEFT" spacing="16.0">
+                <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                    <Label text="Notifications" styleClass="notifications-title"/>
+                    <Label text="Keep up with your orders, from confirmation to delivery." wrapText="true" styleClass="notifications-subtitle"/>
+                </VBox>
+                <Button fx:id="refreshBtn" text="Refresh" minHeight="38.0" mnemonicParsing="false" onAction="#refresh"/>
+                <Button fx:id="markAllReadBtn" text="Mark all as read" minHeight="38.0" mnemonicParsing="false" onAction="#handleMarkAllAsRead"/>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                <Circle fx:id="unreadSummaryDot" radius="4.0" fill="#3368A0"/>
+                <Label fx:id="unreadSummaryLabel" text="Notifications" styleClass="notifications-summary"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="Newest first" styleClass="notifications-muted"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <ScrollPane fx:id="notificationsScrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="notifications-scroll">
+            <content><VBox fx:id="notificationsContainer" spacing="12.0" styleClass="notifications-list"/></content>
+        </ScrollPane>
+    </center>
+    <bottom>
+        <VBox alignment="CENTER" spacing="8.0" styleClass="notifications-footer">
+            <Button fx:id="loadMoreBtn" text="Load more notifications" mnemonicParsing="false" onAction="#handleLoadMore"/>
+            <Label fx:id="statusMessageLabel" text="" visible="false" managed="false" wrapText="true" styleClass="notifications-muted"/>
+        </VBox>
+    </bottom>
+</BorderPane>

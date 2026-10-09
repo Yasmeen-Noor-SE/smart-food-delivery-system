@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.text.Font?>
 
 <BorderPane fx:id="mainBorderPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" styleClass="global-style" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.customerMainController">
    <left>
-      <ScrollPane hbarPolicy="NEVER" prefHeight="650.0" prefWidth="217.0" stylesheets="@../styleSheets/ScrollPane.css" BorderPane.alignment="CENTER">
+      <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" prefHeight="650.0" prefWidth="217.0" minWidth="217.0" maxWidth="217.0" style="-fx-background-color: #3368A0; -fx-padding: 0;" stylesheets="@../styleSheets/ScrollPane.css" BorderPane.alignment="CENTER">
          <content>
             <VBox prefHeight="650.0" prefWidth="256.0" styleClass="sidebar" stylesheets="@../styleSheets/sidebar.css">
                <children>
@@ -27,6 +29,15 @@
                      </font>
                      <graphic>
                         <SVGPath content="m 306.09375,305.17445 c 0.66406,-0.19934 1.44531,-0.0997 2,0.19933 l 3.15625,2.02326 3.15625,-2.02326 c 0.70312,-0.49833 1.74219,-0.49833 2.4375,0 l 3.15625,2.02326 3.15625,-2.02326 c 0.70312,-0.49833 1.73437,-0.49833 2.4375,0 l 3.15625,2.02326 3.15625,-2.02326 c 0.55469,-0.39867 1.33594,-0.39867 2,-0.19933 0.66406,0.19933 1.09375,0.69767 1.09375,1.27575 v 27.09966 c 0,0.59801 -0.42969,1.04652 -1.09375,1.27575 -0.66406,0.19934 -1.44531,0.0997 -2,-0.19933 l -3.15625,-2.02326 -3.15625,2.02326 c -0.70313,0.49833 -1.73438,0.49833 -2.4375,0 L 320,332.58907 l -3.15625,2.02325 c -0.70313,0.49834 -1.74219,0.49834 -2.4375,0 l -3.15625,-2.02325 -3.15625,2.02325 c -0.55469,0.39867 -1.33594,0.39867 -2,0.19934 C 305.42969,334.61232 305,334.11398 305,333.53591 v -27.09967 c 0,-0.598 0.42969,-1.04651 1.09375,-1.27574 z m 7.03125,7.81395 c -1.03906,0 -1.875,0.59801 -1.875,1.40532 0,0.79734 0.83594,1.40531 1.875,1.40531 h 13.75 c 1.03906,0 1.875,-0.598 1.875,-1.40531 0,-0.79734 -0.83594,-1.40532 -1.875,-1.40532 z m -1.875,12.61495 c 0,0.79734 0.83594,1.40532 1.875,1.40532 h 13.75 c 1.03906,0 1.875,-0.59801 1.875,-1.40532 0,-0.79734 -0.83594,-1.40531 -1.875,-1.40531 h -13.75 c -1.03906,0 -1.875,0.598 -1.875,1.40531 z m 1.875,-7.00664 c -1.03906,0 -1.875,0.598 -1.875,1.40531 0,0.79735 0.83594,1.40532 1.875,1.40532 h 13.75 c 1.03906,0 1.875,-0.59801 1.875,-1.40532 0,-0.79734 -0.83594,-1.40531 -1.875,-1.40531 z" fill="WHITE" />
+                     </graphic>
+                  </Button>
+                  <Button fx:id="notificationsBtn" contentDisplay="GRAPHIC_ONLY" mnemonicParsing="false" onAction="#showNotifications" prefHeight="50.0" prefWidth="197.0" styleClass="sidebar-btn" accessibleText="Notifications" style="-fx-padding: 10 10;">
+                     <graphic>
+                        <HBox alignment="CENTER_LEFT" spacing="7.0">
+                           <SVGPath fill="WHITE" content="M 12 1 C 10.9 1 10 1.9 10 3 L 10 4 C 6.5 4.9 5 7.5 5 11 L 5 16 L 2 19 L 22 19 L 19 16 L 19 11 C 19 7.5 17.5 4.9 14 4 L 14 3 C 14 1.9 13.1 1 12 1 Z M 9 21 C 9 25 15 25 15 21 Z"/>
+                           <Label text="Notifications" styleClass="sidebar-notification-label"/>
+                           <Label fx:id="notificationsUnreadBadge" text="0" visible="false" managed="false" alignment="CENTER" minWidth="22.0" minHeight="22.0" styleClass="sidebar-unread-badge"/>
+                        </HBox>
                      </graphic>
                   </Button>
                </children>

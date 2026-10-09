@@ -31,6 +31,11 @@
 }
 
 /* Sidebar Title / Header Label */
+.sidebar-btn.sidebar-btn-active { -fx-background-color: #457cb4; -fx-text-fill: white; }
+.sidebar-notification-label { -fx-text-fill: #CBD5E1; -fx-font-family: "Segoe UI"; -fx-font-size: 16px; -fx-font-weight: bold; }
+.sidebar-btn-active .sidebar-notification-label { -fx-text-fill: white; }
+.sidebar-unread-badge { -fx-background-color: #F2EFE7; -fx-text-fill: #0b3f73; -fx-font-family: "Segoe UI"; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 20px; }
+
 .sidebar-title {
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 18px;
