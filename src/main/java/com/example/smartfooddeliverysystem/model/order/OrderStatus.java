@@ -8,13 +8,27 @@ public enum OrderStatus {
     OrderStatus(String displayName) { this.displayName = displayName; }
     public String getDisplayName() { return displayName; }
 
-    public OrderStatus nextManagerStatus() {
+    public OrderStatus nextLifecycleStatus() {
         switch (this) {
             case PENDING: return CONFIRMED;
             case CONFIRMED: return PREPARING;
             case PREPARING: return READY;
-            default: throw new IllegalStateException("No restaurant action is available for " + displayName);
+            case READY: return OUT_FOR_DELIVERY;
+            case OUT_FOR_DELIVERY: return DELIVERED;
+            default: throw new IllegalStateException(displayName + " orders cannot be modified");
         }
+    }
+
+    public boolean canTransitionTo(OrderStatus next) {
+        if (next == null || isTerminal()) return false;
+        return next == nextLifecycleStatus() || (this == PENDING && next == CANCELLED);
+    }
+
+    public boolean isTerminal() { return this == DELIVERED || this == CANCELLED; }
+
+    public OrderStatus nextManagerStatus() {
+        if (!hasManagerAction()) throw new IllegalStateException("No restaurant action is available for " + displayName);
+        return nextLifecycleStatus();
     }
     public boolean hasManagerAction() {
         return this == PENDING || this == CONFIRMED || this == PREPARING;

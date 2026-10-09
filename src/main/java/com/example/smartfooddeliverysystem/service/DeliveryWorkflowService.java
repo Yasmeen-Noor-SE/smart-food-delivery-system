@@ -10,7 +10,6 @@ import com.example.smartfooddeliverysystem.service.exception.*;
 import java.util.*;
 import java.util.logging.*;
 
-/** Coordinates committed order/driver changes with subsequent queue processing. */
 public class DeliveryWorkflowService {
     private static final Logger LOG=Logger.getLogger(DeliveryWorkflowService.class.getName());
     private final DriverService drivers;
@@ -51,6 +50,7 @@ public class DeliveryWorkflowService {
     public DeliveryOperationResult<Void> advanceOrder(User manager, Long orderId, OrderStatus expected) {
         Order order=requireOwnedOrder(manager,orderId);
         if(expected==null || order.getStatus()!=expected) throw new OrderValidationException("Order changed. Refresh and try again.");
+        if(expected.isTerminal()) throw new OrderValidationException(expected.getDisplayName() + " orders cannot be modified");
         switch(expected) {
             case READY:
                 if(!order.canRecordPickup()) throw new OrderValidationException("Waiting for a driver. Pickup cannot be recorded yet.");
