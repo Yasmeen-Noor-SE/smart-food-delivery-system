@@ -2,14 +2,22 @@ package com.example.smartfooddeliverysystem.repository;
 
 import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
 import com.example.smartfooddeliverysystem.model.delivery.WaitingDelivery;
+import com.example.smartfooddeliverysystem.model.notification.OrderEvent;
+import com.example.smartfooddeliverysystem.model.order.OrderStatus;
+import com.example.smartfooddeliverysystem.service.notification.OrderEventPublisher;
+import com.example.smartfooddeliverysystem.repository.connection.JdbcTransactions;
 import javax.sql.DataSource;
 import java.sql.*;
 import java.util.*;
 
 public class DeliveryWorkflowRepositoryPostgres implements DeliveryWorkflowRepository {
     private final DataSource source;
+    private final OrderEventPublisher events;
     public DeliveryWorkflowRepositoryPostgres() { this(DatabaseConnectionManager.getDataSource()); }
-    public DeliveryWorkflowRepositoryPostgres(DataSource source) { this.source=Objects.requireNonNull(source); }
+    public DeliveryWorkflowRepositoryPostgres(DataSource source) { this(source, OrderEventPublisher.customerNotifications()); }
+    public DeliveryWorkflowRepositoryPostgres(DataSource source, OrderEventPublisher events) {
+        this.source=Objects.requireNonNull(source); this.events=Objects.requireNonNull(events);
+    }
     public List<WaitingDelivery> findWaitingOrders() {
         String sql="SELECT o.id,r.latitude,r.longitude FROM orders o JOIN restaurants r ON r.id=o.restaurant_id WHERE o.status='READY' AND o.driver_id IS NULL ORDER BY o.created_at,o.id";
         try (Connection c=source.getConnection(); PreparedStatement s=c.prepareStatement(sql); ResultSet rs=s.executeQuery()) {
@@ -22,9 +30,14 @@ public class DeliveryWorkflowRepositoryPostgres implements DeliveryWorkflowRepos
         String sql="UPDATE orders o SET status='OUT_FOR_DELIVERY' WHERE o.id=? AND o.status='READY' AND o.driver_id IS NOT NULL "
                 + "AND EXISTS(SELECT 1 FROM restaurants r WHERE r.id=o.restaurant_id AND r.manager_id=?) "
                 + "AND EXISTS(SELECT 1 FROM drivers d WHERE d.id=o.driver_id AND d.status='BUSY' AND d.is_active)";
-        try(Connection c=source.getConnection(); PreparedStatement s=c.prepareStatement(sql)) {
-            s.setLong(1,orderId); s.setLong(2,managerId); return s.executeUpdate()==1;
-        } catch(SQLException e) { throw new RuntimeException("Unable to record pickup",e); }
+        return JdbcTransactions.execute(source,"Unable to record pickup", c -> {
+            try(PreparedStatement s=c.prepareStatement(sql)) {
+                s.setLong(1,orderId); s.setLong(2,managerId);
+                if(s.executeUpdate()!=1) return false;
+            }
+            events.publish(c,OrderEvent.statusChanged(orderId,OrderStatus.OUT_FOR_DELIVERY));
+            return true;
+        });
     }
     public boolean completeDelivery(Long orderId, Long managerId) {
         try(Connection c=source.getConnection()) {
@@ -46,8 +59,9 @@ public class DeliveryWorkflowRepositoryPostgres implements DeliveryWorkflowRepos
                 try(PreparedStatement s=c.prepareStatement("UPDATE orders SET status='DELIVERED' WHERE id=?")) {
                     s.setLong(1,orderId); s.executeUpdate();
                 }
+                events.publish(c,OrderEvent.statusChanged(orderId,OrderStatus.DELIVERED));
                 c.commit(); return true;
-            } catch(SQLException e) {
+            } catch(SQLException | RuntimeException e) {
                 try { c.rollback(); } catch(SQLException rollback) { e.addSuppressed(rollback); }
                 throw e;
             }

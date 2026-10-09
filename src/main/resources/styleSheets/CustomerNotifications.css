@@ -1,0 +1,42 @@
+/* Global blue, cream, mint and Cambria theme. */
+.notifications-page { -fx-background-color: #F2EFE7; -fx-padding: 28 30 20 30; }
+.notifications-header { -fx-padding: 0 0 18 0; }
+.notifications-title { -fx-font-size: 30px; -fx-font-weight: bold; }
+.notifications-subtitle { -fx-text-fill: #587080; -fx-font-size: 16px; }
+.notifications-summary { -fx-text-fill: #3368A0; -fx-font-size: 15px; -fx-font-weight: bold; }
+.notifications-muted { -fx-text-fill: #587080; -fx-font-size: 14px; }
+.notifications-scroll { -fx-background-insets: 0; -fx-padding: 0; }
+.notifications-list { -fx-background-color: #F2EFE7; -fx-padding: 4 12 12 2; }
+.notifications-footer { -fx-padding: 16 0 0 0; }
+.notifications-muted:error { -fx-text-fill: #BD3737; }
+.notifications-empty { -fx-font-size: 18px; -fx-padding: 40 20; -fx-text-fill: #587080; }
+.notifications-day { -fx-font-size: 17px; -fx-font-weight: bold; -fx-padding: 8 0 2 0; }
+.notification-card {
+    -fx-background-color: #C8DFDB;
+    -fx-background-radius: 10px;
+    -fx-border-color: #3368A0;
+    -fx-border-width: 0 0 0 4;
+    -fx-border-radius: 10px;
+    -fx-padding: 17 20;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.10), 6, 0, 0, 2);
+}
+.notification-title { -fx-font-size: 20px; -fx-font-weight: bold; }
+.notification-message { -fx-font-size: 16px; }
+.notification-order { -fx-text-fill: #3368A0; -fx-font-size: 14px; }
+.notification-status {
+    -fx-background-color: #3368A0; -fx-text-fill: white;
+    -fx-font-family: "Segoe UI"; -fx-font-size: 11px;
+    -fx-background-radius: 20px; -fx-padding: 5 11;
+}
+.notification-card .hyperlink { -fx-font-size: 14px; }
+.notification-view-order { -fx-font-weight: bold; }
+.notification-card:read {
+    -fx-background-color: #E4EBE5; -fx-border-color: #D0DDD5;
+    -fx-border-width: 1; -fx-effect: null;
+}
+.notification-card:read .notification-title { -fx-font-weight: normal; }
+.notification-card:read .notification-message,
+.notification-card:read .notification-order { -fx-text-fill: #587080; }
+.notification-card:read .notification-status { -fx-background-color: #D2DEDA; -fx-text-fill: #0b3f73; }
+.notification-card:out-for-delivery .notification-status { -fx-background-color: #0b3f73; -fx-text-fill: white; }
+.notification-card:cancelled .notification-status { -fx-background-color: #F0DADA; -fx-text-fill: #BD3737; }

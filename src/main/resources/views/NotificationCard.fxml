@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import java.lang.String?>
+<?import java.net.URL?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+<VBox fx:id="notificationCard" spacing="10.0" prefWidth="880.0" minWidth="0.0" maxWidth="Infinity" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.NotificationCardController">
+    <styleClass><String fx:value="global-style"/><String fx:value="notification-card"/></styleClass>
+    <stylesheets><URL value="@../styleSheets/GlobalStyle.css"/><URL value="@../styleSheets/CustomerNotifications.css"/></stylesheets>
+    <HBox alignment="CENTER_LEFT" spacing="9.0">
+        <Circle fx:id="unreadDot" radius="4.5" fill="#3368A0"/>
+        <Label fx:id="titleLabel" text="Order on its way" wrapText="true" minWidth="0.0" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="notification-title"/>
+        <Label fx:id="timeLabel" text="2 minutes ago" minWidth="-Infinity" styleClass="notifications-muted"/>
+    </HBox>
+    <Label fx:id="messageLabel" text="Your order #1042 is out for delivery." wrapText="true" maxWidth="Infinity" styleClass="notification-message"/>
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <Label fx:id="statusLabel" text="OUT FOR DELIVERY" styleClass="notification-status"/>
+        <Label fx:id="orderLabel" text="Order #1042" styleClass="notification-order"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="readLabel" text="Read" visible="false" managed="false" styleClass="notifications-muted"/>
+        <Hyperlink fx:id="markReadLink" text="Mark as read" onAction="#handleMarkAsRead"/>
+        <Hyperlink fx:id="viewOrderLink" text="View order" onAction="#handleViewOrder" styleClass="notification-view-order"/>
+    </HBox>
+</VBox>
