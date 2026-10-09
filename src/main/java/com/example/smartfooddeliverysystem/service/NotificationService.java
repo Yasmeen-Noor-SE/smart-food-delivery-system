@@ -1,0 +1,46 @@
+package com.example.smartfooddeliverysystem.service;
+
+import com.example.smartfooddeliverysystem.model.notification.*;
+import com.example.smartfooddeliverysystem.model.user.*;
+import com.example.smartfooddeliverysystem.repository.NotificationRepository;
+import com.example.smartfooddeliverysystem.service.notification.OrderEventObserver;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.*;
+
+/** Customer inbox API and transactional observer for order notifications. */
+public class NotificationService implements OrderEventObserver {
+    private final NotificationRepository repository;
+
+    public NotificationService(NotificationRepository repository) { this.repository = Objects.requireNonNull(repository); }
+
+    /** Internal mutation hook, not a UI action; shares the mutation's transaction. */
+    @Override
+    public void onOrderEvent(Connection transaction, OrderEvent event) throws SQLException {
+        if (transaction == null || transaction.getAutoCommit())
+            throw new IllegalArgumentException("Notification generation requires an active transaction");
+        repository.createForOrder(transaction, Objects.requireNonNull(event));
+    }
+
+    public List<Notification> getNotifications(User customer, int limit, int offset) {
+        Long userId = requireCustomer(customer);
+        if (limit < 1 || limit > 100 || offset < 0) throw new IllegalArgumentException("Use a limit from 1 to 100 and a non-negative offset");
+        return repository.findByRecipient(userId, limit, offset);
+    }
+
+    public long countUnread(User customer) { return repository.countUnread(requireCustomer(customer)); }
+
+    public boolean markAsRead(User customer, Long notificationId) {
+        Long userId = requireCustomer(customer);
+        if (notificationId == null || notificationId <= 0) throw new IllegalArgumentException("Invalid notification ID");
+        return repository.markAsRead(notificationId, userId);
+    }
+
+    public int markAllAsRead(User customer) { return repository.markAllAsRead(requireCustomer(customer)); }
+
+    private Long requireCustomer(User customer) {
+        if (customer == null || customer.getId() == null || customer.getId() <= 0 || !customer.isActive() || customer.getRole() != Role.CUSTOMER)
+            throw new IllegalArgumentException("An active customer account is required");
+        return customer.getId();
+    }
+}

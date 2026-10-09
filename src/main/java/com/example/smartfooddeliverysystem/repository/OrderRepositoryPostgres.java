@@ -4,6 +4,11 @@ import com.example.smartfooddeliverysystem.model.order.Order;
 import com.example.smartfooddeliverysystem.model.order.OrderItem;
 import com.example.smartfooddeliverysystem.model.order.OrderStatus;
 import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
+import com.example.smartfooddeliverysystem.repository.connection.JdbcTransactions;
+import com.example.smartfooddeliverysystem.model.notification.OrderEvent;
+import com.example.smartfooddeliverysystem.service.notification.OrderEventPublisher;
+import javax.sql.DataSource;
+import java.util.Objects;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -15,35 +20,53 @@ import java.util.List;
 import java.util.Optional;
 
 public class OrderRepositoryPostgres implements OrderRepository {
+    private final DataSource source;
+    private final OrderEventPublisher events;
+
+    public OrderRepositoryPostgres() { source = null; events = OrderEventPublisher.customerNotifications(); }
+    public OrderRepositoryPostgres(DataSource source) { this(source, OrderEventPublisher.customerNotifications()); }
+    public OrderRepositoryPostgres(DataSource source, OrderEventPublisher events) {
+        this.source = Objects.requireNonNull(source);
+        this.events = Objects.requireNonNull(events);
+    }
+    private DataSource source() { return source == null ? DatabaseConnectionManager.getDataSource() : source; }
+
+    @FunctionalInterface
+    private interface StatementBinder { void bind(PreparedStatement statement) throws SQLException; }
+
+    private boolean updateAndNotify(String sql, Long orderId, OrderStatus next, StatementBinder binder) {
+        return JdbcTransactions.execute(source(), "Failed to change order status", connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                binder.bind(statement);
+                if (statement.executeUpdate() != 1) return false;
+            }
+            events.publish(connection, OrderEvent.statusChanged(orderId, next));
+            return true;
+        });
+    }
 
     @Override
     public boolean updateStatusIfCurrent(Long orderId, OrderStatus expected, OrderStatus next) {
-        String sql = "UPDATE orders SET status = ? WHERE id = ? AND status = ?";
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        String sql = "UPDATE orders SET status = ? WHERE id = ? AND status = ? AND status <> ?";
+        return updateAndNotify(sql, orderId, next, stmt -> {
             stmt.setString(1, next.name());
             stmt.setLong(2, orderId);
             stmt.setString(3, expected.name());
-            return stmt.executeUpdate() == 1;
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to change order status", e);
-        }
+            stmt.setString(4, next.name());
+        });
     }
 
     @Override
     public boolean updateStatusForManager(Long orderId, Long managerId, OrderStatus expected, OrderStatus next) {
         String sql = "UPDATE orders o SET status = ? WHERE o.id = ? AND o.status = ? "
-                + "AND EXISTS (SELECT 1 FROM restaurants r WHERE r.id = o.restaurant_id AND r.manager_id = ?)";
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+                + "AND EXISTS (SELECT 1 FROM restaurants r WHERE r.id = o.restaurant_id AND r.manager_id = ?) AND o.status <> ?";
+        return updateAndNotify(sql, orderId, next, stmt -> {
             stmt.setString(1, next.name());
             stmt.setLong(2, orderId);
             stmt.setString(3, expected.name());
             stmt.setLong(4, managerId);
-            return stmt.executeUpdate() == 1;
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to update restaurant order status", e);
-        }
+            stmt.setString(5, next.name());
+        });
     }
 
     @Override
@@ -56,11 +79,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 "(order_id, menu_item_id, item_name, unit_price, quantity) " +
                 "VALUES (?, ?, ?, ?, ?) RETURNING id";
 
-        Connection conn = null;
-        try {
-            conn = DatabaseConnectionManager.getDataSource().getConnection();
-            conn.setAutoCommit(false);
-
+        return JdbcTransactions.execute(source(), "Failed to save order", conn -> {
             Long orderId;
             LocalDateTime createdAt;
 
@@ -97,37 +116,19 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 }
             }
 
-            conn.commit();
+            events.publish(conn, OrderEvent.statusChanged(orderId, order.getStatus()));
 
             return new Order(orderId, order.getCustomerId(), order.getRestaurantId(),
                     order.getStatus(), order.getDeliveryAddress(), order.getDeliveryLatitude(),
                     order.getDeliveryLongitude(), order.getTotalAmount(), createdAt, savedItems);
 
-        } catch (SQLException e) {
-            if (conn != null) {
-                try {
-                    conn.rollback();
-                } catch (SQLException rollbackEx) {
-                    throw new RuntimeException("Failed to roll back transaction", rollbackEx);
-                }
-            }
-            throw new RuntimeException("Failed to save order", e);
-        } finally {
-            if (conn != null) {
-                try {
-                    conn.setAutoCommit(true);
-                    conn.close();
-                } catch (SQLException e) {
-                    throw new RuntimeException("Failed to close connection", e);
-                }
-            }
-        }
+        });
     }
 
     @Override
     public Optional<Order> findById(Long id) {
         String sql = "SELECT * FROM orders WHERE id = ?";
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, id);
@@ -149,7 +150,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
         String sql = "SELECT * FROM orders WHERE customer_id = ? ORDER BY created_at DESC";
         List<Order> results = new ArrayList<>();
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, customerId);
@@ -172,7 +173,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
         String sql = "SELECT * FROM orders WHERE restaurant_id = ? ORDER BY created_at DESC";
         List<Order> results = new ArrayList<>();
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, restaurantId);
@@ -192,17 +193,12 @@ public class OrderRepositoryPostgres implements OrderRepository {
 
     @Override
     public void updateStatus(Long orderId, OrderStatus status) {
-        String sql = "UPDATE orders SET status = ? WHERE id = ?";
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
+        String sql = "UPDATE orders SET status = ? WHERE id = ? AND status <> ?";
+        updateAndNotify(sql, orderId, status, stmt -> {
             stmt.setString(1, status.name());
             stmt.setLong(2, orderId);
-            stmt.executeUpdate();
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to update order status", e);
-        }
+            stmt.setString(3, status.name());
+        });
     }
 
     private List<OrderItem> findItemsByOrderId(Long orderId, Connection conn) throws SQLException {

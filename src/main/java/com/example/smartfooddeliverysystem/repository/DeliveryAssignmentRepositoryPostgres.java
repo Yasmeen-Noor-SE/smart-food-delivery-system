@@ -1,14 +1,20 @@
 package com.example.smartfooddeliverysystem.repository;
 
 import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
+import com.example.smartfooddeliverysystem.model.notification.OrderEvent;
+import com.example.smartfooddeliverysystem.service.notification.OrderEventPublisher;
 import javax.sql.DataSource;
 import java.sql.*;
 import java.util.Objects;
 
 public class DeliveryAssignmentRepositoryPostgres implements DeliveryAssignmentRepository {
     private final DataSource dataSource;
+    private final OrderEventPublisher events;
     public DeliveryAssignmentRepositoryPostgres() { this(DatabaseConnectionManager.getDataSource()); }
-    public DeliveryAssignmentRepositoryPostgres(DataSource source) { dataSource = Objects.requireNonNull(source); }
+    public DeliveryAssignmentRepositoryPostgres(DataSource source) { this(source, OrderEventPublisher.customerNotifications()); }
+    public DeliveryAssignmentRepositoryPostgres(DataSource source, OrderEventPublisher events) {
+        dataSource = Objects.requireNonNull(source); this.events = Objects.requireNonNull(events);
+    }
     @Override public boolean tryAssign(Long orderId, Long driverId, long version) {
         try (Connection c = dataSource.getConnection()) {
             c.setAutoCommit(false);
@@ -29,8 +35,9 @@ public class DeliveryAssignmentRepositoryPostgres implements DeliveryAssignmentR
                 try (PreparedStatement s = c.prepareStatement("UPDATE orders SET driver_id=? WHERE id=?")) {
                     s.setLong(1,driverId); s.setLong(2,orderId); s.executeUpdate();
                 }
+                events.publish(c, OrderEvent.driverAssigned(orderId));
                 c.commit(); return true;
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
                 try { c.rollback(); } catch (SQLException rollback) { e.addSuppressed(rollback); }
                 throw e;
             }
