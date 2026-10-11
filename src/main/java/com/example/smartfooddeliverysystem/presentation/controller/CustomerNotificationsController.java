@@ -14,7 +14,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 import java.io.IOException;
 import java.time.*;
-import java.time.format.DateTimeFormatter;
+import com.example.smartfooddeliverysystem.presentation.util.TimeDisplay;
+import com.example.smartfooddeliverysystem.service.ApplicationTime;
 import java.util.*;
 import java.util.function.LongConsumer;
 
@@ -39,6 +40,8 @@ public class CustomerNotificationsController {
     private long unreadCount;
     private long countVersion;
     private LocalDate lastDay;
+    private TimeDisplay timeDisplay = new TimeDisplay(ApplicationTime.system());
+    public void setTime(ApplicationTime time) { timeDisplay = new TimeDisplay(time); }
 
     @FXML public void initialize() {
         updateUnreadCount(0);
@@ -101,12 +104,9 @@ public class CustomerNotificationsController {
         });
     }
     private void addCard(Notification notification) throws IOException {
-        ZoneId zone = ZoneId.systemDefault();
-        LocalDate day = notification.createdAt().atZone(zone).toLocalDate();
+        LocalDate day = timeDisplay.day(notification.createdAt());
         if (!day.equals(lastDay)) {
-            LocalDate today = LocalDate.now(zone);
-            String text = day.equals(today) ? "Today" : day.equals(today.minusDays(1)) ? "Yesterday" : day.format(DateTimeFormatter.ofPattern("MMM d, yyyy"));
-            Label heading = new Label(text);
+            Label heading = new Label(timeDisplay.dayHeading(notification.createdAt()));
             heading.getStyleClass().add("notifications-day");
             notificationsContainer.getChildren().add(heading);
             lastDay = day;
@@ -115,17 +115,11 @@ public class CustomerNotificationsController {
         VBox card = loader.load();
         NotificationCardController controller = loader.getController();
         String status = notification.type().name().replaceFirst("^ORDER_", "").replace('_', ' ');
-        controller.setData(notification.title(), notification.message(), formatTime(notification.createdAt(), zone), status,
+        controller.setData(notification.title(), notification.message(), timeDisplay.notificationTime(notification.createdAt()), status,
                 notification.relatedOrderId(), notification.isRead(),
                 () -> markRead(notification, controller, false), () -> markRead(notification, controller, true));
         cards.put(notification.id(), controller);
         notificationsContainer.getChildren().add(card);
-    }
-    private String formatTime(Instant created, ZoneId zone) {
-        long minutes = Math.max(0, java.time.Duration.between(created, Instant.now()).toMinutes());
-        if (minutes == 0) return "Just now";
-        if (minutes < 60) return minutes + " minute" + (minutes == 1 ? "" : "s") + " ago";
-        return created.atZone(zone).format(DateTimeFormatter.ofPattern("MMM d, h:mm a"));
     }
     private void markRead(Notification notification, NotificationCardController card, boolean openOrder) {
         if (busy || !currentSession()) return;

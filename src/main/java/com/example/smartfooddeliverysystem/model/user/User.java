@@ -1,6 +1,6 @@
 package com.example.smartfooddeliverysystem.model.user;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public class User {
 
@@ -11,10 +11,10 @@ public class User {
     private String phoneNumber;
     private Role role;
     private boolean active;
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     public User(Long id, String email, String passwordHash, String fullName,
-                String phoneNumber, Role role, boolean active, LocalDateTime createdAt) {
+                String phoneNumber, Role role, boolean active, Instant createdAt) {
         this.id = id;
         this.email = email;
         this.passwordHash = passwordHash;
@@ -53,7 +53,7 @@ public class User {
         return active;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public Instant getCreatedAt() {
         return createdAt;
     }
 }

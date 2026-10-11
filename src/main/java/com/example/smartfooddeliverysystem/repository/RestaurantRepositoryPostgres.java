@@ -1,5 +1,7 @@
 package com.example.smartfooddeliverysystem.repository;
 
+import com.example.smartfooddeliverysystem.repository.connection.JdbcTimestamps;
+
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.restaurant.RestaurantStatus;
 import com.example.smartfooddeliverysystem.model.user.Manager;
@@ -11,7 +13,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +32,7 @@ public class RestaurantRepositoryPostgres implements RestaurantRepository {
         Connection conn = null;
         try {
             conn = DatabaseConnectionManager.getDataSource().getConnection();
-            conn.setAutoCommit(false); // start transaction
+            conn.setAutoCommit(false);
 
             Long managerId;
             try (PreparedStatement stmt = conn.prepareStatement(insertUserSql)) {
@@ -46,7 +48,7 @@ public class RestaurantRepositoryPostgres implements RestaurantRepository {
             }
 
             Long restaurantId;
-            LocalDateTime restaurantCreatedAt;
+            Instant restaurantCreatedAt;
             try (PreparedStatement stmt = conn.prepareStatement(insertRestaurantSql)) {
                 stmt.setLong(1, managerId);
                 stmt.setString(2, restaurant.getName());
@@ -59,11 +61,11 @@ public class RestaurantRepositoryPostgres implements RestaurantRepository {
                 try (ResultSet rs = stmt.executeQuery()) {
                     rs.next();
                     restaurantId = rs.getLong("id");
-                    restaurantCreatedAt = rs.getTimestamp("created_at").toLocalDateTime();
+                    restaurantCreatedAt = JdbcTimestamps.readInstant(rs, "created_at");
                 }
             }
 
-            conn.commit(); // both inserts succeeded — make it permanent
+            conn.commit();
 
             return new Restaurant(restaurantId, managerId, restaurant.getName(),
                     restaurant.getStreet(), restaurant.getCity(),
@@ -85,7 +87,7 @@ public class RestaurantRepositoryPostgres implements RestaurantRepository {
         } finally {
             if (conn != null) {
                 try {
-                    conn.setAutoCommit(true); // restore default before returning to pool
+                    conn.setAutoCommit(true);
                     conn.close();
                 } catch (SQLException e) {
                     throw new RuntimeException("Failed to close connection", e);
@@ -168,7 +170,6 @@ public class RestaurantRepositoryPostgres implements RestaurantRepository {
         }
     }
 
-    // added to get the opened and the approved resturents
     @Override
     public List<Restaurant> findOpenRestaurants() {
         String sql = "SELECT * FROM restaurants WHERE status = 'APPROVED' AND is_open = true";
@@ -203,7 +204,7 @@ public class RestaurantRepositoryPostgres implements RestaurantRepository {
                 rs.getBoolean("is_open"),
                 rs.getDouble("delivery_zone_radius_km"),
                 rs.getBigDecimal("minimum_order_value"),
-                rs.getTimestamp("created_at").toLocalDateTime()
+                JdbcTimestamps.readInstant(rs, "created_at")
         );
     }
 

@@ -4,7 +4,8 @@ import com.example.smartfooddeliverysystem.model.order.Order;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import java.time.format.DateTimeFormatter;
+import com.example.smartfooddeliverysystem.presentation.util.TimeDisplay;
+import com.example.smartfooddeliverysystem.service.ApplicationTime;
 import java.util.function.Consumer;
 
 public class ManagerOrderCardController {
@@ -17,6 +18,8 @@ public class ManagerOrderCardController {
     private Order order;
     private Consumer<Order> onAction;
     private Consumer<Order> onDetails;
+    private TimeDisplay timeDisplay = new TimeDisplay(ApplicationTime.system());
+    public void setTime(ApplicationTime time) { timeDisplay = new TimeDisplay(time); }
 
     public void setData(Order order, Consumer<Order> onAction, Consumer<Order> onDetails) {
         this.order = order;
@@ -24,8 +27,7 @@ public class ManagerOrderCardController {
         this.onDetails = onDetails;
         orderNumberLabel.setText("#" + order.getId());
         orderTotalLabel.setText("$" + order.getTotalAmount().toPlainString());
-        placementTime.setText(order.getCreatedAt() == null ? "" :
-                order.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+        placementTime.setText(timeDisplay.orderDate(order.getCreatedAt()));
         deliveryAddress.setText(order.getDeliveryAddress());
         deliveryExact.setText(String.format("%.6f, %.6f", order.getDeliveryLatitude(), order.getDeliveryLongitude()));
         actionBtn.setVisible(!order.getStatus().isTerminal());

@@ -18,6 +18,7 @@ public class DatabaseConnectionManager {
         config.setJdbcUrl(props.getProperty("db.url"));
         config.setUsername(props.getProperty("db.username"));
         config.setPassword(props.getProperty("db.password"));
+        config.setConnectionInitSql("SET TIME ZONE 'UTC'");
 
         dataSource = new HikariDataSource(config);
     }

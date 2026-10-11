@@ -1,7 +1,7 @@
 package com.example.smartfooddeliverysystem.model.order;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 public class Order {
@@ -16,12 +16,12 @@ public class Order {
     private double deliveryLongitude;
     private BigDecimal totalAmount;
     private OrderPriceBreakdown pricing;
-    private LocalDateTime createdAt;
+    private Instant createdAt;
     private List<OrderItem> items;
 
     public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
                  String deliveryAddress, double deliveryLatitude, double deliveryLongitude,
-                 BigDecimal totalAmount, LocalDateTime createdAt, List<OrderItem> items) {
+                 BigDecimal totalAmount, Instant createdAt, List<OrderItem> items) {
         this.id = id;
         this.customerId = customerId;
         this.restaurantId = restaurantId;
@@ -37,7 +37,7 @@ public class Order {
 
     public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
                  String deliveryAddress, double deliveryLatitude, double deliveryLongitude,
-                 BigDecimal totalAmount, LocalDateTime createdAt, List<OrderItem> items, Long driverId) {
+                 BigDecimal totalAmount, Instant createdAt, List<OrderItem> items, Long driverId) {
         this(id,customerId,restaurantId,status,deliveryAddress,deliveryLatitude,deliveryLongitude,totalAmount,createdAt,items);
         this.driverId = driverId;
     }
@@ -45,7 +45,7 @@ public class Order {
 
     public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
                  String deliveryAddress, double deliveryLatitude, double deliveryLongitude,
-                 OrderPriceBreakdown pricing, LocalDateTime createdAt, List<OrderItem> items, Long driverId) {
+                 OrderPriceBreakdown pricing, Instant createdAt, List<OrderItem> items, Long driverId) {
         this(id, customerId, restaurantId, status, deliveryAddress, deliveryLatitude, deliveryLongitude,
                 pricing.totalAmount(), createdAt, items, driverId);
         this.pricing = pricing;
@@ -95,7 +95,7 @@ public class Order {
         return totalAmount;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public Instant getCreatedAt() {
         return createdAt;
     }
 

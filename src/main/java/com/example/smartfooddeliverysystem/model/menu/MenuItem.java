@@ -1,7 +1,7 @@
 package com.example.smartfooddeliverysystem.model.menu;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public class MenuItem {
 
@@ -13,11 +13,11 @@ public class MenuItem {
     private String imageUrl;
     private boolean available;
     private boolean active;
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     public MenuItem(Long id, Long restaurantId, String name, String description,
                     BigDecimal price, String imageUrl, boolean available,
-                    boolean active, LocalDateTime createdAt) {
+                    boolean active, Instant createdAt) {
         this.id = id;
         this.restaurantId = restaurantId;
         this.name = name;
@@ -61,7 +61,7 @@ public class MenuItem {
         return active;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public Instant getCreatedAt() {
         return createdAt;
     }
 }

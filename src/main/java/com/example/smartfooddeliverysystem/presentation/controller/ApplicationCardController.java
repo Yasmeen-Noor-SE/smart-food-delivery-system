@@ -5,8 +5,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
+import com.example.smartfooddeliverysystem.presentation.util.TimeDisplay;
+import com.example.smartfooddeliverysystem.service.ApplicationTime;
 import java.util.function.Consumer;
 
 public class ApplicationCardController {
@@ -19,11 +19,13 @@ public class ApplicationCardController {
 
     private Restaurant restaurant;
     private Consumer<Restaurant> onCardClicked;
+    private TimeDisplay timeDisplay = new TimeDisplay(ApplicationTime.system());
+    public void setTime(ApplicationTime time) { timeDisplay = new TimeDisplay(time); }
 
     public void setRestaurant(Restaurant restaurant) {
         this.restaurant = restaurant;
         restName.setText(restaurant.getName());
-        appliedTime.setText(formatAppliedTime(restaurant.getCreatedAt()));
+        appliedTime.setText(timeDisplay.applicationAge(restaurant.getCreatedAt()));
     }
 
     public void setOnCardClicked(Consumer<Restaurant> callback) {
@@ -37,15 +39,4 @@ public class ApplicationCardController {
         }
     }
 
-    private String formatAppliedTime(LocalDateTime createdAt) {
-        Duration duration = Duration.between(createdAt, LocalDateTime.now());
-        long hours = duration.toHours();
-        if (hours < 1) {
-            return "Applied just now";
-        } else if (hours < 24) {
-            return "Applied " + hours + "h ago";
-        } else {
-            return "Applied " + (hours / 24) + "d ago";
-        }
-    }
 }

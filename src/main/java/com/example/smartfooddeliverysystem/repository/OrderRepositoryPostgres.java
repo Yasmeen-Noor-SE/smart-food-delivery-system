@@ -1,5 +1,7 @@
 package com.example.smartfooddeliverysystem.repository;
 
+import com.example.smartfooddeliverysystem.repository.connection.JdbcTimestamps;
+
 import com.example.smartfooddeliverysystem.model.order.Order;
 import com.example.smartfooddeliverysystem.model.order.OrderItem;
 import com.example.smartfooddeliverysystem.model.order.OrderStatus;
@@ -15,7 +17,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -89,7 +91,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
 
         return JdbcTransactions.execute(source(), "Failed to save order", conn -> {
             Long orderId;
-            LocalDateTime createdAt;
+            Instant createdAt;
 
             try (PreparedStatement stmt = conn.prepareStatement(insertOrderSql)) {
                 stmt.setLong(1, order.getCustomerId());
@@ -107,7 +109,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 try (ResultSet rs = stmt.executeQuery()) {
                     rs.next();
                     orderId = rs.getLong("id");
-                    createdAt = rs.getTimestamp("created_at").toLocalDateTime();
+                    createdAt = JdbcTimestamps.readInstant(rs, "created_at");
                 }
             }
 
@@ -249,7 +251,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 rs.getDouble("delivery_latitude"),
                 rs.getDouble("delivery_longitude"),
                 pricing,
-                rs.getTimestamp("created_at").toLocalDateTime(),
+                JdbcTimestamps.readInstant(rs, "created_at"),
                 items,
                 (Long) rs.getObject("driver_id")
         );
