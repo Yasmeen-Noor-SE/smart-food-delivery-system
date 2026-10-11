@@ -1,5 +1,7 @@
 package com.example.smartfooddeliverysystem.repository;
 
+import com.example.smartfooddeliverysystem.repository.connection.JdbcTimestamps;
+
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
 import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
 
@@ -7,7 +9,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +36,7 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     Long generatedId = rs.getLong("id");
-                    LocalDateTime createdAt = rs.getTimestamp("created_at").toLocalDateTime();
+                    Instant createdAt = JdbcTimestamps.readInstant(rs, "created_at");
                     return new MenuItem(generatedId, menuItem.getRestaurantId(), menuItem.getName(),
                             menuItem.getDescription(), menuItem.getPrice(), menuItem.getImageUrl(),
                             menuItem.isAvailable(), menuItem.isActive(), createdAt);
@@ -148,7 +150,7 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
                 rs.getString("image_url"),
                 rs.getBoolean("is_available"),
                 rs.getBoolean("is_active"),
-                rs.getTimestamp("created_at").toLocalDateTime()
+                JdbcTimestamps.readInstant(rs, "created_at")
         );
     }
 

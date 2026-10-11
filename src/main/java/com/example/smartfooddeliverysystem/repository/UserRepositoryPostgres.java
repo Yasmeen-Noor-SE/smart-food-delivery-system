@@ -1,5 +1,7 @@
 package com.example.smartfooddeliverysystem.repository;
 
+import com.example.smartfooddeliverysystem.repository.connection.JdbcTimestamps;
+
 import com.example.smartfooddeliverysystem.model.user.*;
 import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
 
@@ -7,7 +9,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Optional;
 
 public class UserRepositoryPostgres implements UserRepository {
@@ -70,7 +72,7 @@ public class UserRepositoryPostgres implements UserRepository {
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     Long generatedId = rs.getLong("id");
-                    LocalDateTime createdAt = rs.getTimestamp("created_at").toLocalDateTime();
+                    Instant createdAt = JdbcTimestamps.readInstant(rs, "created_at");
                     return rebuildWithGeneratedFields(user, generatedId, createdAt);
                 }
                 throw new RuntimeException("Insert failed, no ID returned");
@@ -89,7 +91,7 @@ public class UserRepositoryPostgres implements UserRepository {
         String phoneNumber = rs.getString("phone_number");
         Role role = Role.valueOf(rs.getString("role"));
         boolean active = rs.getBoolean("is_active");
-        LocalDateTime createdAt = rs.getTimestamp("created_at").toLocalDateTime();
+        Instant createdAt = JdbcTimestamps.readInstant(rs, "created_at");
 
         return switch (role) {
             case ADMIN -> new Admin(id, email, passwordHash, fullName, phoneNumber, active, createdAt);
@@ -98,7 +100,7 @@ public class UserRepositoryPostgres implements UserRepository {
         };
     }
 
-    private User rebuildWithGeneratedFields(User user, Long id, LocalDateTime createdAt) {
+    private User rebuildWithGeneratedFields(User user, Long id, Instant createdAt) {
         return switch (user.getRole()) {
             case ADMIN -> new Admin(id, user.getEmail(), user.getPasswordHash(), user.getFullName(),
                     user.getPhoneNumber(), user.isActive(), createdAt);

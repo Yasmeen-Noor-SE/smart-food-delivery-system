@@ -2,6 +2,8 @@ package com.example.smartfooddeliverysystem.repository;
 
 import com.example.smartfooddeliverysystem.model.notification.*;
 import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
+import com.example.smartfooddeliverysystem.repository.connection.JdbcTimestamps;
+import java.time.Instant;
 import javax.sql.DataSource;
 import java.sql.*;
 import java.util.*;
@@ -9,7 +11,6 @@ import java.util.*;
 public class NotificationRepositoryPostgres implements NotificationRepository {
     private final DataSource source;
 
-    /** Resolve the default source lazily; event writes already have a connection. */
     public NotificationRepositoryPostgres() { source = null; }
     public NotificationRepositoryPostgres(DataSource source) { this.source = Objects.requireNonNull(source); }
     private DataSource source() { return source == null ? DatabaseConnectionManager.getDataSource() : source; }
@@ -40,11 +41,10 @@ public class NotificationRepositoryPostgres implements NotificationRepository {
             try (ResultSet rows = statement.executeQuery()) {
                 List<Notification> result = new ArrayList<>();
                 while (rows.next()) {
-                    Timestamp readAt = rows.getTimestamp("read_at");
+                    Instant readAt = JdbcTimestamps.readInstant(rows, "read_at");
                     result.add(new Notification(rows.getLong("id"), rows.getLong("recipient_user_id"),
                         NotificationType.valueOf(rows.getString("type")), rows.getString("title"), rows.getString("message"),
-                        (Long) rows.getObject("related_order_id"), rows.getTimestamp("created_at").toInstant(),
-                        readAt == null ? null : readAt.toInstant()));
+                        (Long) rows.getObject("related_order_id"), JdbcTimestamps.readInstant(rows, "created_at"), readAt));
                 }
                 return List.copyOf(result);
             }

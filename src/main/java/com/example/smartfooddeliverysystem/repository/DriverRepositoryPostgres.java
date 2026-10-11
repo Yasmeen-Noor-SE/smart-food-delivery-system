@@ -1,5 +1,7 @@
 package com.example.smartfooddeliverysystem.repository;
 
+import com.example.smartfooddeliverysystem.repository.connection.JdbcTimestamps;
+
 import com.example.smartfooddeliverysystem.model.driver.*;
 import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
 import com.example.smartfooddeliverysystem.repository.exception.DriverConflictException;
@@ -28,7 +30,7 @@ public class DriverRepositoryPostgres implements DriverRepository {
         } catch (SQLException e) { throw failure(e); }
     }
     @Override public List<Driver> searchActive(String query) {
-        // strpos treats %, _ and backslashes as literal search characters.
+
         return query("SELECT * FROM drivers WHERE is_active AND (strpos(lower(full_name),lower(?))>0 OR strpos(phone_number,?)>0) ORDER BY lower(full_name),id", query);
     }
     @Override public List<Driver> findAvailable() {
@@ -75,7 +77,7 @@ public class DriverRepositoryPostgres implements DriverRepository {
                 rs.getDouble("latitude"),rs.getDouble("longitude"),rs.getDouble("average_speed_kmh"),
                 VehicleType.valueOf(rs.getString("vehicle_type")),DriverStatus.valueOf(rs.getString("status")),
                 rs.getBoolean("is_active"),rs.getLong("version"),
-                rs.getTimestamp("created_at").toLocalDateTime(),rs.getTimestamp("updated_at").toLocalDateTime(),
+                JdbcTimestamps.readInstant(rs, "created_at"),JdbcTimestamps.readInstant(rs, "updated_at"),
                 rs.getDouble("base_latitude"),rs.getDouble("base_longitude"));
     }
     private RuntimeException failure(SQLException e) {

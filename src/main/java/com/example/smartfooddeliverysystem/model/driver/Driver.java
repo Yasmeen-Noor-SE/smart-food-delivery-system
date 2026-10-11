@@ -1,8 +1,7 @@
 package com.example.smartfooddeliverysystem.model.driver;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
-/** Immutable driver snapshot. Busy status is controlled by delivery assignment, never admin edits. */
 public final class Driver {
     private final double baseLatitude;
     private final double baseLongitude;
@@ -16,17 +15,17 @@ public final class Driver {
     private final DriverStatus status;
     private final boolean active;
     private final long version;
-    private final LocalDateTime createdAt;
-    private final LocalDateTime updatedAt;
+    private final Instant createdAt;
+    private final Instant updatedAt;
 
     public Driver(Long id, String fullName, String phoneNumber, double latitude, double longitude,
                   double averageSpeedKmh, VehicleType vehicleType, DriverStatus status,
-                  boolean active, long version, LocalDateTime createdAt, LocalDateTime updatedAt) {
+                  boolean active, long version, Instant createdAt, Instant updatedAt) {
         this(id,fullName,phoneNumber,latitude,longitude,averageSpeedKmh,vehicleType,status,active,version,createdAt,updatedAt,latitude,longitude);
     }
     public Driver(Long id, String fullName, String phoneNumber, double latitude, double longitude,
                   double averageSpeedKmh, VehicleType vehicleType, DriverStatus status,
-                  boolean active, long version, LocalDateTime createdAt, LocalDateTime updatedAt,
+                  boolean active, long version, Instant createdAt, Instant updatedAt,
                   double baseLatitude, double baseLongitude) {
         this.baseLatitude=baseLatitude; this.baseLongitude=baseLongitude;
         this.id = id; this.fullName = fullName; this.phoneNumber = phoneNumber;
@@ -47,6 +46,6 @@ public final class Driver {
     public boolean isActive() { return active; }
     public boolean isAvailable() { return active && status == DriverStatus.AVAILABLE; }
     public long getVersion() { return version; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
 }

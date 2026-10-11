@@ -8,7 +8,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 
-import java.time.format.DateTimeFormatter;
+import com.example.smartfooddeliverysystem.presentation.util.TimeDisplay;
+import com.example.smartfooddeliverysystem.service.ApplicationTime;
 import java.util.function.Consumer;
 
 
@@ -35,6 +36,8 @@ public class CustomerOrdersCardController {
     private Order order;
     private Consumer<Order> onSelectDetailsListener;
     private Consumer<Order> onCancelOrderListener;
+    private TimeDisplay timeDisplay = new TimeDisplay(ApplicationTime.system());
+    public void setTime(ApplicationTime time) { timeDisplay = new TimeDisplay(time); }
 
 
     public void setOrderData(Order order, String restaurantName,
@@ -47,11 +50,7 @@ public class CustomerOrdersCardController {
 
         restaurantNameLabel.setText(restaurantName != null ? restaurantName : "Restaurant #" + order.getRestaurantId());
 
-        if (order.getCreatedAt() != null) {
-            dateLabel.setText(order.getCreatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
-        } else {
-            dateLabel.setText("N/A");
-        }
+        dateLabel.setText(timeDisplay.orderDate(order.getCreatedAt()));
 
 
         totalAmountLabel.setText(String.format("$%.2f", order.getTotalAmount()));
