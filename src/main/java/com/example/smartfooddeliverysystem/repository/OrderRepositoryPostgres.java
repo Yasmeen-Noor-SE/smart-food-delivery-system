@@ -3,6 +3,7 @@ package com.example.smartfooddeliverysystem.repository;
 import com.example.smartfooddeliverysystem.model.order.Order;
 import com.example.smartfooddeliverysystem.model.order.OrderItem;
 import com.example.smartfooddeliverysystem.model.order.OrderStatus;
+import com.example.smartfooddeliverysystem.model.order.OrderPriceBreakdown;
 import com.example.smartfooddeliverysystem.repository.connection.DatabaseConnectionManager;
 import com.example.smartfooddeliverysystem.repository.connection.JdbcTransactions;
 import com.example.smartfooddeliverysystem.model.notification.OrderEvent;
@@ -79,8 +80,8 @@ public class OrderRepositoryPostgres implements OrderRepository {
             throw new IllegalArgumentException("Only new Pending orders can be saved");
         }
         String insertOrderSql = "INSERT INTO orders " +
-                "(customer_id, restaurant_id, status, delivery_address, delivery_latitude, delivery_longitude, total_amount) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
+                "(customer_id, restaurant_id, status, delivery_address, delivery_latitude, delivery_longitude, total_amount, food_subtotal, delivery_fee, delivery_distance_km) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
 
         String insertItemSql = "INSERT INTO order_items " +
                 "(order_id, menu_item_id, item_name, unit_price, quantity) " +
@@ -98,6 +99,10 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 stmt.setDouble(5, order.getDeliveryLatitude());
                 stmt.setDouble(6, order.getDeliveryLongitude());
                 stmt.setBigDecimal(7, order.getTotalAmount());
+                stmt.setBigDecimal(8, order.getFoodSubtotal());
+                stmt.setBigDecimal(9, order.getDeliveryFee());
+                if (order.getDeliveryDistanceKm() == null) stmt.setNull(10, java.sql.Types.DOUBLE);
+                else stmt.setDouble(10, order.getDeliveryDistanceKm());
 
                 try (ResultSet rs = stmt.executeQuery()) {
                     rs.next();
@@ -127,7 +132,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
 
             return new Order(orderId, order.getCustomerId(), order.getRestaurantId(),
                     order.getStatus(), order.getDeliveryAddress(), order.getDeliveryLatitude(),
-                    order.getDeliveryLongitude(), order.getTotalAmount(), createdAt, savedItems);
+                    order.getDeliveryLongitude(), order.getPricing(), createdAt, savedItems, order.getDriverId());
 
         });
     }
@@ -230,6 +235,11 @@ public class OrderRepositoryPostgres implements OrderRepository {
     }
 
     private Order mapRow(ResultSet rs, List<OrderItem> items) throws SQLException {
+        OrderPriceBreakdown pricing = new OrderPriceBreakdown(rs.getBigDecimal("food_subtotal"),
+                rs.getBigDecimal("delivery_fee"), (Double) rs.getObject("delivery_distance_km"));
+        if (pricing.totalAmount().compareTo(rs.getBigDecimal("total_amount")) != 0) {
+            throw new SQLException("Stored order total does not match its price breakdown");
+        }
         return new Order(
                 rs.getLong("id"),
                 rs.getLong("customer_id"),
@@ -238,7 +248,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 rs.getString("delivery_address"),
                 rs.getDouble("delivery_latitude"),
                 rs.getDouble("delivery_longitude"),
-                rs.getBigDecimal("total_amount"),
+                pricing,
                 rs.getTimestamp("created_at").toLocalDateTime(),
                 items,
                 (Long) rs.getObject("driver_id")

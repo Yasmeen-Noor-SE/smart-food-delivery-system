@@ -120,11 +120,14 @@
             </ScrollPane>
          </center>
          <bottom>
-            <HBox alignment="CENTER" prefHeight="61.0" prefWidth="319.0" BorderPane.alignment="CENTER">
+            <VBox alignment="CENTER_LEFT" styleClass="price-summary" stylesheets="@../styleSheets/OrderPricing.css" BorderPane.alignment="CENTER">
                <children>
-                  <Label fx:id="detailsTotalLabel" text="Total 00.0$" />
+                  <Label fx:id="detailsSubtotalLabel" text="" />
+                  <Label fx:id="detailsDeliveryFeeLabel" text="" />
+                  <Label fx:id="detailsDistanceLabel" text="" wrapText="true" />
+                  <Label fx:id="detailsTotalLabel" text="" styleClass="price-total" />
                </children>
-            </HBox>
+            </VBox>
          </bottom>
       </BorderPane>
    </items>

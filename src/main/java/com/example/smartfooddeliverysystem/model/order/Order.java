@@ -15,6 +15,7 @@ public class Order {
     private double deliveryLatitude;
     private double deliveryLongitude;
     private BigDecimal totalAmount;
+    private OrderPriceBreakdown pricing;
     private LocalDateTime createdAt;
     private List<OrderItem> items;
 
@@ -29,6 +30,7 @@ public class Order {
         this.deliveryLatitude = deliveryLatitude;
         this.deliveryLongitude = deliveryLongitude;
         this.totalAmount = totalAmount;
+        this.pricing = new OrderPriceBreakdown(totalAmount, BigDecimal.ZERO, null);
         this.createdAt = createdAt;
         this.items = List.copyOf(items);
     }
@@ -40,6 +42,19 @@ public class Order {
         this.driverId = driverId;
     }
     public Long getDriverId() { return driverId; }
+
+    public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
+                 String deliveryAddress, double deliveryLatitude, double deliveryLongitude,
+                 OrderPriceBreakdown pricing, LocalDateTime createdAt, List<OrderItem> items, Long driverId) {
+        this(id, customerId, restaurantId, status, deliveryAddress, deliveryLatitude, deliveryLongitude,
+                pricing.totalAmount(), createdAt, items, driverId);
+        this.pricing = pricing;
+    }
+
+    public OrderPriceBreakdown getPricing() { return pricing; }
+    public BigDecimal getFoodSubtotal() { return pricing.foodSubtotal(); }
+    public BigDecimal getDeliveryFee() { return pricing.deliveryFee(); }
+    public Double getDeliveryDistanceKm() { return pricing.distanceKm(); }
 
     public Long getId() {
         return id;

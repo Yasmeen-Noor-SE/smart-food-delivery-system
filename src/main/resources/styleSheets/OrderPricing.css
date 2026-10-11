@@ -1,0 +1,15 @@
+.price-summary {
+    -fx-background-color: #C8DFDB;
+    -fx-background-radius: 10;
+    -fx-padding: 10 12;
+    -fx-spacing: 4;
+}
+.price-summary .label {
+    -fx-text-fill: #0b3f73;
+    -fx-font-family: "Cambria";
+    -fx-font-size: 14;
+}
+.price-summary .price-total {
+    -fx-font-size: 18;
+    -fx-font-weight: bold;
+}
