@@ -30,6 +30,9 @@ public class ManagerOrdersPageController {
     @FXML private VBox orderDetailsBox;
     @FXML private Label detailsPlaceholderLabel;
     @FXML private Label orderTotal;
+    @FXML private Label foodSubtotalLabel;
+    @FXML private Label deliveryFeeLabel;
+    @FXML private Label deliveryDistanceLabel;
     @FXML private Label orderNumber;
     @FXML private Label readableLocation;
     @FXML private GridPane orderItemsGrid;
@@ -142,6 +145,10 @@ public class ManagerOrdersPageController {
         setShown(orderDetailsBox, true);
         orderNumber.setText("Order #" + order.getId());
         orderTotal.setText("Total: $" + order.getTotalAmount().toPlainString());
+        foodSubtotalLabel.setText("Food subtotal: $" + order.getFoodSubtotal().toPlainString());
+        deliveryFeeLabel.setText("Delivery fee: $" + order.getDeliveryFee().toPlainString());
+        deliveryDistanceLabel.setText(order.getDeliveryDistanceKm() == null ? "Delivery distance: not recorded"
+                : String.format("Delivery distance: %.2f km (straight-line)", order.getDeliveryDistanceKm()));
         readableLocation.setText(order.getDeliveryAddress());
         coordinatesLabel.setText(String.format("Location: %.6f, %.6f", order.getDeliveryLatitude(), order.getDeliveryLongitude()));
         orderItemsGrid.getChildren().clear();
@@ -153,7 +160,6 @@ public class ManagerOrdersPageController {
             orderItemsGrid.addRow(row++, cell(item.getItemName() + " ($" + item.getUnitPrice().toPlainString() + ")", false),
                     cell("x" + item.getQuantity(), false), cell("$" + subtotal.toPlainString(), false));
         }
-        // Wait for layout after revealing the previously hidden map.
         Platform.runLater(this::showMap);
     }
     private Label cell(String text, boolean heading) {

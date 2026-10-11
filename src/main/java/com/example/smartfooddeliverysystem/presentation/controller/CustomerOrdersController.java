@@ -61,6 +61,9 @@ public class CustomerOrdersController {
 
     @FXML
     private Label detailsTotalLabel;
+    @FXML private Label detailsSubtotalLabel;
+    @FXML private Label detailsDeliveryFeeLabel;
+    @FXML private Label detailsDistanceLabel;
 
     @FXML
     private VBox orderDetailsItemsContainer;
@@ -89,6 +92,7 @@ public class CustomerOrdersController {
                         () -> {
                             detailsHeaderLabel.setText("This order is no longer available for your account.");
                             detailsAddressLabel.setText(""); detailsStatusLabel.setText(""); detailsTotalLabel.setText("");
+                            detailsSubtotalLabel.setText(""); detailsDeliveryFeeLabel.setText(""); detailsDistanceLabel.setText("");
                             orderDetailsItemsContainer.getChildren().clear();
                         });
     }
@@ -223,6 +227,10 @@ public class CustomerOrdersController {
         detailsAddressLabel.setText("Address: " + (order.getDeliveryAddress() != null ? order.getDeliveryAddress() : "N/A"));
         detailsStatusLabel.setText("Status: " + order.getStatus().name());
         detailsTotalLabel.setText(String.format("Total: $%.2f", order.getTotalAmount()));
+        detailsSubtotalLabel.setText("Food subtotal: $" + order.getFoodSubtotal().toPlainString());
+        detailsDeliveryFeeLabel.setText("Delivery fee: $" + order.getDeliveryFee().toPlainString());
+        detailsDistanceLabel.setText(order.getDeliveryDistanceKm() == null ? "Delivery distance: not recorded"
+                : String.format("Delivery distance: %.2f km (straight-line)", order.getDeliveryDistanceKm()));
 
         if (orderDetailsItemsContainer != null) {
             orderDetailsItemsContainer.getChildren().clear();

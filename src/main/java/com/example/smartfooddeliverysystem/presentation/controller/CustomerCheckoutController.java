@@ -4,6 +4,8 @@ import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.user.Role;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.UserSession;
+import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
+import com.example.smartfooddeliverysystem.model.order.OrderPriceBreakdown;
 import com.example.smartfooddeliverysystem.service.CartService;
 import com.example.smartfooddeliverysystem.service.OrderService;
 import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
@@ -20,8 +22,13 @@ public class CustomerCheckoutController {
     @FXML private TextField deliveryAddress;
     @FXML private Label locationInfo;
     @FXML private Label totalLabel;
+    @FXML private Label subtotalLabel;
+    @FXML private Label distanceLabel;
+    @FXML private Label deliveryFeeLabel;
+    @FXML private Label pricingStatusLabel;
+    @FXML private Button refreshPriceBtn;
+    @FXML private Button backBtn;
     private final CartService cartService = CartService.getInstance();
-    // Keep a strong reference: WebEngine holds Java bridge objects weakly.
     private final JavaBridge javaBridge = new JavaBridge();
     private Double latitude;
     private Double longitude;
@@ -29,10 +36,18 @@ public class CustomerCheckoutController {
     private OrderService orderService;
     private Runnable onBack;
     private Runnable onSuccess;
+    private OrderPriceBreakdown quote;
+    private long quoteRevision;
+    private boolean placing;
+    private boolean active = true;
 
     @FXML
     public void initialize() {
         processBtn.setDisable(true);
+        refreshPriceBtn.setDisable(true);
+        processBtn.sceneProperty().addListener((obs, old, scene) -> {
+            if (old != null && scene == null) { active = false; quoteRevision++; }
+        });
         deliveryAddress.textProperty().addListener((obs, old, value) -> updateProcessButton());
         deliveryMap.getEngine().getLoadWorker().stateProperty().addListener((obs, old, state) -> {
             if (state == Worker.State.SUCCEEDED) {
@@ -51,56 +66,115 @@ public class CustomerCheckoutController {
         this.orderService = service;
         this.onBack = onBack;
         this.onSuccess = onSuccess;
-        totalLabel.setText("Order total: $" + cartService.getTotalAmount().toPlainString());
+        subtotalLabel.setText("Food subtotal: $" + cartService.getTotalAmount().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+        updateProcessButton();
     }
 
     private void updateProcessButton() {
-        processBtn.setDisable(latitude == null || longitude == null || deliveryAddress.getText().isBlank());
+        processBtn.setDisable(!active || placing || quote == null || deliveryAddress.getText().isBlank());
+        refreshPriceBtn.setDisable(!active || placing || latitude == null || longitude == null);
     }
 
     public class JavaBridge {
         public void onLocationPicked(double lat, double lng) {
             Platform.runLater(() -> {
+                if (!active || placing) return;
                 latitude = lat;
                 longitude = lng;
                 locationInfo.setText(String.format("Selected location: %.6f, %.6f", lat, lng));
-                updateProcessButton();
+                refreshPriceAction();
             });
         }
     }
 
     @FXML
     private void backAction() {
+        if (placing) return;
+        active = false; quoteRevision++;
         onBack.run();
+    }
+
+    @FXML private void refreshPriceAction() {
+        if (!active || placing || latitude == null || longitude == null || orderService == null) return;
+        long revision = ++quoteRevision;
+        quote = null;
+        deliveryFeeLabel.setText("Delivery fee: calculating...");
+        distanceLabel.setText("Delivery distance: calculating...");
+        totalLabel.setText("Total: calculating...");
+        pricingStatusLabel.setText("Checking current menu prices and delivery location...");
+        updateProcessButton();
+        double lat = latitude, lng = longitude;
+        var requests = cartService.toOrderItemRequests();
+        UiTasks.run(() -> orderService.quoteOrder(restaurant.getId(), lat, lng, requests), result -> {
+            if (!active || revision != quoteRevision) return;
+            quote = result;
+            subtotalLabel.setText("Food subtotal: $" + result.foodSubtotal().toPlainString());
+            deliveryFeeLabel.setText("Delivery fee: $" + result.deliveryFee().toPlainString());
+            distanceLabel.setText(String.format("Delivery distance: %.2f km (straight-line)", result.distanceKm()));
+            totalLabel.setText("Total: $" + result.totalAmount().toPlainString());
+            pricingStatusLabel.setText("Prices are checked again when you place the order.");
+            updateProcessButton();
+        }, error -> {
+            if (!active || revision != quoteRevision) return;
+            deliveryFeeLabel.setText("Delivery fee: unavailable");
+            distanceLabel.setText("Delivery distance: unavailable");
+            totalLabel.setText("Total: unavailable");
+            pricingStatusLabel.setText(error instanceof OrderValidationException ? error.getMessage()
+                    : "Could not calculate the price. Click Update price to retry.");
+            updateProcessButton();
+        });
     }
 
     @FXML
     private void processAction() {
-        if (latitude == null || longitude == null || deliveryAddress.getText().isBlank()) {
+        if (!active || placing) return;
+        if (quote == null || latitude == null || longitude == null || deliveryAddress.getText().isBlank()) {
             showAlert(Alert.AlertType.WARNING, "Delivery Address", "Enter your address and select a location on the map.");
             return;
         }
-        processBtn.setDisable(true);
+        User user;
         try {
-            User user = UserSession.getCurrentUser();
-            if (user == null || user.getRole() != Role.CUSTOMER) {
+            user = UserSession.getCurrentUser();
+            if (user == null || !user.isActive() || user.getRole() != Role.CUSTOMER) {
                 throw new OrderValidationException("Please log in as a customer to place an order.");
             }
-            var order = orderService.placeOrder(user.getId(), restaurant.getId(),
-                    deliveryAddress.getText().trim(), latitude, longitude, cartService.toOrderItemRequests());
-            cartService.clearCart();
-            showAlert(Alert.AlertType.INFORMATION, "Order Placed", "Order #" + order.getId() + " placed successfully. Status: Pending.");
-            onSuccess.run();
-        } catch (OrderValidationException e) {
-            showAlert(Alert.AlertType.WARNING, "Order Validation", e.getMessage());
-            updateProcessButton();
-        } catch (Exception e) {
-            showAlert(Alert.AlertType.ERROR, "Order Failed", "Unable to place the order. Your cart has been kept. Please try again.");
-            updateProcessButton();
+        } catch (RuntimeException e) {
+            showAlert(Alert.AlertType.WARNING, "Order Validation", "Please log in as a customer to place an order.");
+            return;
         }
+        String address = deliveryAddress.getText().trim();
+        double lat = latitude, lng = longitude;
+        var requests = cartService.toOrderItemRequests();
+        setPlacing(true);
+        UiTasks.run(() -> orderService.placeOrder(user.getId(), restaurant.getId(), address, lat, lng, requests), order -> {
+            setPlacing(false);
+            if (!sameSession(user)) return;
+            cartService.clearCart();
+            showAlert(Alert.AlertType.INFORMATION, "Order Placed", "Order #" + order.getId()
+                    + " placed successfully. Total: $" + order.getTotalAmount().toPlainString() + ". Status: Pending.");
+            active = false; quoteRevision++;
+            onSuccess.run();
+        }, error -> {
+            setPlacing(false);
+            if (!active || !sameSession(user)) return;
+            if (error instanceof OrderValidationException) showAlert(Alert.AlertType.WARNING, "Order Validation", error.getMessage());
+            else showAlert(Alert.AlertType.ERROR, "Order Failed", "Unable to place the order. Your cart has been kept. Please try again.");
+            refreshPriceAction();
+        });
     }
 
-    private void showAlert(Alert.AlertType type, String title, String message) {
+    private void setPlacing(boolean value) {
+        placing = value;
+        deliveryAddress.setDisable(value); deliveryMap.setDisable(value); backBtn.setDisable(value);
+        updateProcessButton();
+    }
+
+    private boolean sameSession(User user) {
+        try { return UserSession.getCurrentUser() == user; }
+        catch (IllegalStateException e) { return false; }
+    }
+
+    protected void showAlert(Alert.AlertType type, String title, String message) {
         Alert alert = new Alert(type);
         alert.setTitle(title);
         alert.setHeaderText(null);

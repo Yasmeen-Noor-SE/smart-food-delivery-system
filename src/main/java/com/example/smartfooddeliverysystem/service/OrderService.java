@@ -4,6 +4,8 @@ import com.example.smartfooddeliverysystem.model.menu.MenuItem;
 import com.example.smartfooddeliverysystem.model.order.Order;
 import com.example.smartfooddeliverysystem.model.order.OrderItem;
 import com.example.smartfooddeliverysystem.model.order.OrderStatus;
+import com.example.smartfooddeliverysystem.model.order.OrderPriceBreakdown;
+import com.example.smartfooddeliverysystem.model.delivery.DeliveryPricingStrategy;
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.repository.MenuItemRepository;
 import com.example.smartfooddeliverysystem.repository.OrderRepository;
@@ -21,13 +23,20 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final RestaurantRepository restaurantRepository;
     private final MenuItemRepository menuItemRepository;
+    private final DeliveryPricingStrategy deliveryPricing;
 
     public OrderService(OrderRepository orderRepository,
                         RestaurantRepository restaurantRepository,
                         MenuItemRepository menuItemRepository) {
+        this(orderRepository, restaurantRepository, menuItemRepository, DeliveryPricingConfiguration.load());
+    }
+
+    public OrderService(OrderRepository orderRepository, RestaurantRepository restaurantRepository,
+                        MenuItemRepository menuItemRepository, DeliveryPricingStrategy deliveryPricing) {
         this.orderRepository = orderRepository;
         this.restaurantRepository = restaurantRepository;
         this.menuItemRepository = menuItemRepository;
+        this.deliveryPricing = java.util.Objects.requireNonNull(deliveryPricing);
     }
 
     public Order placeOrder(Long customerId, Long restaurantId, String deliveryAddress,
@@ -36,22 +45,37 @@ public class OrderService {
         if (customerId == null || customerId <= 0 || restaurantId == null || restaurantId <= 0) {
             throw new OrderValidationException("A customer and restaurant are required");
         }
+        if (deliveryAddress == null || deliveryAddress.isBlank() || deliveryAddress.trim().length() > 255) {
+            throw new OrderValidationException("Invalid delivery address");
+        }
+        PricedOrder priced = priceOrder(restaurantId, deliveryLat, deliveryLng, itemRequests);
+        Order newOrder = new Order(null, customerId, restaurantId, OrderStatus.PENDING,
+                deliveryAddress.trim(), deliveryLat, deliveryLng, priced.pricing(), null, priced.items(), null);
+        return orderRepository.save(newOrder);
+    }
+
+
+    public OrderPriceBreakdown quoteOrder(Long restaurantId, double deliveryLat, double deliveryLng,
+                                         List<OrderItemRequest> itemRequests) {
+        return priceOrder(restaurantId, deliveryLat, deliveryLng, itemRequests).pricing();
+    }
+
+    private record PricedOrder(OrderPriceBreakdown pricing, List<OrderItem> items) { }
+
+    private PricedOrder priceOrder(Long restaurantId, double deliveryLat, double deliveryLng,
+                                  List<OrderItemRequest> itemRequests) {
+        if (restaurantId == null || restaurantId <= 0) throw new OrderValidationException("A restaurant is required");
         if (!Double.isFinite(deliveryLat) || !Double.isFinite(deliveryLng)
                 || Math.abs(deliveryLat) > 90 || Math.abs(deliveryLng) > 180) {
             throw new OrderValidationException("Invalid delivery location");
         }
 
-        // US2.2: Reject empty orders
+
         if (itemRequests == null || itemRequests.isEmpty()) {
             throw new OrderValidationException("Order must contain at least one item");
         }
 
-        // Validate address
-        if (deliveryAddress == null || deliveryAddress.isBlank() || deliveryAddress.trim().length() > 255) {
-            throw new OrderValidationException("Invalid delivery address");
-        }
 
-        // Validate Restaurant existance and openness
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new OrderValidationException("Restaurant not found"));
 
@@ -59,7 +83,7 @@ public class OrderService {
             throw new OrderValidationException("Restaurant is currently closed");
         }
 
-        // US2.3: Enforce Delivery Zone Policy (Haversine formula)
+
         double distance = calculateDistanceKm(
                 restaurant.getLatitude(), restaurant.getLongitude(),
                 deliveryLat, deliveryLng
@@ -79,7 +103,7 @@ public class OrderService {
             if (request == null || request.getMenuItemId() == null) {
                 throw new OrderValidationException("Invalid menu item");
             }
-            // US2.2: Reject invalid quantities
+
             if (request.getQuantity() <= 0) {
                 throw new OrderValidationException("Item quantity must be greater than zero");
             }
@@ -87,12 +111,10 @@ public class OrderService {
             MenuItem menuItem = menuItemRepository.findById(request.getMenuItemId())
                     .orElseThrow(() -> new OrderValidationException("Menu item not found with ID: " + request.getMenuItemId()));
 
-            // Ensure menu item belongs to the same restaurant
             if (!menuItem.getRestaurantId().equals(restaurantId)) {
                 throw new OrderValidationException("All items in an order must belong to the specified restaurant");
             }
 
-            // US2.2: Reject orders containing unavailable or inactive items
             if (!menuItem.isAvailable() || !menuItem.isActive()) {
                 throw new OrderValidationException("Item '" + menuItem.getName() + "' is currently unavailable");
             }
@@ -108,7 +130,6 @@ public class OrderService {
             ));
         }
 
-        // US2.3: Enforce Minimum Order Value
         if (calculatedTotal.compareTo(restaurant.getMinimumOrderValue()) < 0) {
             throw new OrderValidationException(
                     String.format("Order total ($%s) is below the minimum order value ($%s)",
@@ -116,21 +137,8 @@ public class OrderService {
             );
         }
 
-        // US2.1: Place order with initial state PENDING
-        Order newOrder = new Order(
-                null,
-                customerId,
-                restaurantId,
-                OrderStatus.PENDING,
-                deliveryAddress,
-                deliveryLat,
-                deliveryLng,
-                calculatedTotal,
-                null,
-                orderItems
-        );
-
-        return orderRepository.save(newOrder);
+        return new PricedOrder(new OrderPriceBreakdown(calculatedTotal,
+                deliveryPricing.calculateFee(distance), distance), List.copyOf(orderItems));
     }
 
     public void validateMinimumOrderValue(Long restaurantId, BigDecimal total) {
@@ -150,7 +158,6 @@ public class OrderService {
             throw new IllegalStateException("You are not authorized to cancel this order");
         }
 
-        // US2.4: Cancel an Order - Only PENDING orders can be cancelled
         if (order.getStatus() != OrderStatus.PENDING) {
             throw new OrderValidationException("Cannot cancel order. Orders that have entered preparation or beyond cannot be cancelled.");
         }
