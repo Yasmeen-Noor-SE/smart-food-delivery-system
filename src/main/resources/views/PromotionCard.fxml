@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import java.time.LocalDate?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.PromotionCardController" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css" prefWidth="820"><children><VBox spacing="14" styleClass="promotion-card">
+    <HBox alignment="CENTER_LEFT" spacing="12"><Label fx:id="codeLabel" text="WELCOME15" styleClass="code-title" wrapText="true" HBox.hgrow="ALWAYS"/><Label fx:id="statusLabel" text="Active" styleClass="badge-active" wrapText="true" /></HBox>
+    <Label fx:id="discountLabel" text="15% off food" styleClass="discount-title" wrapText="true" />
+    <HBox spacing="26"><VBox spacing="4"><Label text="MINIMUM FOOD SUBTOTAL" styleClass="eyebrow" wrapText="true" /><Label fx:id="minimumLabel" text="\$25.00" styleClass="metric" wrapText="true" /></VBox><VBox spacing="4"><Label text="MAXIMUM SAVING" styleClass="eyebrow" wrapText="true" /><Label fx:id="maximumLabel" text="\$10.00" styleClass="metric" wrapText="true" /></VBox><VBox spacing="4"><Label text="EXPIRES" styleClass="eyebrow" wrapText="true" /><Label fx:id="expiryLabel" text="30 Nov 2026" styleClass="metric" wrapText="true" /></VBox></HBox>
+    <Separator/><HBox alignment="CENTER_LEFT" spacing="10"><Label text="This restaurant only · one code per order" styleClass="muted" wrapText="true" HBox.hgrow="ALWAYS"/><Button fx:id="editButton" text="Edit" onAction="#editAction" styleClass="secondary-button"/><Button fx:id="toggleButton" text="Deactivate" onAction="#toggleAction" styleClass="secondary-button"/></HBox>
+    </VBox></children></VBox>

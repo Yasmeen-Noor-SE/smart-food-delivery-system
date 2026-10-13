@@ -24,11 +24,14 @@ public class OrderService {
     private final RestaurantRepository restaurantRepository;
     private final MenuItemRepository menuItemRepository;
     private final DeliveryPricingStrategy deliveryPricing;
+    private final OrderPricingService orderPricing;
 
     public OrderService(OrderRepository orderRepository,
                         RestaurantRepository restaurantRepository,
                         MenuItemRepository menuItemRepository) {
-        this(orderRepository, restaurantRepository, menuItemRepository, DeliveryPricingConfiguration.load());
+        this(orderRepository, restaurantRepository, menuItemRepository,
+                new OrderPricingService(new com.example.smartfooddeliverysystem.repository.PricingSettingsRepositoryPostgres(),
+                    new PromotionService(new com.example.smartfooddeliverysystem.repository.PromotionRepositoryPostgres(),restaurantRepository,ApplicationTime.system()),ApplicationTime.system()));
     }
 
     public OrderService(OrderRepository orderRepository, RestaurantRepository restaurantRepository,
@@ -37,10 +40,30 @@ public class OrderService {
         this.restaurantRepository = restaurantRepository;
         this.menuItemRepository = menuItemRepository;
         this.deliveryPricing = java.util.Objects.requireNonNull(deliveryPricing);
+        this.orderPricing = null;
+    }
+
+    public OrderService(OrderRepository orders, RestaurantRepository restaurants, MenuItemRepository menu,
+                        OrderPricingService pricing) {
+        this.orderRepository=orders;this.restaurantRepository=restaurants;this.menuItemRepository=menu;
+        this.orderPricing=java.util.Objects.requireNonNull(pricing);this.deliveryPricing=null;
+    }
+
+    public com.example.smartfooddeliverysystem.model.delivery.PricingSettings getPricingSettings() {
+        if(orderPricing==null) throw new IllegalStateException("Configurable pricing is not configured");
+        return orderPricing.settings();
     }
 
     public Order placeOrder(Long customerId, Long restaurantId, String deliveryAddress,
                             double deliveryLat, double deliveryLng, List<OrderItemRequest> itemRequests) {
+        return placeOrder(customerId,restaurantId,deliveryAddress,deliveryLat,deliveryLng,itemRequests,
+                com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD,null,null);
+    }
+
+    public Order placeOrder(Long customerId, Long restaurantId, String deliveryAddress,
+                            double deliveryLat, double deliveryLng, List<OrderItemRequest> itemRequests,
+                            com.example.smartfooddeliverysystem.model.delivery.DeliveryType type,String code,
+                            OrderPriceBreakdown confirmedQuote) {
 
         if (customerId == null || customerId <= 0 || restaurantId == null || restaurantId <= 0) {
             throw new OrderValidationException("A customer and restaurant are required");
@@ -48,7 +71,9 @@ public class OrderService {
         if (deliveryAddress == null || deliveryAddress.isBlank() || deliveryAddress.trim().length() > 255) {
             throw new OrderValidationException("Invalid delivery address");
         }
-        PricedOrder priced = priceOrder(restaurantId, deliveryLat, deliveryLng, itemRequests);
+        PricedOrder priced = priceOrder(restaurantId, deliveryLat, deliveryLng, itemRequests,type,code);
+        if(confirmedQuote!=null && !priced.pricing().sameBill(confirmedQuote))
+            throw new com.example.smartfooddeliverysystem.service.exception.PriceChangedException();
         Order newOrder = new Order(null, customerId, restaurantId, OrderStatus.PENDING,
                 deliveryAddress.trim(), deliveryLat, deliveryLng, priced.pricing(), null, priced.items(), null);
         return orderRepository.save(newOrder);
@@ -57,13 +82,20 @@ public class OrderService {
 
     public OrderPriceBreakdown quoteOrder(Long restaurantId, double deliveryLat, double deliveryLng,
                                          List<OrderItemRequest> itemRequests) {
-        return priceOrder(restaurantId, deliveryLat, deliveryLng, itemRequests).pricing();
+        return quoteOrder(restaurantId,deliveryLat,deliveryLng,itemRequests,
+                com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD,null);
+    }
+
+    public OrderPriceBreakdown quoteOrder(Long restaurantId,double lat,double lng,List<OrderItemRequest> items,
+            com.example.smartfooddeliverysystem.model.delivery.DeliveryType type,String code) {
+        return priceOrder(restaurantId,lat,lng,items,type,code).pricing();
     }
 
     private record PricedOrder(OrderPriceBreakdown pricing, List<OrderItem> items) { }
 
     private PricedOrder priceOrder(Long restaurantId, double deliveryLat, double deliveryLng,
-                                  List<OrderItemRequest> itemRequests) {
+                                  List<OrderItemRequest> itemRequests,
+                                  com.example.smartfooddeliverysystem.model.delivery.DeliveryType type,String code) {
         if (restaurantId == null || restaurantId <= 0) throw new OrderValidationException("A restaurant is required");
         if (!Double.isFinite(deliveryLat) || !Double.isFinite(deliveryLng)
                 || Math.abs(deliveryLat) > 90 || Math.abs(deliveryLng) > 180) {
@@ -137,8 +169,12 @@ public class OrderService {
             );
         }
 
-        return new PricedOrder(new OrderPriceBreakdown(calculatedTotal,
-                deliveryPricing.calculateFee(distance), distance), List.copyOf(orderItems));
+        OrderPriceBreakdown bill=orderPricing==null
+                ? new OrderPriceBreakdown(calculatedTotal,deliveryPricing.calculateFee(distance),distance)
+                : orderPricing.price(restaurantId,calculatedTotal,distance,type,code);
+        if(orderPricing==null && (type!=com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD || (code!=null && !code.isBlank())))
+            throw new OrderValidationException("Promotions and Express require configurable pricing");
+        return new PricedOrder(bill,List.copyOf(orderItems));
     }
 
     public void validateMinimumOrderValue(Long restaurantId, BigDecimal total) {

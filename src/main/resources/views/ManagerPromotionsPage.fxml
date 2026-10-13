@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import java.time.LocalDate?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ManagerPromotionsPageController" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css" styleClass="preview-page">
+<top><VBox spacing="14" styleClass="page-heading"><Label text="RESTAURANT TOOLS" styleClass="eyebrow" wrapText="true" /><HBox alignment="CENTER_LEFT" spacing="20"><VBox spacing="6" HBox.hgrow="ALWAYS"><Label text="Promotions" styleClass="page-title" wrapText="true" /><Label text="Give customers a reason to come back." styleClass="muted" wrapText="true" /></VBox><Button fx:id="createPromotionButton" onAction="#createAction" text="+ Create promo code"/></HBox>
+<HBox spacing="10"><Region HBox.hgrow="ALWAYS"/><Button fx:id="refreshButton" text="Refresh" onAction="#refreshAction" styleClass="secondary-button"/><Label fx:id="activeCountLabel" text="0 active" styleClass="badge-active" wrapText="true" /><Label fx:id="pausedCountLabel" text="0 paused" styleClass="badge-neutral" wrapText="true" /><Label fx:id="expiredCountLabel" text="0 expired" styleClass="badge-expired" wrapText="true" /></HBox><Label fx:id="promotionsStatusLabel" text="" wrapText="true"/></VBox></top>
+<center><ScrollPane fitToWidth="true" hbarPolicy="NEVER"><content><VBox spacing="16" styleClass="page-body"><Label text="Your restaurant’s codes" styleClass="section-title" wrapText="true" />
+<VBox fx:id="promotionsContainer" spacing="16"/><Label text="Customers enter these codes at checkout. Delivery charges are calculated separately." styleClass="note" wrapText="true" />
+</VBox></content></ScrollPane></center></BorderPane>

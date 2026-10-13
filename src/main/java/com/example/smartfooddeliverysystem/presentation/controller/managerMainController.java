@@ -19,10 +19,25 @@ public class managerMainController {
 
     @FXML
     private Button restaurantMenu;
+    @FXML private Button managerPricingNav;
+    private void select(Button active) {
+        for(Button b:new Button[]{restaurantMenu,OrdersPage,managerPricingNav}) {
+            b.getStyleClass().remove("sidebar-btn-active");if(b==active)b.getStyleClass().add("sidebar-btn-active");
+        }
+    }
+    @FXML private void promotionsAction() {
+        try {
+            FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/ManagerPromotionsPage.fxml"));
+            javafx.scene.Parent page=loader.load();
+            loader.<ManagerPromotionsPageController>getController().initializeData(
+                com.example.smartfooddeliverysystem.presentation.PricingServices.promotions(),com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+            contentPane.setCenter(page);select(managerPricingNav);
+        }catch(IOException e){throw new UncheckedIOException("Unable to open promotions",e);}
+    }
 
     @FXML
     public void initialize() {
-        loadMenuItems(); // land on the menu page by default
+        loadMenuItems();  
     }
 
     @FXML
@@ -31,6 +46,7 @@ public class managerMainController {
     }
 
     private void loadMenuItems() {
+        select(restaurantMenu);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/MenuItems.fxml"));
             contentPane.setCenter(loader.load());
@@ -41,6 +57,7 @@ public class managerMainController {
 
     @FXML
     void OrdersPageAction(ActionEvent event) {
+        select(OrdersPage);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/ManagerOrdersPage.fxml"));
             javafx.scene.Parent view = loader.load();

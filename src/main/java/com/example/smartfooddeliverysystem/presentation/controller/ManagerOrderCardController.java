@@ -14,6 +14,7 @@ public class ManagerOrderCardController {
     @FXML private Label deliveryAddress;
     @FXML private Label deliveryExact;
     @FXML private Label placementTime;
+    @FXML private Label expressBadge;
     @FXML private Button actionBtn;
     private Order order;
     private Consumer<Order> onAction;
@@ -26,6 +27,8 @@ public class ManagerOrderCardController {
         this.onAction = onAction;
         this.onDetails = onDetails;
         orderNumberLabel.setText("#" + order.getId());
+        boolean express=order.getPricing().deliveryType()==com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS;
+        expressBadge.setVisible(express);expressBadge.setManaged(express);
         orderTotalLabel.setText("$" + order.getTotalAmount().toPlainString());
         placementTime.setText(timeDisplay.orderDate(order.getCreatedAt()));
         deliveryAddress.setText(order.getDeliveryAddress());

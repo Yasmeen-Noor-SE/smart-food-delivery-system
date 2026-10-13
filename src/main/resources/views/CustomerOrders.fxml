@@ -122,7 +122,7 @@
          <bottom>
             <VBox alignment="CENTER_LEFT" styleClass="price-summary" stylesheets="@../styleSheets/OrderPricing.css" BorderPane.alignment="CENTER">
                <children>
-                  <Label fx:id="detailsSubtotalLabel" text="" />
+                  <Label fx:id="detailsSubtotalLabel" text="" /><Label fx:id="detailsAdjustmentsLabel" text="" wrapText="true" minHeight="-Infinity"/>
                   <Label fx:id="detailsDeliveryFeeLabel" text="" />
                   <Label fx:id="detailsDistanceLabel" text="" wrapText="true" />
                   <Label fx:id="detailsTotalLabel" text="" styleClass="price-total" />
@@ -136,3 +136,4 @@
       <URL value="@../styleSheets/GlobalStyle.css" />
    </stylesheets>
 </SplitPane>
+
