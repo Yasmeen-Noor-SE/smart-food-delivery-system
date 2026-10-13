@@ -27,6 +27,8 @@ public class CustomerMenuOrderController {
     @FXML private VBox orderItemsVBox;
     @FXML private Button orderButton;
     @FXML private Button cancelButton;
+    @FXML private Label freeDeliveryOfferLabel;
+    private com.example.smartfooddeliverysystem.model.delivery.PricingSettings pricingSettings;
 
     private final CartService cartService = CartService.getInstance();
     private OrderService orderService;
@@ -56,7 +58,7 @@ public class CustomerMenuOrderController {
         }
 
         if (menuViewController != null && restaurant != null) {
-            // Pass listener so MenuController hands it to every DishCard
+
             menuViewController.loadMenuForRestaurant(restaurant, (item, quantity) -> refreshOrderSummary());
         }
 
@@ -65,9 +67,11 @@ public class CustomerMenuOrderController {
 
     public void setOrderService(OrderService orderService) {
         this.orderService = orderService;
+        com.example.smartfooddeliverysystem.presentation.util.UiTasks.run(orderService::getPricingSettings,s->{pricingSettings=s;updateOffer();},e->{freeDeliveryOfferLabel.setText("Delivery prices and offers are checked at checkout.");});
     }
 
     public void refreshOrderSummary() {
+        updateOffer();
         if (orderItemsVBox == null) return;
 
         orderItemsVBox.getChildren().clear();
@@ -103,6 +107,16 @@ public class CustomerMenuOrderController {
         if (totalAmountLabel != null) {
             totalAmountLabel.setText(String.format("$%.2f", cartService.getTotalAmount()));
         }
+    }
+
+    private void updateOffer(){
+        if(freeDeliveryOfferLabel==null)return;
+        if(pricingSettings==null){freeDeliveryOfferLabel.setText("Delivery prices and offers are checked at checkout.");return;}
+        if(!pricingSettings.freeDeliveryEnabled()){freeDeliveryOfferLabel.setText("Have a restaurant promo code? Apply it at checkout.");return;}
+        var threshold=pricingSettings.freeDeliveryThreshold();var remaining=threshold.subtract(cartService.getTotalAmount());
+        freeDeliveryOfferLabel.setText("Free standard delivery on food orders of $"+threshold.toPlainString()+" or more. "
+            +(remaining.signum()>0?"Add $"+remaining.setScale(2,java.math.RoundingMode.HALF_UP).toPlainString()+" more to qualify.":"Your basket qualifies!")
+            +" Peak and Express surcharges still apply.");
     }
 
     private void handleCancelOrder() {

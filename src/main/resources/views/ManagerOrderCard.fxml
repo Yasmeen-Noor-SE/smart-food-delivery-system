@@ -11,22 +11,22 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="-Infinity" maxWidth="Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="160.0" prefWidth="413.0" style="-fx-background-radius: 10;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ManagerOrderCardController">
+<VBox maxHeight="-Infinity" maxWidth="Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="185.0" prefWidth="413.0" style="-fx-background-radius: 10;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ManagerOrderCardController">
    <padding>
       <Insets left="10.0" right="10.0" top="10.0" />
    </padding>
    <children>
-      <HBox prefHeight="111.0" prefWidth="354.0">
+      <HBox prefHeight="132.0" prefWidth="354.0">
          <children>
-            <VBox prefHeight="111.0" prefWidth="271.0">
+            <VBox prefHeight="132.0" prefWidth="271.0">
                <children>
-                  <Label fx:id="orderNumberLabel" prefHeight="16.0" prefWidth="492.0" style="-fx-font-size: 25; -fx-font-weight: bold;" text="#99" />
+                  <Label fx:id="expressBadge" text="EXPRESS" visible="false" managed="false" style="-fx-background-color: #e4edf6; -fx-background-radius: 12; -fx-padding: 3 8; -fx-font-size: 10; -fx-font-weight: bold;"/><Label fx:id="orderNumberLabel" prefHeight="16.0" prefWidth="492.0" style="-fx-font-size: 25; -fx-font-weight: bold;" text="#99" />
                   <Label fx:id="placementTime" prefHeight="16.0" prefWidth="577.0" style="-fx-font-size: 15;" text="placement time" />
                   <Label fx:id="deliveryAddress" prefHeight="16.0" prefWidth="507.0" style="-fx-font-size: 20;" text="delivery address" wrapText="true" />
                   <Label fx:id="deliveryExact" prefHeight="32.0" prefWidth="410.0" text="exact location" />
                </children>
             </VBox>
-            <Label fx:id="orderTotalLabel" alignment="CENTER" prefHeight="111.0" prefWidth="166.0" style="-fx-font-size: 22; -fx-font-weight: bold;" text="999" />
+            <Label fx:id="orderTotalLabel" alignment="CENTER" prefHeight="132.0" prefWidth="166.0" style="-fx-font-size: 22; -fx-font-weight: bold;" text="999" />
          </children>
       </HBox>
       <GridPane hgap="10.0">

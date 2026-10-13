@@ -57,7 +57,7 @@
                            </font>
                         </Label>
                         <Label fx:id="assignedDriverLabel" wrapText="true" text="Assigned driver" />
-                        <Label fx:id="foodSubtotalLabel" text="Food subtotal" />
+                        <Label fx:id="foodSubtotalLabel" text="Food subtotal" /><Label fx:id="pricingAdjustmentsLabel" text="" wrapText="true" minHeight="-Infinity"/>
                         <Label fx:id="deliveryFeeLabel" text="Delivery fee" />
                         <Label fx:id="deliveryDistanceLabel" text="Delivery distance" wrapText="true" />
                         <Label fx:id="orderTotal" prefHeight="42.0" prefWidth="410.0" style="-fx-font-size: 20;" text="Total : 999" />
@@ -93,3 +93,4 @@
       </SplitPane>
    </center>
 </BorderPane>
+

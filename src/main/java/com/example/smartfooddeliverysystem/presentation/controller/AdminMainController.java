@@ -18,10 +18,25 @@ public class AdminMainController {
 
     @FXML
     private Button pendingApplications;
+    @FXML private Button adminPricingNav;
+    private void select(Button active) {
+        for(Button b:new Button[]{pendingApplications,driversBtn,adminPricingNav}) {
+            b.getStyleClass().remove("sidebar-btn-active");if(b==active)b.getStyleClass().add("sidebar-btn-active");
+        }
+    }
+    @FXML private void pricingAction() {
+        try {
+            FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/AdminPricingPage.fxml"));
+            javafx.scene.Parent page=loader.load();
+            loader.<AdminPricingPageController>getController().initializeData(
+                com.example.smartfooddeliverysystem.presentation.PricingServices.settings(),com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+            contentPane.setCenter(page);select(adminPricingNav);
+        }catch(IOException e){throw new java.io.UncheckedIOException("Unable to open pricing settings",e);}
+    }
 
     @FXML
     public void initialize() {
-        loadPendingApplications(); // show this by default when the admin lands here
+        loadPendingApplications();  
     }
 
     @FXML
@@ -30,6 +45,7 @@ public class AdminMainController {
     }
 
     private void loadPendingApplications() {
+        select(pendingApplications);
         try {
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource("/views/PendingApplications.fxml")
@@ -42,6 +58,7 @@ public class AdminMainController {
 
     @FXML
     void loadDrivers(ActionEvent event) {
+        select(driversBtn);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/DriversAdminPage.fxml"));
             javafx.scene.Parent page = loader.load();

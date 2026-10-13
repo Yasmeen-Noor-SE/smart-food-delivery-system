@@ -25,7 +25,7 @@
                         </Label>
                      </children>
                   </HBox>
-                  <VBox prefHeight="200.0" prefWidth="100.0">
+                  <VBox spacing="10" prefWidth="100.0">
                      <children>
                         <HBox alignment="CENTER" prefHeight="17.0" prefWidth="552.0" spacing="20.0">
                            <children>
@@ -52,12 +52,12 @@
                            <children>
                               <HBox alignment="CENTER" prefHeight="43.0" prefWidth="318.0">
                                  <children>
-                                    <Label prefHeight="22.0" prefWidth="144.0" style="-fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif; -fx-font-size: 18;" text="Total Order:" textFill="#4c5763">
+                                    <Label prefHeight="22.0" prefWidth="144.0" style="-fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif; -fx-font-size: 18;" text="Food subtotal:" textFill="#4c5763">
                                        <font>
                                           <Font name="Cambria" size="18.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="totalAmountLabel" prefHeight="25.0" prefWidth="101.0" style="-fx-border-color: #3368A0; -fx-border-radius: 5;" text="Totla Sum" textAlignment="CENTER" textFill="#4c5763">
+                                    <Label fx:id="totalAmountLabel" prefHeight="25.0" prefWidth="101.0" style="-fx-border-color: #3368A0; -fx-border-radius: 5;" text="Subtotal" textAlignment="CENTER" textFill="#4c5763">
                                        <font>
                                           <Font name="Cambria" size="18.0" />
                                        </font>
@@ -66,7 +66,7 @@
                               </HBox>
                            </children>
                         </HBox>
-                        <ScrollPane hbarPolicy="NEVER" prefHeight="114.0" prefWidth="510.0">
+                        <Label fx:id="freeDeliveryOfferLabel" wrapText="true" maxWidth="Infinity" text="Delivery prices and offers are checked at checkout." style="-fx-background-color: #C8DFDB; -fx-background-radius: 8; -fx-padding: 10; -fx-text-fill: #0b3f73;"/><ScrollPane hbarPolicy="NEVER" prefHeight="114.0" prefWidth="510.0">
                            <content>
                               <VBox fx:id="orderItemsVBox" prefHeight="110.0" prefWidth="439.0" />
                            </content>

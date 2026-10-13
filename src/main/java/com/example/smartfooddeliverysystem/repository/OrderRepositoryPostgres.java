@@ -51,12 +51,13 @@ public class OrderRepositoryPostgres implements OrderRepository {
     @Override
     public boolean updateStatusIfCurrent(Long orderId, OrderStatus expected, OrderStatus next) {
         requirePreparationOrCancellation(expected, next);
-        String sql = "UPDATE orders SET status = ? WHERE id = ? AND status = ? AND status <> ?";
+        String sql = "UPDATE orders SET status = ?, ready_at=CASE WHEN ?='READY' THEN CURRENT_TIMESTAMP ELSE ready_at END WHERE id = ? AND status = ? AND status <> ?";
         return updateAndNotify(sql, orderId, next, stmt -> {
             stmt.setString(1, next.name());
-            stmt.setLong(2, orderId);
-            stmt.setString(3, expected.name());
-            stmt.setString(4, next.name());
+            stmt.setString(2,next.name());
+            stmt.setLong(3, orderId);
+            stmt.setString(4, expected.name());
+            stmt.setString(5, next.name());
         });
     }
 
@@ -65,14 +66,15 @@ public class OrderRepositoryPostgres implements OrderRepository {
         if (expected == null || !expected.hasManagerAction() || next != expected.nextManagerStatus()) {
             throw new IllegalArgumentException("Managers must advance one preparation stage at a time");
         }
-        String sql = "UPDATE orders o SET status = ? WHERE o.id = ? AND o.status = ? "
+        String sql = "UPDATE orders o SET status = ?, ready_at=CASE WHEN ?='READY' THEN CURRENT_TIMESTAMP ELSE ready_at END WHERE o.id = ? AND o.status = ? "
                 + "AND EXISTS (SELECT 1 FROM restaurants r WHERE r.id = o.restaurant_id AND r.manager_id = ?) AND o.status <> ?";
         return updateAndNotify(sql, orderId, next, stmt -> {
             stmt.setString(1, next.name());
-            stmt.setLong(2, orderId);
-            stmt.setString(3, expected.name());
-            stmt.setLong(4, managerId);
-            stmt.setString(5, next.name());
+            stmt.setString(2,next.name());
+            stmt.setLong(3, orderId);
+            stmt.setString(4, expected.name());
+            stmt.setLong(5, managerId);
+            stmt.setString(6, next.name());
         });
     }
 
@@ -82,8 +84,8 @@ public class OrderRepositoryPostgres implements OrderRepository {
             throw new IllegalArgumentException("Only new Pending orders can be saved");
         }
         String insertOrderSql = "INSERT INTO orders " +
-                "(customer_id, restaurant_id, status, delivery_address, delivery_latitude, delivery_longitude, total_amount, food_subtotal, delivery_fee, delivery_distance_km) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
+                "(customer_id, restaurant_id, status, delivery_address, delivery_latitude, delivery_longitude, total_amount, food_subtotal, delivery_fee, delivery_distance_km,food_discount,free_delivery_saving,peak_surcharge,express_surcharge,delivery_type,promo_code) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
 
         String insertItemSql = "INSERT INTO order_items " +
                 "(order_id, menu_item_id, item_name, unit_price, quantity) " +
@@ -105,6 +107,10 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 stmt.setBigDecimal(9, order.getDeliveryFee());
                 if (order.getDeliveryDistanceKm() == null) stmt.setNull(10, java.sql.Types.DOUBLE);
                 else stmt.setDouble(10, order.getDeliveryDistanceKm());
+                OrderPriceBreakdown pricing=order.getPricing();
+                stmt.setBigDecimal(11,pricing.foodDiscount());stmt.setBigDecimal(12,pricing.freeDeliverySaving());
+                stmt.setBigDecimal(13,pricing.peakSurcharge());stmt.setBigDecimal(14,pricing.expressSurcharge());
+                stmt.setString(15,pricing.deliveryType().name());stmt.setString(16,pricing.promoCode());
 
                 try (ResultSet rs = stmt.executeQuery()) {
                     rs.next();
@@ -238,7 +244,11 @@ public class OrderRepositoryPostgres implements OrderRepository {
 
     private Order mapRow(ResultSet rs, List<OrderItem> items) throws SQLException {
         OrderPriceBreakdown pricing = new OrderPriceBreakdown(rs.getBigDecimal("food_subtotal"),
-                rs.getBigDecimal("delivery_fee"), (Double) rs.getObject("delivery_distance_km"));
+                rs.getBigDecimal("delivery_fee"), (Double) rs.getObject("delivery_distance_km"),
+                rs.getBigDecimal("food_discount"),rs.getBigDecimal("free_delivery_saving"),
+                rs.getBigDecimal("peak_surcharge"),rs.getBigDecimal("express_surcharge"),
+                com.example.smartfooddeliverysystem.model.delivery.DeliveryType.valueOf(rs.getString("delivery_type")),
+                rs.getString("promo_code"),true,null);
         if (pricing.totalAmount().compareTo(rs.getBigDecimal("total_amount")) != 0) {
             throw new SQLException("Stored order total does not match its price breakdown");
         }

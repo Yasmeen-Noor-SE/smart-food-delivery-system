@@ -32,6 +32,7 @@ public class ManagerOrdersPageController {
     @FXML private Label orderTotal;
     @FXML private Label foodSubtotalLabel;
     @FXML private Label deliveryFeeLabel;
+    @FXML private Label pricingAdjustmentsLabel;
     @FXML private Label deliveryDistanceLabel;
     @FXML private Label orderNumber;
     @FXML private Label readableLocation;
@@ -147,6 +148,7 @@ public class ManagerOrdersPageController {
         orderTotal.setText("Total: $" + order.getTotalAmount().toPlainString());
         foodSubtotalLabel.setText("Food subtotal: $" + order.getFoodSubtotal().toPlainString());
         deliveryFeeLabel.setText("Delivery fee: $" + order.getDeliveryFee().toPlainString());
+        pricingAdjustmentsLabel.setText(com.example.smartfooddeliverysystem.presentation.util.PricingDisplay.adjustments(order.getPricing()));
         deliveryDistanceLabel.setText(order.getDeliveryDistanceKm() == null ? "Delivery distance: not recorded"
                 : String.format("Delivery distance: %.2f km (straight-line)", order.getDeliveryDistanceKm()));
         readableLocation.setText(order.getDeliveryAddress());
