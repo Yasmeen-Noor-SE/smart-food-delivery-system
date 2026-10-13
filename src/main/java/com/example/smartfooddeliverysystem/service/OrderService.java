@@ -76,6 +76,17 @@ public class OrderService {
             throw new com.example.smartfooddeliverysystem.service.exception.PriceChangedException();
         Order newOrder = new Order(null, customerId, restaurantId, OrderStatus.PENDING,
                 deliveryAddress.trim(), deliveryLat, deliveryLng, priced.pricing(), null, priced.items(), null);
+
+        if (priced.pricing().deliveryType() == com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS) {
+            newOrder = new com.example.smartfooddeliverysystem.model.order.ExpressOrder(
+                    null, customerId, restaurantId, OrderStatus.PENDING,
+                    deliveryAddress.trim(), deliveryLat, deliveryLng, priced.pricing(), null, priced.items(), null
+            );
+        } else {
+            newOrder = new Order(null, customerId, restaurantId, OrderStatus.PENDING,
+                    deliveryAddress.trim(), deliveryLat, deliveryLng, priced.pricing(), null, priced.items(), null);
+        }
+
         return orderRepository.save(newOrder);
     }
 
