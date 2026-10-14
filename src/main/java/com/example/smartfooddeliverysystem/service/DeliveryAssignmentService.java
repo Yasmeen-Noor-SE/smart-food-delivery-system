@@ -40,10 +40,18 @@ public class DeliveryAssignmentService {
             if (!selected.isAvailable() || candidates.stream().noneMatch(d -> d.getId().equals(selected.getId())))
                 throw new DriverValidationException("Selection strategy returned an ineligible driver");
             try {
-                DriverPolicyValidator.validateAssignment(selected, order);
+               
+                DriverPolicyValidator.validateAssignment(
+                        selected,
+                        order,
+                        selected.getLatitude(),
+                        selected.getLongitude(),
+                        restaurant.getLatitude(),
+                        restaurant.getLongitude()
+                );
             } catch (IllegalArgumentException e) {
                 candidates.removeIf(d -> d.getId().equals(selected.getId()));
-                continue; // Skip this driver and evaluate the next available candidate
+                continue;
             }
             if (assignments.tryAssign(orderId,selected.getId(),selected.getVersion())) {
                 return new Driver(selected.getId(),selected.getFullName(),selected.getPhoneNumber(),selected.getLatitude(),

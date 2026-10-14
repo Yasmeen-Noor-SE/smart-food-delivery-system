@@ -12,7 +12,7 @@ public final class DeliveryServices {
         RestaurantRepository restaurants=new RestaurantRepositoryPostgres();
         DeliveryWorkflowRepository workflow=new DeliveryWorkflowRepositoryPostgres();
         DeliverySettingsRepository settings=new DeliverySettingsRepositoryPostgres();
-        DeliveryDispatchService dispatch=new DeliveryDispatchService(drivers,workflow,new DeliveryAssignmentRepositoryPostgres(),settings);
+        DeliveryDispatchService dispatch=new DeliveryDispatchService(drivers,workflow,new DeliveryAssignmentRepositoryPostgres(),settings,orders);
         return new DeliveryWorkflowService(new DriverService(drivers),drivers,
                 new OrderService(orders,restaurants,new MenuItemRepositoryPostgres()),orders,restaurants,workflow,settings,dispatch);
     }
