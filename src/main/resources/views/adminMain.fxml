@@ -21,7 +21,7 @@
                   <SVGPath content="M 312.92187,309.17187 311.39258,315 h 17.21484 l -1.5293,-5.82813 c -0.26367,-1 -0.97265,-1.67187 -1.76953,-1.67187 h -10.61718 c -0.79688,0 -1.50586,0.67187 -1.76954,1.67187 z m -5.60156,6.20313 2.0625,-7.85156 c 0.79102,-3.00782 2.91797,-5.02344 5.3086,-5.02344 h 10.61718 c 2.39063,0 4.51758,2.01562 5.3086,5.02344 l 2.0625,7.85156 C 334.03906,316.125 335,317.91406 335,320 v 15 c 0,1.38281 -0.83789,2.5 -1.875,2.5 h -1.875 c -1.03711,0 -1.875,-1.11719 -1.875,-2.5 v -2.5 h -18.75 v 2.5 c 0,1.38281 -0.83789,2.5 -1.875,2.5 h -1.875 C 305.83789,337.5 305,336.38281 305,335 v -15 c 0,-2.08594 0.96094,-3.875 2.32031,-4.625 z M 312.5,323.75 c 0,-1.38281 -0.83789,-2.5 -1.875,-2.5 -1.03711,0 -1.875,1.11719 -1.875,2.5 0,1.38281 0.83789,2.5 1.875,2.5 1.03711,0 1.875,-1.11719 1.875,-2.5 z m 16.875,2.5 c 1.03711,0 1.875,-1.11719 1.875,-2.5 0,-1.38281 -0.83789,-2.5 -1.875,-2.5 -1.03711,0 -1.875,1.11719 -1.875,2.5 0,1.38281 0.83789,2.5 1.875,2.5 z" fill="WHITE" />
                </graphic>
             </Button>
-         <Button fx:id="adminPricingNav" text="Pricing &amp; Offers" prefHeight="48" maxWidth="Infinity" styleClass="sidebar-btn" onAction="#pricingAction"/></children>
+         <Button fx:id="adminPricingNav" text="Pricing &amp; Offers" prefHeight="48" maxWidth="Infinity" styleClass="sidebar-btn" onAction="#pricingAction"/><Button fx:id="settingsNav" text="Settings" prefHeight="48" maxWidth="Infinity" styleClass="sidebar-btn" onAction="#settingsAction"/></children>
       </VBox>
    </left>
    <center>

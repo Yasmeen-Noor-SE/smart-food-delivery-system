@@ -6,10 +6,20 @@ import java.util.List;
 
 public abstract class Order {
 
+    private java.time.Instant confirmationOpenAt;
     private java.time.Instant scheduledFor;
     private java.time.Instant preparationReleaseAt;
     private Double assignedTripDistanceKm;
     public abstract OrderType getType();
+    public java.time.Instant getConfirmationOpenAt() { return confirmationOpenAt; }
+    public boolean isConfirmationOpen(Instant now) { java.util.Objects.requireNonNull(now); return true; }
+    public boolean isManagerActionOpen(Instant now) {
+        return status.hasManagerAction() && (status == OrderStatus.PENDING ? isConfirmationOpen(now) : isReleased(now));
+    }
+    protected void setConfirmationOpenAt(Instant opening) {
+        if (opening == null || !opening.isBefore(preparationReleaseAt)) throw new IllegalArgumentException("Confirmation must open before preparation");
+        confirmationOpenAt = opening;
+    }
     public boolean isReleased(java.time.Instant now) { java.util.Objects.requireNonNull(now); return true; }
     public void validatePlacement(java.time.Instant now) { java.util.Objects.requireNonNull(now); }
     public java.time.Instant getScheduledFor() { return scheduledFor; }

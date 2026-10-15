@@ -8,6 +8,15 @@ public final class ScheduledOrder extends Order {
         super(id,customer,restaurant,status,address,lat,lng,pricing,created,items,driver);
         if(pricing.deliveryType()!=DeliveryType.STANDARD) throw new IllegalArgumentException("Scheduled orders use Standard delivery pricing");
         setSchedule(target,release);
+        setConfirmationOpenAt(release.minusSeconds(90 * 60));
+    }
+    public ScheduledOrder(Long id,Long customer,Long restaurant,OrderStatus status,String address,double lat,double lng,
+            OrderPriceBreakdown pricing,Instant created,List<OrderItem> items,Long driver,Instant target,Instant release,Instant confirmation) {
+        this(id,customer,restaurant,status,address,lat,lng,pricing,created,items,driver,target,release);
+        setConfirmationOpenAt(confirmation);
+    }
+    @Override public boolean isConfirmationOpen(Instant now) {
+        return !java.util.Objects.requireNonNull(now).isBefore(getConfirmationOpenAt());
     }
     @Override public OrderType getType() { return OrderType.SCHEDULED; }
     @Override public boolean isReleased(Instant now) { return !java.util.Objects.requireNonNull(now).isBefore(getPreparationReleaseAt()); }

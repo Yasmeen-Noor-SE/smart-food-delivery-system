@@ -87,25 +87,29 @@ public class OrderService {
         PricedOrder priced = priceOrder(restaurantId, deliveryLat, deliveryLng, itemRequests,type,code);
         if(confirmedQuote!=null && !priced.pricing().sameBill(confirmedQuote))
             throw new com.example.smartfooddeliverysystem.service.exception.PriceChangedException();
-        java.time.Instant release=releaseTime(request);
+        FulfillmentSettings scheduling = request.orderType() == OrderType.SCHEDULED ? fulfillment.get() : null;
+        java.time.Instant release=releaseTime(request,scheduling);
+        java.time.Instant confirmation=scheduling == null ? null : request.scheduledFor().minusSeconds(scheduling.confirmationLeadMinutes()*60L);
         Order newOrder=OrderFactory.restore(null,customerId,restaurantId,OrderStatus.PENDING,
-                deliveryAddress.trim(),deliveryLat,deliveryLng,priced.pricing(),null,priced.items(),null,request.orderType(),request.scheduledFor(),release,null);
+                deliveryAddress.trim(),deliveryLat,deliveryLng,priced.pricing(),null,priced.items(),null,request.orderType(),request.scheduledFor(),release,null,confirmation);
         try{newOrder.validatePlacement(time.now());}catch(IllegalArgumentException e){throw new OrderValidationException(e.getMessage());}
         return orderRepository.save(newOrder);
     }
 
     public OrderPriceBreakdown quoteOrder(OrderPlacementRequest request){
-        releaseTime(request);
+        releaseTime(request,request.orderType()==OrderType.SCHEDULED ? fulfillment.get() : null);
         return priceOrder(request.restaurantId(),request.latitude(),request.longitude(),request.items(),deliveryType(request.orderType()),request.promoCode()).pricing();
     }
     private com.example.smartfooddeliverysystem.model.delivery.DeliveryType deliveryType(OrderType type){
         java.util.Objects.requireNonNull(type,"Order type is required");
         return type==OrderType.EXPRESS?com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS:com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD;
     }
-    private java.time.Instant releaseTime(OrderPlacementRequest request){
+    public FulfillmentSettings getSchedulingSettings() { return fulfillment.get(); }
+    public ApplicationTime getTime() { return time; }
+    private java.time.Instant releaseTime(OrderPlacementRequest request,FulfillmentSettings settings){
         if(request.orderType()!=OrderType.SCHEDULED)return null;
         java.time.Instant now=time.now();
-        java.time.Instant release=request.scheduledFor().minusSeconds(fulfillment.get().preparationLeadMinutes()*60L);
+        java.time.Instant release=request.scheduledFor().minusSeconds(settings.preparationLeadMinutes()*60L);
         if(!request.scheduledFor().isAfter(now) || release.isBefore(now))throw new OrderValidationException("Choose a future delivery time with enough preparation notice");
         return release;
     }
@@ -117,7 +121,7 @@ public class OrderService {
     }
     public List<Order> getUpcomingManagerOrders(com.example.smartfooddeliverysystem.model.user.User manager){
         var restaurant=requireManagerRestaurant(manager);var now=time.now();
-        return orderRepository.findByRestaurantId(restaurant.getId()).stream().filter(o->!o.getStatus().isTerminal() && !o.isReleased(now))
+        return orderRepository.findByRestaurantId(restaurant.getId()).stream().filter(o->o.getType()==OrderType.SCHEDULED && !o.getStatus().isTerminal() && !o.isReleased(now))
                 .sorted(java.util.Comparator.comparing(Order::getPreparationReleaseAt)).toList();
     }
 
@@ -237,7 +241,7 @@ public class OrderService {
         }
 
         if (order.getStatus() != OrderStatus.PENDING) {
-            throw new OrderValidationException("Cannot cancel order. Orders that have entered preparation or beyond cannot be cancelled.");
+            throw new OrderValidationException("Only Pending orders can be cancelled. This order has already been confirmed or processed.");
         }
 
         if (!orderRepository.updateStatusIfCurrent(orderId, OrderStatus.PENDING, OrderStatus.CANCELLED)) {
@@ -250,7 +254,7 @@ public class OrderService {
         if (status == null) throw new OrderValidationException("Choose an order status");
         return orderRepository.findByRestaurantId(restaurant.getId()).stream()
                 .filter(order -> order.getStatus() == status)
-                .filter(order -> order.isReleased(time.now()))
+                .filter(order -> order.getStatus().isTerminal() || order.getType()!=OrderType.SCHEDULED || (status==OrderStatus.PENDING ? order.isConfirmationOpen(time.now()) : order.isReleased(time.now())))
                 .sorted(java.util.Comparator.comparing(Order::getCreatedAt,
                         java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
                 .collect(java.util.stream.Collectors.toList());
@@ -270,7 +274,7 @@ public class OrderService {
         if (!expectedStatus.hasManagerAction()) {
             throw new OrderValidationException("No restaurant action is available for this order");
         }
-        if(!order.isReleased(time.now()))throw new OrderValidationException("This Scheduled order is not ready for preparation yet");
+        if(!order.isManagerActionOpen(time.now()))throw new OrderValidationException(expectedStatus==OrderStatus.PENDING ? "Confirmation has not opened for this Scheduled order yet" : "This Scheduled order is not ready for preparation yet");
         if (!orderRepository.updateStatusForManager(orderId, manager.getId(), expectedStatus,
                 expectedStatus.nextManagerStatus())) {
             throw new OrderValidationException("Order status or restaurant ownership has changed. Refresh your orders.");

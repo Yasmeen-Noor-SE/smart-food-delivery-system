@@ -10,6 +10,15 @@ import com.example.smartfooddeliverysystem.service.CartService;
 import com.example.smartfooddeliverysystem.service.OrderService;
 import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
 import javafx.application.Platform;
+import com.example.smartfooddeliverysystem.model.order.OrderType;
+import com.example.smartfooddeliverysystem.model.order.FulfillmentSettings;
+import com.example.smartfooddeliverysystem.service.dto.OrderPlacementRequest;
+import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
+import com.example.smartfooddeliverysystem.presentation.util.TimeDisplay;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.layout.VBox;
+import java.time.Instant;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -28,7 +37,12 @@ public class CustomerCheckoutController {
     @FXML private Label pricingStatusLabel;
     @FXML private Button refreshPriceBtn;
     @FXML private Button backBtn;
-    @FXML private ChoiceBox<com.example.smartfooddeliverysystem.model.delivery.DeliveryType> deliveryTypeChoice;
+    @FXML private ChoiceBox<OrderType> deliveryTypeChoice;
+    @FXML private VBox schedulePanel;
+    @FXML private Label scheduleLabel,scheduleWindowLabel;
+    @FXML private Button changeScheduleButton;
+    private Instant scheduledFor;
+    private FulfillmentSettings schedulingSettings;
     @FXML private TextField promoCodeField;
     @FXML private Button applyPromoButton,removePromoButton;
     @FXML private Label discountLabel,freeDeliveryLabel,peakSurchargeLabel,expressSurchargeLabel,offerLabel,promoStatusLabel;
@@ -51,13 +65,14 @@ public class CustomerCheckoutController {
     public void initialize() {
         processBtn.setDisable(true);
         refreshPriceBtn.setDisable(true);
-        deliveryTypeChoice.getItems().setAll(com.example.smartfooddeliverysystem.model.delivery.DeliveryType.values());
+        deliveryTypeChoice.getItems().setAll(OrderType.values());
         deliveryTypeChoice.setConverter(new javafx.util.StringConverter<>() {
-            public String toString(com.example.smartfooddeliverysystem.model.delivery.DeliveryType v){return v==null?"":v==com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS?"Express — priority driver assignment":"Standard delivery";}
-            public com.example.smartfooddeliverysystem.model.delivery.DeliveryType fromString(String v){return com.example.smartfooddeliverysystem.model.delivery.DeliveryType.valueOf(v);}
+            public String toString(OrderType v){return v==null?"":v==OrderType.EXPRESS?"Express — priority driver assignment":v==OrderType.SCHEDULED?"Scheduled — choose a future delivery time":"Standard delivery";}
+            public OrderType fromString(String v){return OrderType.valueOf(v);}
         });
-        deliveryTypeChoice.setValue(com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD);
-        deliveryTypeChoice.valueProperty().addListener((o,a,b)->{if(!suppressTypeChange)refreshPriceAction();});
+        deliveryTypeChoice.setValue(OrderType.STANDARD);
+        deliveryTypeChoice.valueProperty().addListener((o,a,b)->{if(!suppressTypeChange){showSchedule();refreshPriceAction();}});
+        showSchedule();
         processBtn.sceneProperty().addListener((obs, old, scene) -> {
             if (old != null && scene == null) { active = false; quoteRevision++; }
         });
@@ -81,12 +96,13 @@ public class CustomerCheckoutController {
         this.onSuccess = onSuccess;
         subtotalLabel.setText("Food subtotal: $" + cartService.getTotalAmount().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
         updateProcessButton();
+        UiTasks.run(service::getSchedulingSettings,s->{if(!active)return;schedulingSettings=s;showSchedule();},e->{if(active)scheduleWindowLabel.setText("Could not load scheduling settings. Click Choose time to retry.");});
         UiTasks.run(service::getPricingSettings,s->{
             if(!active || placing || quote!=null || s==null)return;
             suppressTypeChange=true;
             var selected=deliveryTypeChoice.getValue();
-            deliveryTypeChoice.getItems().setAll(s.expressEnabled()?java.util.List.of(com.example.smartfooddeliverysystem.model.delivery.DeliveryType.values()):java.util.List.of(com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD));
-            deliveryTypeChoice.setValue(s.expressEnabled()?selected:com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD);suppressTypeChange=false;
+            deliveryTypeChoice.getItems().setAll(s.expressEnabled()?java.util.List.of(OrderType.values()):java.util.List.of(OrderType.STANDARD,OrderType.SCHEDULED));
+            deliveryTypeChoice.setValue(!s.expressEnabled() && selected==OrderType.EXPRESS?OrderType.STANDARD:selected);suppressTypeChange=false;
             if(selected!=deliveryTypeChoice.getValue())refreshPriceAction();
             expressSurchargeLabel.setText(s.expressEnabled()?"Express adds $"+s.expressSurcharge().toPlainString()+" for priority assignment.":"Express is currently unavailable.");
             showOffer(s.freeDeliveryEnabled()?s.freeDeliveryThreshold():null,cartService.getTotalAmount());
@@ -95,12 +111,38 @@ public class CustomerCheckoutController {
 
     private void updateProcessButton() {
         processBtn.setDisable(!active || placing || quote == null || deliveryAddress.getText().isBlank()
-                || quote.deliveryType()!=deliveryTypeChoice.getValue());
+                || quote.deliveryType()!=billingType() || (deliveryTypeChoice.getValue()==OrderType.SCHEDULED && scheduledFor==null));
         refreshPriceBtn.setDisable(!active || placing || latitude == null || longitude == null);
         applyPromoButton.setDisable(!active || placing || latitude==null || longitude==null);
         removePromoButton.setDisable(!active || placing || appliedCode==null);
     }
 
+    private com.example.smartfooddeliverysystem.model.delivery.DeliveryType billingType(){
+        return deliveryTypeChoice.getValue()==OrderType.EXPRESS?com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS:com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD;
+    }
+    private void showSchedule(){
+        boolean scheduled=deliveryTypeChoice.getValue()==OrderType.SCHEDULED;
+        schedulePanel.setVisible(scheduled);schedulePanel.setManaged(scheduled);
+        processBtn.setText(scheduled?"Place scheduled order":"Place order");
+        if(scheduledFor!=null && orderService!=null && schedulingSettings!=null){
+            TimeDisplay display=new TimeDisplay(orderService.getTime());
+            scheduleLabel.setText(display.orderDate(scheduledFor)+" · "+orderService.getTime().zone());
+            scheduleWindowLabel.setText("Confirm from "+display.orderDate(scheduledFor.minusSeconds(schedulingSettings.confirmationLeadMinutes()*60L))+"; prepare from "+display.orderDate(scheduledFor.minusSeconds(schedulingSettings.preparationLeadMinutes()*60L))+".");
+        }
+        updateProcessButton();
+    }
+    @FXML private void scheduleAction(){
+        if(placing || !active || orderService==null)return;
+        changeScheduleButton.setDisable(true);
+        UiTasks.run(orderService::getSchedulingSettings,settings->{
+            changeScheduleButton.setDisable(false);if(!active)return;schedulingSettings=settings;
+            try {
+                FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/ScheduleDeliveryDialog.fxml"));Parent form=loader.load();
+                loader.<ScheduleDeliveryController>getController().initializeData(orderService,settings,scheduledFor,selected->{scheduledFor=selected;showSchedule();refreshPriceAction();});
+                ModalDialogs.create(changeScheduleButton,form,"Scheduled delivery",()->false).showAndWait();
+            }catch(java.io.IOException e){scheduleWindowLabel.setText("Unable to open the scheduling form. Please retry.");}
+        },e->{changeScheduleButton.setDisable(false);if(active)scheduleWindowLabel.setText("Unable to load scheduling settings. Check migrations 007 and 008 and retry.");});
+    }
     private void showOffer(java.math.BigDecimal threshold,java.math.BigDecimal subtotal){
         if(threshold==null){offerLabel.setText("No automatic free-delivery offer is currently active.");return;}
         java.math.BigDecimal remaining=threshold.subtract(subtotal);
@@ -135,9 +177,12 @@ public class CustomerCheckoutController {
     }
 
     @FXML private void refreshPriceAction() {
-        if (!active || placing || latitude == null || longitude == null || orderService == null) return;
+        if (!active || placing) return;
         long revision = ++quoteRevision;
         quote = null;
+        updateProcessButton();
+        if (latitude == null || longitude == null || orderService == null) return;
+        if(deliveryTypeChoice.getValue()==OrderType.SCHEDULED && scheduledFor==null){pricingStatusLabel.setText("Choose a scheduled delivery time to calculate your total.");return;}
         deliveryFeeLabel.setText("Delivery fee: calculating...");
         distanceLabel.setText("Delivery distance: calculating...");
         totalLabel.setText("Total: calculating...");
@@ -146,7 +191,8 @@ public class CustomerCheckoutController {
         double lat = latitude, lng = longitude;
         var requests = cartService.toOrderItemRequests();
         var type=deliveryTypeChoice.getValue();String code=appliedCode;
-        UiTasks.run(() -> orderService.quoteOrder(restaurant.getId(), lat, lng, requests,type,code), result -> {
+        String address=deliveryAddress.getText();Instant target=type==OrderType.SCHEDULED?scheduledFor:null;
+        UiTasks.run(() -> orderService.quoteOrder(new OrderPlacementRequest(restaurant.getId(),address,lat,lng,requests,type,target,code,null)), result -> {
             if (!active || revision != quoteRevision) return;
             quote = result;
             subtotalLabel.setText("Food subtotal: $" + result.foodSubtotal().toPlainString());
@@ -196,12 +242,13 @@ public class CustomerCheckoutController {
         var requests = cartService.toOrderItemRequests();
         var type=deliveryTypeChoice.getValue();String code=appliedCode;OrderPriceBreakdown confirmed=quote;
         setPlacing(true);
-        UiTasks.run(() -> orderService.placeOrder(user.getId(), restaurant.getId(), address, lat, lng, requests,type,code,confirmed), order -> {
+        Instant target=type==OrderType.SCHEDULED?scheduledFor:null;
+        UiTasks.run(() -> orderService.placeOrder(user.getId(),new OrderPlacementRequest(restaurant.getId(),address,lat,lng,requests,type,target,code,confirmed)), order -> {
             setPlacing(false);
             if (!sameSession(user)) return;
             cartService.clearCart();
             showAlert(Alert.AlertType.INFORMATION, "Order Placed", "Order #" + order.getId()
-                    + " placed successfully. Total: $" + order.getTotalAmount().toPlainString() + ". Status: Pending.");
+                    + (order.getScheduledFor()==null?" placed successfully.":" scheduled for "+new TimeDisplay(orderService.getTime()).orderDate(order.getScheduledFor())+".")+" Total: $" + order.getTotalAmount().toPlainString() + ". Status: Pending.");
             active = false; quoteRevision++;
             onSuccess.run();
         }, error -> {
@@ -216,7 +263,7 @@ public class CustomerCheckoutController {
     private void setPlacing(boolean value) {
         placing = value;
         deliveryAddress.setDisable(value); deliveryMap.setDisable(value); backBtn.setDisable(value);
-        deliveryTypeChoice.setDisable(value);promoCodeField.setDisable(value);
+        deliveryTypeChoice.setDisable(value);promoCodeField.setDisable(value);changeScheduleButton.setDisable(value);
         updateProcessButton();
     }
 

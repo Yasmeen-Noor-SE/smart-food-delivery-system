@@ -225,3 +225,20 @@ INSERT INTO driver_type_rules VALUES
     ('BICYCLE',4,6,8,0),('MOTORCYCLE',12,18,20,0),('CAR',NULL,NULL,50,0),('ELECTRIC_VEHICLE',NULL,NULL,35,0);
 COMMIT;
 
+
+BEGIN;
+ALTER TABLE fulfillment_settings ADD COLUMN confirmation_lead_minutes INTEGER;
+UPDATE fulfillment_settings SET confirmation_lead_minutes=GREATEST(120,preparation_lead_minutes+30);
+ALTER TABLE fulfillment_settings ALTER COLUMN confirmation_lead_minutes SET NOT NULL;
+ALTER TABLE fulfillment_settings ADD CONSTRAINT fulfillment_confirmation_lead_valid
+    CHECK(confirmation_lead_minutes>preparation_lead_minutes AND confirmation_lead_minutes<=10080);
+ALTER TABLE orders ADD COLUMN confirmation_open_at TIMESTAMPTZ;
+UPDATE orders SET confirmation_open_at=preparation_release_at-INTERVAL '90 minutes' WHERE order_type='SCHEDULED';
+ALTER TABLE orders ADD CONSTRAINT orders_confirmation_window_valid CHECK(
+    (order_type='SCHEDULED' AND confirmation_open_at IS NOT NULL AND confirmation_open_at<preparation_release_at
+        AND confirmation_open_at>'-Infinity'::timestamptz AND confirmation_open_at<'Infinity'::timestamptz)
+    OR (order_type<>'SCHEDULED' AND confirmation_open_at IS NULL));
+CREATE INDEX orders_confirmation_open_idx ON orders(confirmation_open_at,id) WHERE order_type='SCHEDULED' AND status='PENDING';
+ALTER TABLE driver_type_rules ADD CONSTRAINT driver_required_distance_limit
+    CHECK(vehicle_type NOT IN ('BICYCLE','MOTORCYCLE') OR max_delivery_km IS NOT NULL);
+COMMIT;
