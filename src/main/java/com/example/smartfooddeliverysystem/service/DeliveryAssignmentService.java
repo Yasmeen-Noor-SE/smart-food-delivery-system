@@ -7,6 +7,7 @@ import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.user.*;
 import com.example.smartfooddeliverysystem.repository.*;
 import com.example.smartfooddeliverysystem.service.exception.DriverValidationException;
+import com.example.smartfooddeliverysystem.service.DriverPolicyValidator;
 import java.util.*;
 
 public class DeliveryAssignmentService {
@@ -38,6 +39,20 @@ public class DeliveryAssignmentService {
                     .orElseThrow(() -> new DriverValidationException("No eligible driver is available"));
             if (!selected.isAvailable() || candidates.stream().noneMatch(d -> d.getId().equals(selected.getId())))
                 throw new DriverValidationException("Selection strategy returned an ineligible driver");
+            try {
+               
+                DriverPolicyValidator.validateAssignment(
+                        selected,
+                        order,
+                        selected.getLatitude(),
+                        selected.getLongitude(),
+                        restaurant.getLatitude(),
+                        restaurant.getLongitude()
+                );
+            } catch (IllegalArgumentException e) {
+                candidates.removeIf(d -> d.getId().equals(selected.getId()));
+                continue;
+            }
             if (assignments.tryAssign(orderId,selected.getId(),selected.getVersion())) {
                 return new Driver(selected.getId(),selected.getFullName(),selected.getPhoneNumber(),selected.getLatitude(),
                         selected.getLongitude(),selected.getAverageSpeedKmh(),selected.getVehicleType(),
