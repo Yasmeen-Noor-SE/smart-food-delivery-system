@@ -2,23 +2,21 @@ package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.model.driver.*;
 import com.example.smartfooddeliverysystem.model.user.User;
-import com.example.smartfooddeliverysystem.service.DriverService;
 import com.example.smartfooddeliverysystem.service.dto.DriverDetailsRequest;
 import com.example.smartfooddeliverysystem.service.exception.DriverValidationException;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
-import javafx.application.Platform;
-import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.web.WebView;
 import javafx.util.StringConverter;
-import netscape.javascript.JSObject;
 
 public class DriverFormController {
     @FXML private TextField firstName;
     @FXML private TextField lastName;
     @FXML private Label locationLabel;
-    @FXML private WebView locationMap;
+    @FXML private javafx.scene.layout.VBox evFields,formFields;
+    @FXML private TextField remainingRangeField;
+    @FXML private Label dialogTitle;
+    @FXML private Button cancelButton;
     @FXML private TextField phoneNumber;
     @FXML private Button saveButton;
     @FXML private TextField averageSpeedField;
@@ -30,9 +28,9 @@ public class DriverFormController {
     private Runnable onSaved;
     private Double latitude;
     private Double longitude;
-    private boolean mapReady;
+
     private boolean saving;
-    private final JavaBridge javaBridge = new JavaBridge();
+
 
     @FXML public void initialize() {
         vehicleTypeChoice.getItems().setAll(VehicleType.values());
@@ -40,25 +38,33 @@ public class DriverFormController {
             @Override public String toString(VehicleType type) { return type == null ? "" : type.getDisplayName(); }
             @Override public VehicleType fromString(String text) { throw new UnsupportedOperationException(); }
         });
-        locationLabel.setText("Click the map to select the driver's base location.");
+        locationLabel.setText("Choose the driver's base location.");
         validationLabel.setText("");
-        locationMap.getEngine().getLoadWorker().stateProperty().addListener((obs, old, state) -> {
-            if (state == Worker.State.SUCCEEDED) {
-                ((JSObject) locationMap.getEngine().executeScript("window")).setMember("javaBridge", javaBridge);
-                mapReady = true;
-                showSavedLocation();
-            } else if (state == Worker.State.FAILED) {
-                validationLabel.setText("Map could not load. Close and reopen the form to retry.");
-            }
-        });
-        locationMap.getEngine().load(getClass().getResource(
-                "/com/example/smartfooddeliverysystem/map/map-picker.html").toExternalForm());
+        vehicleTypeChoice.valueProperty().addListener((o,a,b)->showRange());
+        vehicleTypeChoice.setValue(VehicleType.CAR);
+    }
+    private void showRange(){
+        boolean ev=vehicleTypeChoice.getValue()==VehicleType.ELECTRIC_VEHICLE;
+        evFields.setVisible(ev);evFields.setManaged(ev);
+        remainingRangeField.setDisable(original!=null && original.getVehicleType()==VehicleType.ELECTRIC_VEHICLE);
+        if(remainingRangeField.isDisabled())remainingRangeField.setPromptText("Use Update range on the driver card");
+    }
+    @FXML private void closeAction(){if(!saving)com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.close(saveButton);}
+    @FXML private void locationAction(){
+        if(saving)return;
+        try{
+            javafx.fxml.FXMLLoader loader=new javafx.fxml.FXMLLoader(getClass().getResource("/views/DriverLocationDialog.fxml"));
+            javafx.scene.Parent content=loader.load();
+            loader.<DriverLocationController>getController().initializeData(latitude,longitude,(lat,lng)->{latitude=lat;longitude=lng;updateLocationLabel();});
+            com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.create(saveButton,content,"Driver base location",()->false).showAndWait();
+        }catch(java.io.IOException e){validationLabel.setText("Unable to open the location picker.");}
     }
     public void initializeData(com.example.smartfooddeliverysystem.service.DeliveryWorkflowService service, User admin, Driver driver, Runnable onSaved) {
         this.delivery = service;
         this.admin = admin;
         this.original = driver;
         this.onSaved = onSaved;
+        dialogTitle.setText(driver==null?"Add driver":"Edit driver");
         if (driver != null) {
             String[] names = driver.getFullName().split("\\s+", 2);
             firstName.setText(names[0]);
@@ -67,22 +73,10 @@ public class DriverFormController {
             averageSpeedField.setText(Double.toString(driver.getAverageSpeedKmh()));
             vehicleTypeChoice.setValue(driver.getVehicleType());
             latitude = driver.getBaseLatitude(); longitude = driver.getBaseLongitude();
-            updateLocationLabel(); showSavedLocation();
+            remainingRangeField.setText(driver.getRemainingRangeKm()==null?"":driver.getRemainingRangeKm().toString());
+            updateLocationLabel();
         }
-    }
-    private void showSavedLocation() {
-        if (mapReady && latitude != null && longitude != null) {
-            try {
-                locationMap.getEngine().executeScript("window.setSelectedLocation(" + latitude + "," + longitude + ")");
-            } catch (RuntimeException error) {
-                validationLabel.setText("Map unavailable. The saved location is kept; reopen the form to change it.");
-            }
-        }
-    }
-    public class JavaBridge {
-        public void onLocationPicked(double lat, double lon) {
-            Platform.runLater(() -> { latitude = lat; longitude = lon; updateLocationLabel(); });
-        }
+        showRange();
     }
     private void updateLocationLabel() {
         locationLabel.setText(String.format(java.util.Locale.ROOT, "Base: %.6f, %.6f", latitude, longitude));
@@ -90,12 +84,15 @@ public class DriverFormController {
     @FXML private void saveAction() {
         if (saving) return;
         if (latitude == null || longitude == null) { validationLabel.setText("Select a location on the map."); return; }
-        double speed;
-        try { speed = Double.parseDouble(averageSpeedField.getText().trim()); }
-        catch (NumberFormatException error) { validationLabel.setText("Enter a valid average speed in km/h."); return; }
+        double speed;Double range;
+        try {
+            speed = Double.parseDouble(averageSpeedField.getText().trim());
+            range=vehicleTypeChoice.getValue()!=VehicleType.ELECTRIC_VEHICLE || remainingRangeField.getText().isBlank()?null:Double.valueOf(remainingRangeField.getText().trim());
+        }
+        catch (NumberFormatException error) { validationLabel.setText("Enter valid numbers for speed and remaining range."); return; }
         String name = (firstName.getText().trim() + " " + lastName.getText().trim()).trim();
         DriverDetailsRequest request = new DriverDetailsRequest(name, phoneNumber.getText(), latitude, longitude,
-                speed, vehicleTypeChoice.getValue(), original == null ? DriverStatus.OFFLINE : original.getStatus());
+                speed, vehicleTypeChoice.getValue(), original == null || original.getVehicleType()!=vehicleTypeChoice.getValue() ? DriverStatus.OFFLINE : original.getStatus(),range);
         setSaving(true);
         validationLabel.setText("Saving...");
         UiTasks.run(() -> delivery.saveDriver(admin, original, request),
@@ -117,6 +114,6 @@ public class DriverFormController {
         saving = value;
         saveButton.setDisable(value);
         firstName.setDisable(value); lastName.setDisable(value); phoneNumber.setDisable(value);
-        averageSpeedField.setDisable(value); vehicleTypeChoice.setDisable(value); locationMap.setDisable(value);
+        averageSpeedField.setDisable(value); vehicleTypeChoice.setDisable(value);formFields.setDisable(value);cancelButton.setDisable(value);
     }
 }

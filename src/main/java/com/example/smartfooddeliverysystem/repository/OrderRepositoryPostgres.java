@@ -51,13 +51,14 @@ public class OrderRepositoryPostgres implements OrderRepository {
     @Override
     public boolean updateStatusIfCurrent(Long orderId, OrderStatus expected, OrderStatus next) {
         requirePreparationOrCancellation(expected, next);
-        String sql = "UPDATE orders SET status = ?, ready_at=CASE WHEN ?='READY' THEN CURRENT_TIMESTAMP ELSE ready_at END WHERE id = ? AND status = ? AND status <> ?";
+        String sql = "UPDATE orders SET status = ?, ready_at=CASE WHEN ?='READY' THEN CURRENT_TIMESTAMP ELSE ready_at END WHERE id = ? AND status = ? AND status <> ? AND (?='CANCELLED' OR CASE WHEN ?='CONFIRMED' THEN confirmation_open_at ELSE preparation_release_at END IS NULL OR CASE WHEN ?='CONFIRMED' THEN confirmation_open_at ELSE preparation_release_at END<=CURRENT_TIMESTAMP)";
         return updateAndNotify(sql, orderId, next, stmt -> {
             stmt.setString(1, next.name());
             stmt.setString(2,next.name());
             stmt.setLong(3, orderId);
             stmt.setString(4, expected.name());
             stmt.setString(5, next.name());
+            stmt.setString(6,next.name());stmt.setString(7,next.name());stmt.setString(8,next.name());
         });
     }
 
@@ -67,14 +68,14 @@ public class OrderRepositoryPostgres implements OrderRepository {
             throw new IllegalArgumentException("Managers must advance one preparation stage at a time");
         }
         String sql = "UPDATE orders o SET status = ?, ready_at=CASE WHEN ?='READY' THEN CURRENT_TIMESTAMP ELSE ready_at END WHERE o.id = ? AND o.status = ? "
-                + "AND EXISTS (SELECT 1 FROM restaurants r WHERE r.id = o.restaurant_id AND r.manager_id = ?) AND o.status <> ?";
+                + "AND EXISTS (SELECT 1 FROM restaurants r WHERE r.id = o.restaurant_id AND r.manager_id = ?) AND o.status <> ? AND (CASE WHEN ?='CONFIRMED' THEN o.confirmation_open_at ELSE o.preparation_release_at END IS NULL OR CASE WHEN ?='CONFIRMED' THEN o.confirmation_open_at ELSE o.preparation_release_at END<=CURRENT_TIMESTAMP)";
         return updateAndNotify(sql, orderId, next, stmt -> {
             stmt.setString(1, next.name());
             stmt.setString(2,next.name());
             stmt.setLong(3, orderId);
             stmt.setString(4, expected.name());
             stmt.setLong(5, managerId);
-            stmt.setString(6, next.name());
+            stmt.setString(6, next.name());stmt.setString(7,next.name());stmt.setString(8,next.name());
         });
     }
 
@@ -84,8 +85,8 @@ public class OrderRepositoryPostgres implements OrderRepository {
             throw new IllegalArgumentException("Only new Pending orders can be saved");
         }
         String insertOrderSql = "INSERT INTO orders " +
-                "(customer_id, restaurant_id, status, delivery_address, delivery_latitude, delivery_longitude, total_amount, food_subtotal, delivery_fee, delivery_distance_km,food_discount,free_delivery_saving,peak_surcharge,express_surcharge,delivery_type,promo_code) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
+                "(customer_id, restaurant_id, status, delivery_address, delivery_latitude, delivery_longitude, total_amount, food_subtotal, delivery_fee, delivery_distance_km,food_discount,free_delivery_saving,peak_surcharge,express_surcharge,delivery_type,promo_code,order_type,scheduled_for,preparation_release_at,confirmation_open_at) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
 
         String insertItemSql = "INSERT INTO order_items " +
                 "(order_id, menu_item_id, item_name, unit_price, quantity) " +
@@ -111,7 +112,11 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 stmt.setBigDecimal(11,pricing.foodDiscount());stmt.setBigDecimal(12,pricing.freeDeliverySaving());
                 stmt.setBigDecimal(13,pricing.peakSurcharge());stmt.setBigDecimal(14,pricing.expressSurcharge());
                 stmt.setString(15,pricing.deliveryType().name());stmt.setString(16,pricing.promoCode());
+                stmt.setString(17,order.getType().name());
+                if(order.getScheduledFor()==null)stmt.setNull(18,java.sql.Types.TIMESTAMP_WITH_TIMEZONE);else stmt.setObject(18,order.getScheduledFor().atOffset(java.time.ZoneOffset.UTC));
+                if(order.getPreparationReleaseAt()==null)stmt.setNull(19,java.sql.Types.TIMESTAMP_WITH_TIMEZONE);else stmt.setObject(19,order.getPreparationReleaseAt().atOffset(java.time.ZoneOffset.UTC));
 
+                if(order.getConfirmationOpenAt()==null)stmt.setNull(20,java.sql.Types.TIMESTAMP_WITH_TIMEZONE);else stmt.setObject(20,order.getConfirmationOpenAt().atOffset(java.time.ZoneOffset.UTC));
                 try (ResultSet rs = stmt.executeQuery()) {
                     rs.next();
                     orderId = rs.getLong("id");
@@ -138,9 +143,9 @@ public class OrderRepositoryPostgres implements OrderRepository {
 
             events.publish(conn, OrderEvent.statusChanged(orderId, order.getStatus()));
 
-            return new Order(orderId, order.getCustomerId(), order.getRestaurantId(),
+            return com.example.smartfooddeliverysystem.model.order.OrderFactory.restore(orderId, order.getCustomerId(), order.getRestaurantId(),
                     order.getStatus(), order.getDeliveryAddress(), order.getDeliveryLatitude(),
-                    order.getDeliveryLongitude(), order.getPricing(), createdAt, savedItems, order.getDriverId());
+                    order.getDeliveryLongitude(), order.getPricing(), createdAt, savedItems, order.getDriverId(),order.getType(),order.getScheduledFor(),order.getPreparationReleaseAt(),null,order.getConfirmationOpenAt());
 
         });
     }
@@ -252,7 +257,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
         if (pricing.totalAmount().compareTo(rs.getBigDecimal("total_amount")) != 0) {
             throw new SQLException("Stored order total does not match its price breakdown");
         }
-        return new Order(
+        return com.example.smartfooddeliverysystem.model.order.OrderFactory.restore(
                 rs.getLong("id"),
                 rs.getLong("customer_id"),
                 rs.getLong("restaurant_id"),
@@ -263,7 +268,10 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 pricing,
                 JdbcTimestamps.readInstant(rs, "created_at"),
                 items,
-                (Long) rs.getObject("driver_id")
+                (Long) rs.getObject("driver_id"),
+                com.example.smartfooddeliverysystem.model.order.OrderType.valueOf(rs.getString("order_type")),
+                JdbcTimestamps.readInstant(rs,"scheduled_for"),JdbcTimestamps.readInstant(rs,"preparation_release_at"),
+                (Double)rs.getObject("assigned_trip_distance_km"),JdbcTimestamps.readInstant(rs,"confirmation_open_at")
         );
     }
 }

@@ -76,6 +76,15 @@ public class CustomerOrdersController {
     private Long requestedOrderId;
     private boolean ordersLoaded;
     private long loadVersion;
+    private boolean loading,cancelling,active=true;
+    private Order selectedOrder;
+    @FXML private Label scheduleDetailsLabel;
+    @FXML private javafx.scene.control.Button timelineButton;
+    private final javafx.animation.Timeline refreshTimer=new javafx.animation.Timeline(new javafx.animation.KeyFrame(javafx.util.Duration.seconds(15),e->{
+        if(allOrdersContainer.getScene()!=null && allOrdersContainer.getScene().getWindow()!=null && allOrdersContainer.getScene().getWindow().isShowing())loadCustomerOrders();
+    }));
+    @FXML private void refreshAction(){loadCustomerOrders();}
+    @FXML private void timelineAction(){if(selectedOrder!=null)com.example.smartfooddeliverysystem.presentation.util.OrderDialogs.timeline(timelineButton,selectedOrder,orderService.getTime());}
 
     public void setRestaurantRepository(RestaurantRepository repository) { restaurantRepository = java.util.Objects.requireNonNull(repository); }
 
@@ -91,6 +100,7 @@ public class CustomerOrdersController {
         loadedOrders.stream().filter(order -> requestedOrderId.equals(order.getId())).findFirst()
                 .ifPresentOrElse(this::displayOrderDetails,
                         () -> {
+                            selectedOrder=null;timelineButton.setVisible(false);timelineButton.setManaged(false);scheduleDetailsLabel.setText("");
                             detailsHeaderLabel.setText("This order is no longer available for your account.");
                             detailsAddressLabel.setText(""); detailsStatusLabel.setText(""); detailsTotalLabel.setText("");
                             detailsSubtotalLabel.setText(""); detailsDeliveryFeeLabel.setText(""); detailsDistanceLabel.setText("");
@@ -108,6 +118,9 @@ public class CustomerOrdersController {
 
     @FXML
     public void initialize() {
+        refreshTimer.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        allOrdersContainer.sceneProperty().addListener((o,old,scene)->{active=scene!=null;if(active)refreshTimer.playFromStart();else{refreshTimer.stop();loadVersion++;}});
+        timelineButton.setVisible(false);timelineButton.setManaged(false);
         setupTilePane(allOrdersContainer);
         setupTilePane(pendingOrdersContainer);
         setupTilePane(confirmedOrdersContainer);
@@ -123,6 +136,7 @@ public class CustomerOrdersController {
     }
 
     public void loadCustomerOrders() {
+        if(loading || cancelling || !active)return;
         if (orderService == null) {
             System.err.println("[DEBUG] OrderService is NULL. Ensure setOrderService() is called.");
             return;
@@ -137,9 +151,10 @@ public class CustomerOrdersController {
             return;
         }
 
+        loading=true;
         long version = ++loadVersion;
         ordersLoaded = false;
-        detailsHeaderLabel.setText("Loading orders…");
+        if(selectedOrder==null)detailsHeaderLabel.setText("Loading orders…");
         UiTasks.run(() -> {
             List<Order> sorted = orderService.getCustomerOrders(customer.getId()).stream()
                     .filter(order -> customer.getId().equals(order.getCustomerId()))
@@ -150,15 +165,18 @@ public class CustomerOrdersController {
                     .map(Restaurant::getName).orElse("Restaurant #" + id));
             return new OrdersData(sorted, names);
         }, data -> {
-            if (version != loadVersion || !sameSession(customer)) return;
+            loading=false;
+            if (!active || version != loadVersion || !sameSession(customer)) return;
             restaurantNameCache.clear(); restaurantNameCache.putAll(data.names());
             loadedOrders = data.orders();
             ordersLoaded = true;
             renderOrders(loadedOrders);
-            detailsHeaderLabel.setText("Select an order to see details");
+            if(selectedOrder!=null){Long selectedId=selectedOrder.getId();loadedOrders.stream().filter(order->selectedId.equals(order.getId())).findFirst().ifPresentOrElse(this::displayOrderDetails,()->{selectedOrder=null;timelineButton.setVisible(false);timelineButton.setManaged(false);scheduleDetailsLabel.setText("");detailsHeaderLabel.setText("Select an order to see details");});}
+            else detailsHeaderLabel.setText("Select an order to see details");
             showRequestedOrder();
         }, error -> {
-            if (version == loadVersion && sameSession(customer)) detailsHeaderLabel.setText("Could not load orders. Reopen My Orders to retry.");
+            loading=false;
+            if (active && version == loadVersion && sameSession(customer)) detailsHeaderLabel.setText("Could not load orders. Use Refresh orders to retry.");
         });
     }
 
@@ -209,6 +227,7 @@ public class CustomerOrdersController {
             Parent cardNode = loader.load();
 
             CustomerOrdersCardController cardController = loader.getController();
+            cardController.setTime(orderService.getTime());
             cardController.setOrderData(
                     order,
                     restaurantName,
@@ -225,6 +244,9 @@ public class CustomerOrdersController {
     }
 
     private void displayOrderDetails(Order order) {
+        selectedOrder=order;timelineButton.setVisible(true);timelineButton.setManaged(true);
+        var display=new com.example.smartfooddeliverysystem.presentation.util.TimeDisplay(orderService.getTime());
+        scheduleDetailsLabel.setText(order.getScheduledFor()==null?"Delivery option: "+order.getType():"Requested: "+display.orderDate(order.getScheduledFor())+"\nConfirmation opens: "+display.orderDate(order.getConfirmationOpenAt())+"\nPreparation opens: "+display.orderDate(order.getPreparationReleaseAt()));
         detailsHeaderLabel.setText("Order #" + order.getId() + " - " + getRestaurantName(order.getRestaurantId()));
         detailsAddressLabel.setText("Address: " + (order.getDeliveryAddress() != null ? order.getDeliveryAddress() : "N/A"));
         detailsStatusLabel.setText("Status: " + order.getStatus().name());
@@ -269,14 +291,11 @@ public class CustomerOrdersController {
     }
 
     private void handleCancelOrder(Order order) {
-        try {
-            Long customerId = UserSession.getCurrentUser().getId();
-            orderService.cancelOrder(order.getId(), customerId);
-            AlertHelper.showInfo("Success", "Order #" + order.getId() + " has been cancelled.");
-            loadCustomerOrders();
-        } catch (Exception e) {
-            AlertHelper.showError("Error", e.getMessage());
-        }
+        if(cancelling)return;
+        User customer=UserSession.getCurrentUser();cancelling=true;loadVersion++;
+        UiTasks.run(()->{orderService.cancelOrder(order.getId(),customer.getId());return null;},ignored->{
+            cancelling=false;if(!active || !sameSession(customer))return;loadCustomerOrders();
+        },error->{cancelling=false;if(!active || !sameSession(customer))return;AlertHelper.showError("Cancel order",error instanceof IllegalArgumentException || error instanceof IllegalStateException?error.getMessage():"Unable to cancel. Refresh and retry.");loadCustomerOrders();});
     }
 
     private String getRestaurantName(Long restaurantId) {

@@ -7,7 +7,7 @@ import com.example.smartfooddeliverysystem.service.dto.DriverDetailsRequest;
 import com.example.smartfooddeliverysystem.service.exception.DriverValidationException;
 import java.util.List;
 
-/** Application boundary for the future admin driver list, search, add and edit screens. */
+
 public class DriverService {
     private final DriverRepository repository;
     public DriverService(DriverRepository repository) { this.repository = java.util.Objects.requireNonNull(repository); }
@@ -34,6 +34,8 @@ public class DriverService {
         Driver current = getDriver(admin, id);
         requireVersion(expectedVersion);
         if (current.getStatus() == DriverStatus.BUSY) throw new DriverValidationException("A busy driver cannot be edited");
+        if(request!=null && request.vehicleType()==VehicleType.ELECTRIC_VEHICLE && current.getVehicleType()==VehicleType.ELECTRIC_VEHICLE && request.remainingRangeKm()==null)
+            request=new DriverDetailsRequest(request.fullName(),request.phoneNumber(),request.latitude(),request.longitude(),request.averageSpeedKmh(),request.vehicleType(),request.status(),current.getRemainingRangeKm());
         Driver driver = validate(id, request, expectedVersion);
         try {
             return repository.update(driver, expectedVersion)
@@ -47,6 +49,8 @@ public class DriverService {
         requireVersion(expectedVersion);
         if (current.getStatus()==DriverStatus.BUSY || (status!=DriverStatus.AVAILABLE && status!=DriverStatus.OFFLINE))
             throw new DriverValidationException("Only nonbusy drivers can change between Available and Offline");
+        if(status==DriverStatus.AVAILABLE && current.getVehicleType()==VehicleType.ELECTRIC_VEHICLE && (current.getRemainingRangeKm()==null || current.getRemainingRangeKm()<=0))
+            throw new DriverValidationException("Set a positive remaining EV range before making this driver available");
         return repository.changeAvailability(id,expectedVersion,status)
                 .orElseThrow(()->new DriverValidationException("Driver changed or became busy. Refresh and try again."));
     }
@@ -71,8 +75,19 @@ public class DriverService {
         if (r.vehicleType() == null) throw new DriverValidationException("Vehicle type is required");
         if (r.status() != DriverStatus.AVAILABLE && r.status() != DriverStatus.OFFLINE)
             throw new DriverValidationException("Choose Available or Offline; Busy is set by assignment");
-        return new Driver(id, name, phone, r.latitude(), r.longitude(), r.averageSpeedKmh(),
-                r.vehicleType(), r.status(), true, version, null, null);
+        if(r.remainingRangeKm()!=null && (!Double.isFinite(r.remainingRangeKm()) || r.remainingRangeKm()<0))throw new DriverValidationException("Remaining range must be finite and nonnegative");
+        if(r.vehicleType()!=VehicleType.ELECTRIC_VEHICLE && r.remainingRangeKm()!=null)throw new DriverValidationException("Only electric vehicles accept remaining range");
+        if(r.vehicleType()==VehicleType.ELECTRIC_VEHICLE && r.status()==DriverStatus.AVAILABLE && (r.remainingRangeKm()==null || r.remainingRangeKm()<=0))throw new DriverValidationException("An available electric vehicle needs a positive remaining range");
+        return com.example.smartfooddeliverysystem.model.driver.DriverFactory.create(id, name, phone, r.latitude(), r.longitude(), r.averageSpeedKmh(),
+                r.vehicleType(), r.status(), true, version, null, null,r.latitude(),r.longitude(),r.remainingRangeKm());
+    }
+    public Driver updateRemainingRange(User admin,Long id,long version,double range){
+        Driver current=getDriver(admin,id);
+        requireVersion(version);
+        if(current.getVehicleType()!=VehicleType.ELECTRIC_VEHICLE)throw new DriverValidationException("Only electric vehicles have remaining range");
+        if(current.getStatus()==DriverStatus.BUSY)throw new DriverValidationException("A busy driver cannot be recharged");
+        if(!Double.isFinite(range) || range<0)throw new DriverValidationException("Remaining range must be finite and nonnegative");
+        return repository.updateRemainingRange(id,version,range).orElseThrow(()->new DriverValidationException("Driver changed or became busy. Refresh and retry."));
     }
     private void requireAdmin(User user) {
         if (user == null || user.getId() == null || !user.isActive() || user.getRole() != Role.ADMIN)

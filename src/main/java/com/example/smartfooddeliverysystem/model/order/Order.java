@@ -4,8 +4,35 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-public class Order {
+public abstract class Order {
 
+    private java.time.Instant confirmationOpenAt;
+    private java.time.Instant scheduledFor;
+    private java.time.Instant preparationReleaseAt;
+    private Double assignedTripDistanceKm;
+    public abstract OrderType getType();
+    public java.time.Instant getConfirmationOpenAt() { return confirmationOpenAt; }
+    public boolean isConfirmationOpen(Instant now) { java.util.Objects.requireNonNull(now); return true; }
+    public boolean isManagerActionOpen(Instant now) {
+        return status.hasManagerAction() && (status == OrderStatus.PENDING ? isConfirmationOpen(now) : isReleased(now));
+    }
+    protected void setConfirmationOpenAt(Instant opening) {
+        if (opening == null || !opening.isBefore(preparationReleaseAt)) throw new IllegalArgumentException("Confirmation must open before preparation");
+        confirmationOpenAt = opening;
+    }
+    public boolean isReleased(java.time.Instant now) { java.util.Objects.requireNonNull(now); return true; }
+    public void validatePlacement(java.time.Instant now) { java.util.Objects.requireNonNull(now); }
+    public java.time.Instant getScheduledFor() { return scheduledFor; }
+    public java.time.Instant getPreparationReleaseAt() { return preparationReleaseAt; }
+    public Double getAssignedTripDistanceKm() { return assignedTripDistanceKm; }
+    protected void setSchedule(java.time.Instant target,java.time.Instant release) {
+        if(target==null || release==null || !release.isBefore(target)) throw new IllegalArgumentException("Invalid scheduled times");
+        scheduledFor=target;preparationReleaseAt=release;
+    }
+    void restoreTripDistance(Double distance) {
+        if(distance!=null && (!Double.isFinite(distance) || distance<0)) throw new IllegalArgumentException("Invalid assigned distance");
+        assignedTripDistanceKm=distance;
+    }
     private Long driverId;
     private Long id;
     private Long customerId;
@@ -19,7 +46,7 @@ public class Order {
     private Instant createdAt;
     private List<OrderItem> items;
 
-    public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
+    protected Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
                  String deliveryAddress, double deliveryLatitude, double deliveryLongitude,
                  BigDecimal totalAmount, Instant createdAt, List<OrderItem> items) {
         this.id = id;
@@ -35,7 +62,7 @@ public class Order {
         this.items = List.copyOf(items);
     }
 
-    public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
+    protected Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
                  String deliveryAddress, double deliveryLatitude, double deliveryLongitude,
                  BigDecimal totalAmount, Instant createdAt, List<OrderItem> items, Long driverId) {
         this(id,customerId,restaurantId,status,deliveryAddress,deliveryLatitude,deliveryLongitude,totalAmount,createdAt,items);
@@ -43,7 +70,7 @@ public class Order {
     }
     public Long getDriverId() { return driverId; }
 
-    public Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
+    protected Order(Long id, Long customerId, Long restaurantId, OrderStatus status,
                  String deliveryAddress, double deliveryLatitude, double deliveryLongitude,
                  OrderPriceBreakdown pricing, Instant createdAt, List<OrderItem> items, Long driverId) {
         this(id, customerId, restaurantId, status, deliveryAddress, deliveryLatitude, deliveryLongitude,

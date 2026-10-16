@@ -1,56 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ChoiceBox?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.text.Font?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 <?import javafx.scene.web.WebView?>
-
-<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="global-style" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerCheckoutController"><content><VBox spacing="10" style="-fx-background-color: #F2EFE7;">
-   <children>
-      <Label prefHeight="50.0" prefWidth="846.0" text="Checkout" textFill="#0b3f73">
-         <font>
-            <Font name="Cambria Bold" size="25.0" />
-         </font>
-      </Label>
-      <Label prefHeight="27.0" prefWidth="309.0" style="-fx-font-size: 15; -fx-font-family: &quot;cambria&quot;;" text="Choose delivery address" textFill="#0b3f73">
-         <font>
-            <Font name="Cambria Bold" size="25.0" />
-         </font>
-      </Label>
-      <VBox spacing="4.0" styleClass="price-summary" stylesheets="@../styleSheets/OrderPricing.css">
-         <Label fx:id="subtotalLabel" text="Food subtotal" />
-         <Label fx:id="distanceLabel" text="Delivery distance: select a location" wrapText="true" />
-         <Label fx:id="deliveryFeeLabel" text="Delivery fee: select a location" />
-         <Label fx:id="discountLabel" text="Food discount: select a location" wrapText="true"/><Label fx:id="freeDeliveryLabel" text="Free delivery saving: select a location"/><Label fx:id="peakSurchargeLabel" text="Peak-hour surcharge: select a location"/><Label fx:id="expressSurchargeLabel" text="Express surcharge: select a location"/><Label fx:id="totalLabel" text="Total: select a location" styleClass="price-total" />
-         <HBox alignment="CENTER_LEFT" spacing="10.0">
-            <Label fx:id="pricingStatusLabel" text="Select a delivery location to calculate the final total." wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
-            <Button fx:id="refreshPriceBtn" text="Update price" onAction="#refreshPriceAction" />
-         </HBox>
-      </VBox>
-      <VBox spacing="8" style="-fx-padding: 12; -fx-background-color: #C8DFDB; -fx-background-radius: 8;">
-<Label text="Delivery option" style="-fx-font-weight: bold;"/><ChoiceBox fx:id="deliveryTypeChoice" maxWidth="Infinity"/>
-<Label text="Express gives priority when assigning a driver after your order is ready. No guaranteed arrival time." wrapText="true"/>
-<Label fx:id="offerLabel" text="Checking available offers..." wrapText="true"/>
-<HBox spacing="8"><TextField fx:id="promoCodeField" promptText="Restaurant promo code" HBox.hgrow="ALWAYS"/><Button fx:id="applyPromoButton" text="Apply" onAction="#applyPromoAction"/><Button fx:id="removePromoButton" text="Remove" onAction="#removePromoAction"/></HBox>
-<Label fx:id="promoStatusLabel" text="One code per order. Discounts apply to food." wrapText="true"/>
-</VBox>
-<TextField fx:id="deliveryAddress" promptText="Street, building/apartment, city" />
-      <Label fx:id="locationInfo" text="Click the map to select your delivery location." />
-      <WebView minHeight="240" fx:id="deliveryMap" prefHeight="242.0" prefWidth="309.0" VBox.vgrow="ALWAYS" />
-      <Button fx:id="processBtn" mnemonicParsing="false" onAction="#processAction" prefHeight="42.0" prefWidth="335.0" style="-fx-font-size: 15;" text="Place order" textFill="#f2efe7">
-         <font>
-            <Font size="15.0" />
-         </font>
-      </Button>
-      <Button fx:id="backBtn" onAction="#backAction" text="Back to menu" />
-   </children>
-   <padding>
-      <Insets bottom="10.0" left="10.0" right="10.0" />
-   </padding>
-</VBox></content></ScrollPane>
+<?import javafx.geometry.Insets?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerCheckoutController" styleClass="preview-page">
+    <top>
+        <VBox spacing="8" styleClass="page-heading">
+            <Label text="YOUR DELIVERY" styleClass="eyebrow" wrapText="true"/>
+            <Label text="Checkout" styleClass="page-title" wrapText="true"/>
+            <Label text="A delivery that fits your plans." styleClass="muted" wrapText="true"/>
+        </VBox>
+    </top>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <content>
+                <VBox spacing="18" styleClass="page-body">
+                    <VBox spacing="12" styleClass="settings-card">
+                        <Label text="How would you like it delivered?" styleClass="section-title" wrapText="true"/>
+                        <ChoiceBox fx:id="deliveryTypeChoice" maxWidth="Infinity"/>
+                        <Label text="Express gives priority when assigning a driver after your order is ready. Arrival time is not guaranteed." styleClass="hint" wrapText="true"/>
+                    </VBox>
+                    <HBox spacing="18">
+                        <VBox spacing="18" HBox.hgrow="ALWAYS" minWidth="280">
+                            <VBox fx:id="schedulePanel" spacing="12" styleClass="settings-card">
+                                <Label text="Your scheduled delivery" styleClass="section-title" wrapText="true"/>
+                                <Label text="Choose a delivery time." fx:id="scheduleLabel" styleClass="time-value" wrapText="true"/>
+                                <Label text="" fx:id="scheduleWindowLabel" styleClass="note" wrapText="true"/>
+                                <Button fx:id="changeScheduleButton" text="Choose time" onAction="#scheduleAction" styleClass="secondary-button"/>
+                            </VBox>
+                            <VBox spacing="12" styleClass="settings-card">
+                                <Label text="Delivery address" styleClass="section-title" wrapText="true"/>
+                                <TextField fx:id="deliveryAddress" promptText="Street, building/apartment, city"/>
+                                <Label text="Click the map to select your delivery location." fx:id="locationInfo" styleClass="muted" wrapText="true"/>
+                                <WebView fx:id="deliveryMap" prefHeight="270" minHeight="240"/>
+                                <Button fx:id="backBtn" text="Back to menu" onAction="#backAction" styleClass="secondary-button"/>
+                            </VBox>
+                        </VBox>
+                        <VBox spacing="12" prefWidth="300" minWidth="260" styleClass="order-detail-card">
+                            <Label text="Your order" styleClass="section-title" wrapText="true"/>
+                            <Label text="" fx:id="subtotalLabel" styleClass="muted" wrapText="true"/>
+                            <Label text="Select a location." fx:id="distanceLabel" styleClass="hint" wrapText="true"/>
+                            <Label text="" fx:id="deliveryFeeLabel" styleClass="muted" wrapText="true"/>
+                            <Label text="" fx:id="discountLabel" styleClass="muted" wrapText="true"/>
+                            <Label text="" fx:id="freeDeliveryLabel" styleClass="muted" wrapText="true"/>
+                            <Label text="" fx:id="peakSurchargeLabel" styleClass="muted" wrapText="true"/>
+                            <Label text="" fx:id="expressSurchargeLabel" styleClass="muted" wrapText="true"/>
+                            <Separator/>
+                            <Label text="Select a location." fx:id="totalLabel" styleClass="section-title" wrapText="true"/>
+                            <HBox spacing="8">
+                                <TextField fx:id="promoCodeField" promptText="Promo code" minWidth="0" prefWidth="120" HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="applyPromoButton" text="Apply" onAction="#applyPromoAction" styleClass="secondary-button"/>
+                            </HBox>
+                            <Button fx:id="removePromoButton" text="Remove code" onAction="#removePromoAction" styleClass="secondary-button"/>
+                            <Label text="One restaurant code per order." fx:id="promoStatusLabel" styleClass="hint" wrapText="true"/>
+                            <Label text="Checking available offers..." fx:id="offerLabel" styleClass="note" wrapText="true"/>
+                            <Label text="Select a delivery location to calculate the final total." fx:id="pricingStatusLabel" styleClass="hint" wrapText="true"/>
+                            <Button fx:id="refreshPriceBtn" text="Update price" onAction="#refreshPriceAction" styleClass="secondary-button"/>
+                            <Button fx:id="processBtn" text="Place order" onAction="#processAction"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>

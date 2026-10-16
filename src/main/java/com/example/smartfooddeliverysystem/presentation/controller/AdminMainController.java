@@ -19,10 +19,22 @@ public class AdminMainController {
     @FXML
     private Button pendingApplications;
     @FXML private Button adminPricingNav;
+    @FXML private Button settingsNav;
     private void select(Button active) {
-        for(Button b:new Button[]{pendingApplications,driversBtn,adminPricingNav}) {
+        for(Button b:new Button[]{pendingApplications,driversBtn,adminPricingNav,settingsNav}) {
             b.getStyleClass().remove("sidebar-btn-active");if(b==active)b.getStyleClass().add("sidebar-btn-active");
         }
+    }
+    @FXML private void settingsAction() {
+        try {
+            FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/AdminSettingsPage.fxml"));
+            javafx.scene.Parent page=loader.load();
+            loader.<AdminSettingsPageController>getController().initializeData(
+                com.example.smartfooddeliverysystem.presentation.PricingServices.fulfillment(),
+                com.example.smartfooddeliverysystem.presentation.DeliveryServices.createWorkflow(),
+                com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+            contentPane.setCenter(page);select(settingsNav);
+        }catch(IOException e){throw new java.io.UncheckedIOException("Unable to open settings",e);}
     }
     @FXML private void pricingAction() {
         try {

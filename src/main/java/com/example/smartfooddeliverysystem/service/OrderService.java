@@ -1,7 +1,9 @@
 package com.example.smartfooddeliverysystem.service;
 
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
-import com.example.smartfooddeliverysystem.model.order.Order;
+import com.example.smartfooddeliverysystem.model.order.*;
+import com.example.smartfooddeliverysystem.repository.*;
+import com.example.smartfooddeliverysystem.service.dto.OrderPlacementRequest;
 import com.example.smartfooddeliverysystem.model.order.OrderItem;
 import com.example.smartfooddeliverysystem.model.order.OrderStatus;
 import com.example.smartfooddeliverysystem.model.order.OrderPriceBreakdown;
@@ -25,33 +27,33 @@ public class OrderService {
     private final MenuItemRepository menuItemRepository;
     private final DeliveryPricingStrategy deliveryPricing;
     private final OrderPricingService orderPricing;
+    private final ApplicationTime time;
+    private final FulfillmentSettingsRepository fulfillment;
 
-    public OrderService(OrderRepository orderRepository,
-                        RestaurantRepository restaurantRepository,
-                        MenuItemRepository menuItemRepository) {
-        this(orderRepository, restaurantRepository, menuItemRepository,
-                new OrderPricingService(new com.example.smartfooddeliverysystem.repository.PricingSettingsRepositoryPostgres(),
-                    new PromotionService(new com.example.smartfooddeliverysystem.repository.PromotionRepositoryPostgres(),restaurantRepository,ApplicationTime.system()),ApplicationTime.system()));
+    public OrderService(OrderRepository orders,RestaurantRepository restaurants,MenuItemRepository menu){
+        this(orders,restaurants,menu,new OrderPricingService(new PricingSettingsRepositoryPostgres(),
+            new PromotionService(new PromotionRepositoryPostgres(),restaurants,ApplicationTime.system()),ApplicationTime.system()));
     }
-
-    public OrderService(OrderRepository orderRepository, RestaurantRepository restaurantRepository,
-                        MenuItemRepository menuItemRepository, DeliveryPricingStrategy deliveryPricing) {
-        this.orderRepository = orderRepository;
-        this.restaurantRepository = restaurantRepository;
-        this.menuItemRepository = menuItemRepository;
-        this.deliveryPricing = java.util.Objects.requireNonNull(deliveryPricing);
-        this.orderPricing = null;
+    public OrderService(OrderRepository orders,RestaurantRepository restaurants,MenuItemRepository menu,DeliveryPricingStrategy pricing){
+        this(orders,restaurants,menu,java.util.Objects.requireNonNull(pricing),null,new FulfillmentSettingsRepositoryPostgres(),ApplicationTime.system());
     }
-
-    public OrderService(OrderRepository orders, RestaurantRepository restaurants, MenuItemRepository menu,
-                        OrderPricingService pricing) {
+    public OrderService(OrderRepository orders,RestaurantRepository restaurants,MenuItemRepository menu,OrderPricingService pricing){
+        this(orders,restaurants,menu,null,java.util.Objects.requireNonNull(pricing),new FulfillmentSettingsRepositoryPostgres(),ApplicationTime.system());
+    }
+    private OrderService(OrderRepository orders,RestaurantRepository restaurants,MenuItemRepository menu,DeliveryPricingStrategy legacyPricing,OrderPricingService pricing,
+            FulfillmentSettingsRepository fulfillment,ApplicationTime time){
         this.orderRepository=orders;this.restaurantRepository=restaurants;this.menuItemRepository=menu;
-        this.orderPricing=java.util.Objects.requireNonNull(pricing);this.deliveryPricing=null;
+        this.deliveryPricing=legacyPricing;this.orderPricing=pricing;this.fulfillment=java.util.Objects.requireNonNull(fulfillment);this.time=java.util.Objects.requireNonNull(time);
     }
 
     public com.example.smartfooddeliverysystem.model.delivery.PricingSettings getPricingSettings() {
         if(orderPricing==null) throw new IllegalStateException("Configurable pricing is not configured");
         return orderPricing.settings();
+    }
+
+    public OrderService(OrderRepository orders,RestaurantRepository restaurants,MenuItemRepository menu,OrderPricingService pricing,
+            FulfillmentSettingsRepository fulfillment,ApplicationTime time){
+        this(orders,restaurants,menu,null,java.util.Objects.requireNonNull(pricing),fulfillment,time);
     }
 
     public Order placeOrder(Long customerId, Long restaurantId, String deliveryAddress,
@@ -64,6 +66,17 @@ public class OrderService {
                             double deliveryLat, double deliveryLng, List<OrderItemRequest> itemRequests,
                             com.example.smartfooddeliverysystem.model.delivery.DeliveryType type,String code,
                             OrderPriceBreakdown confirmedQuote) {
+        java.util.Objects.requireNonNull(type,"Choose a delivery type");
+        return placeOrder(customerId,new OrderPlacementRequest(restaurantId,deliveryAddress,deliveryLat,deliveryLng,itemRequests,
+                type==com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS?OrderType.EXPRESS:OrderType.STANDARD,
+                null,code,confirmedQuote));
+    }
+
+    public Order placeOrder(Long customerId,OrderPlacementRequest request){
+        java.util.Objects.requireNonNull(request,"Order details are required");
+        Long restaurantId=request.restaurantId();String deliveryAddress=request.deliveryAddress();
+        double deliveryLat=request.latitude(),deliveryLng=request.longitude();var itemRequests=request.items();
+        var type=deliveryType(request.orderType());String code=request.promoCode();OrderPriceBreakdown confirmedQuote=request.confirmedQuote();
 
         if (customerId == null || customerId <= 0 || restaurantId == null || restaurantId <= 0) {
             throw new OrderValidationException("A customer and restaurant are required");
@@ -74,20 +87,42 @@ public class OrderService {
         PricedOrder priced = priceOrder(restaurantId, deliveryLat, deliveryLng, itemRequests,type,code);
         if(confirmedQuote!=null && !priced.pricing().sameBill(confirmedQuote))
             throw new com.example.smartfooddeliverysystem.service.exception.PriceChangedException();
-        Order newOrder = new Order(null, customerId, restaurantId, OrderStatus.PENDING,
-                deliveryAddress.trim(), deliveryLat, deliveryLng, priced.pricing(), null, priced.items(), null);
-
-        if (priced.pricing().deliveryType() == com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS) {
-            newOrder = new com.example.smartfooddeliverysystem.model.order.ExpressOrder(
-                    null, customerId, restaurantId, OrderStatus.PENDING,
-                    deliveryAddress.trim(), deliveryLat, deliveryLng, priced.pricing(), null, priced.items(), null
-            );
-        } else {
-            newOrder = new Order(null, customerId, restaurantId, OrderStatus.PENDING,
-                    deliveryAddress.trim(), deliveryLat, deliveryLng, priced.pricing(), null, priced.items(), null);
-        }
-
+        FulfillmentSettings scheduling = request.orderType() == OrderType.SCHEDULED ? fulfillment.get() : null;
+        java.time.Instant release=releaseTime(request,scheduling);
+        java.time.Instant confirmation=scheduling == null ? null : request.scheduledFor().minusSeconds(scheduling.confirmationLeadMinutes()*60L);
+        Order newOrder=OrderFactory.restore(null,customerId,restaurantId,OrderStatus.PENDING,
+                deliveryAddress.trim(),deliveryLat,deliveryLng,priced.pricing(),null,priced.items(),null,request.orderType(),request.scheduledFor(),release,null,confirmation);
+        try{newOrder.validatePlacement(time.now());}catch(IllegalArgumentException e){throw new OrderValidationException(e.getMessage());}
         return orderRepository.save(newOrder);
+    }
+
+    public OrderPriceBreakdown quoteOrder(OrderPlacementRequest request){
+        releaseTime(request,request.orderType()==OrderType.SCHEDULED ? fulfillment.get() : null);
+        return priceOrder(request.restaurantId(),request.latitude(),request.longitude(),request.items(),deliveryType(request.orderType()),request.promoCode()).pricing();
+    }
+    private com.example.smartfooddeliverysystem.model.delivery.DeliveryType deliveryType(OrderType type){
+        java.util.Objects.requireNonNull(type,"Order type is required");
+        return type==OrderType.EXPRESS?com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS:com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD;
+    }
+    public FulfillmentSettings getSchedulingSettings() { return fulfillment.get(); }
+    public ApplicationTime getTime() { return time; }
+    private java.time.Instant releaseTime(OrderPlacementRequest request,FulfillmentSettings settings){
+        if(request.orderType()!=OrderType.SCHEDULED)return null;
+        java.time.Instant now=time.now();
+        java.time.Instant release=request.scheduledFor().minusSeconds(settings.preparationLeadMinutes()*60L);
+        if(!request.scheduledFor().isAfter(now) || release.isBefore(now))throw new OrderValidationException("Choose a future delivery time with enough preparation notice");
+        return release;
+    }
+    public java.time.Instant resolveScheduledTime(java.time.LocalDateTime local){
+        java.util.Objects.requireNonNull(local,"Scheduled delivery time is required");
+        var offsets=time.zone().getRules().getValidOffsets(local);
+        if(offsets.size()!=1)throw new OrderValidationException("This local time is ambiguous or unavailable because of a clock change. Choose another time.");
+        return local.toInstant(offsets.get(0));
+    }
+    public List<Order> getUpcomingManagerOrders(com.example.smartfooddeliverysystem.model.user.User manager){
+        var restaurant=requireManagerRestaurant(manager);var now=time.now();
+        return orderRepository.findByRestaurantId(restaurant.getId()).stream().filter(o->o.getType()==OrderType.SCHEDULED && !o.getStatus().isTerminal() && !o.isReleased(now))
+                .sorted(java.util.Comparator.comparing(Order::getPreparationReleaseAt)).toList();
     }
 
 
@@ -206,7 +241,7 @@ public class OrderService {
         }
 
         if (order.getStatus() != OrderStatus.PENDING) {
-            throw new OrderValidationException("Cannot cancel order. Orders that have entered preparation or beyond cannot be cancelled.");
+            throw new OrderValidationException("Only Pending orders can be cancelled. This order has already been confirmed or processed.");
         }
 
         if (!orderRepository.updateStatusIfCurrent(orderId, OrderStatus.PENDING, OrderStatus.CANCELLED)) {
@@ -219,6 +254,7 @@ public class OrderService {
         if (status == null) throw new OrderValidationException("Choose an order status");
         return orderRepository.findByRestaurantId(restaurant.getId()).stream()
                 .filter(order -> order.getStatus() == status)
+                .filter(order -> order.getStatus().isTerminal() || order.getType()!=OrderType.SCHEDULED || (status==OrderStatus.PENDING ? order.isConfirmationOpen(time.now()) : order.isReleased(time.now())))
                 .sorted(java.util.Comparator.comparing(Order::getCreatedAt,
                         java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
                 .collect(java.util.stream.Collectors.toList());
@@ -238,6 +274,7 @@ public class OrderService {
         if (!expectedStatus.hasManagerAction()) {
             throw new OrderValidationException("No restaurant action is available for this order");
         }
+        if(!order.isManagerActionOpen(time.now()))throw new OrderValidationException(expectedStatus==OrderStatus.PENDING ? "Confirmation has not opened for this Scheduled order yet" : "This Scheduled order is not ready for preparation yet");
         if (!orderRepository.updateStatusForManager(orderId, manager.getId(), expectedStatus,
                 expectedStatus.nextManagerStatus())) {
             throw new OrderValidationException("Order status or restaurant ownership has changed. Refresh your orders.");

@@ -16,11 +16,13 @@ public class ManagerOrderCardController {
     @FXML private Label placementTime;
     @FXML private Label expressBadge;
     @FXML private Button actionBtn;
+    @FXML private Label scheduleLabel;
+    private ApplicationTime time=ApplicationTime.system();
     private Order order;
     private Consumer<Order> onAction;
     private Consumer<Order> onDetails;
     private TimeDisplay timeDisplay = new TimeDisplay(ApplicationTime.system());
-    public void setTime(ApplicationTime time) { timeDisplay = new TimeDisplay(time); }
+    public void setTime(ApplicationTime time) { this.time=time;timeDisplay = new TimeDisplay(time); }
 
     public void setData(Order order, Consumer<Order> onAction, Consumer<Order> onDetails) {
         this.order = order;
@@ -28,7 +30,10 @@ public class ManagerOrderCardController {
         this.onDetails = onDetails;
         orderNumberLabel.setText("#" + order.getId());
         boolean express=order.getPricing().deliveryType()==com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS;
-        expressBadge.setVisible(express);expressBadge.setManaged(express);
+        boolean scheduled=order.getType()==com.example.smartfooddeliverysystem.model.order.OrderType.SCHEDULED;
+        expressBadge.setText(scheduled?"SCHEDULED":"EXPRESS");expressBadge.setVisible(express || scheduled);expressBadge.setManaged(express || scheduled);
+        scheduleLabel.setVisible(scheduled);scheduleLabel.setManaged(scheduled);
+        scheduleLabel.setText(scheduled?"Requested: "+timeDisplay.orderDate(order.getScheduledFor()):"");
         orderTotalLabel.setText("$" + order.getTotalAmount().toPlainString());
         placementTime.setText(timeDisplay.orderDate(order.getCreatedAt()));
         deliveryAddress.setText(order.getDeliveryAddress());
@@ -43,7 +48,13 @@ public class ManagerOrderCardController {
             case OUT_FOR_DELIVERY: actionBtn.setText("Confirm Delivered"); break;
             default: actionBtn.setVisible(false); actionBtn.setManaged(false);
         }
-        actionBtn.setDisable(!(order.getStatus().hasManagerAction() || order.canRecordPickup() || order.canRecordDelivery()));
+        actionBtn.setDisable(!(order.isManagerActionOpen(time.now()) || order.canRecordPickup() || order.canRecordDelivery()));
+        if(order.getStatus().hasManagerAction() && !order.isManagerActionOpen(time.now())) {
+            boolean pending=order.getStatus()==com.example.smartfooddeliverysystem.model.order.OrderStatus.PENDING;
+            actionBtn.setText(pending?"Not open yet":"Preparation locked");
+            scheduleLabel.setText(scheduleLabel.getText()+"\n"+(pending?"Confirm from: ":"Prepare from: ")+
+                    timeDisplay.orderDate(pending?order.getConfirmationOpenAt():order.getPreparationReleaseAt()));
+        }
     }
     @FXML private void orderAction() { onAction.accept(order); }
     @FXML private void detailsAction() { onDetails.accept(order); }

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.collections.FXCollections?>
+<?import java.lang.String?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.AdminSettingsPageController" styleClass="preview-page">
+    <top>
+        <VBox spacing="8" styleClass="page-heading">
+            <Label text="APPLICATION SETTINGS" styleClass="eyebrow" wrapText="true"/>
+            <Label text="Settings" styleClass="page-title" wrapText="true"/>
+            <Label text="Scheduling and fleet rules, in one place." styleClass="muted" wrapText="true"/>
+        </VBox>
+    </top>
+    <center>
+        <TabPane fx:id="settingsTabs" tabClosingPolicy="UNAVAILABLE" styleClass="settings-tabs">
+            <tabs>
+                <Tab text="Scheduled orders">
+                    <content>
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                            <content>
+                                <fx:include fx:id="scheduling" source="SchedulingSettings.fxml"/>
+                            </content>
+                        </ScrollPane>
+                    </content>
+                </Tab>
+                <Tab text="Vehicle rules">
+                    <content>
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                            <content>
+                                <fx:include fx:id="vehicles" source="VehicleRulesSettings.fxml"/>
+                            </content>
+                        </ScrollPane>
+                    </content>
+                </Tab>
+                <Tab text="Driver assignment">
+                    <content>
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                            <content>
+                                <fx:include fx:id="assignment" source="AssignmentSettings.fxml"/>
+                            </content>
+                        </ScrollPane>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </center>
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-footer">
+            <Label text="Save applies to the selected tab." styleClass="muted" wrapText="true" fx:id="settingsStatus" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Button text="Reload all tabs" fx:id="resetSettings" onAction="#resetAction" styleClass="secondary-button"/>
+            <Button text="Save settings" fx:id="saveSettings" onAction="#saveAction"/>
+        </HBox>
+    </bottom>
+</BorderPane>

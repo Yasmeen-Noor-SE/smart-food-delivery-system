@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.web.WebView?>
+<?import javafx.geometry.Insets?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ScheduleDeliveryController" prefWidth="680" spacing="18" styleClass="dialog-card">
+    <HBox alignment="CENTER_LEFT">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="SMART FOOD DELIVERY" styleClass="eyebrow" wrapText="true"/>
+            <Label text="Choose a delivery time" fx:id="dialogTitle" styleClass="page-title" wrapText="true"/>
+        </VBox>
+        <Button text="×" onAction="#closeAction" styleClass="close-button"/>
+    </HBox>
+    <Label text="" fx:id="dialogMessage" styleClass="muted" wrapText="true"/>
+    <HBox spacing="16">
+        <VBox spacing="7" HBox.hgrow="ALWAYS">
+            <Label text="Delivery date" styleClass="field-label" wrapText="true"/>
+            <DatePicker fx:id="scheduleDatePicker" maxWidth="Infinity"/>
+        </VBox>
+        <VBox spacing="7">
+            <Label text="Hour (24-hour)" styleClass="field-label" wrapText="true"/>
+            <ChoiceBox fx:id="scheduleHour" prefWidth="100"/>
+        </VBox>
+        <VBox spacing="7">
+            <Label text="Minute" styleClass="field-label" wrapText="true"/>
+            <ChoiceBox fx:id="scheduleMinute" prefWidth="100"/>
+        </VBox>
+    </HBox>
+    <Label text="" fx:id="scheduleNotice" styleClass="note" wrapText="true"/>
+    <VBox spacing="10" styleClass="timeline">
+        <Label text="" fx:id="confirmationPreview" styleClass="metric" wrapText="true"/>
+        <Label text="" fx:id="preparationPreview" styleClass="metric" wrapText="true"/>
+    </VBox>
+    <Label text="This is a requested delivery time, not a guaranteed arrival deadline." styleClass="muted" wrapText="true"/>
+    <Label text="" fx:id="dialogStatus" styleClass="validation" wrapText="true"/>
+    <Separator/>
+    <HBox alignment="CENTER_RIGHT" spacing="12">
+        <Button fx:id="cancelButton" text="Cancel" onAction="#closeAction" styleClass="secondary-button"/>
+        <Button fx:id="submitButton" text="Use this time" onAction="#submitAction"/>
+    </HBox>
+</VBox>

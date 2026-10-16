@@ -23,37 +23,20 @@ public class DriverAdminPageController {
     @FXML private TextField searchField;
     @FXML private Label resultsLabel;
     private final PauseTransition searchDelay = new PauseTransition(Duration.millis(300));
-    @FXML private ChoiceBox<com.example.smartfooddeliverysystem.model.delivery.AssignmentStrategyType> strategyChoice;
     @FXML private Button refreshDriversButton;
     private com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery;
-    private boolean loadingStrategy;
+
     private DriverService driverService;
     private User admin;
     private long searchRevision;
     private boolean mutating;
 
     @FXML public void initialize() {
-        strategyChoice.getItems().setAll(com.example.smartfooddeliverysystem.model.delivery.AssignmentStrategyType.values());
-        strategyChoice.setConverter(new javafx.util.StringConverter<>() {
-            public String toString(com.example.smartfooddeliverysystem.model.delivery.AssignmentStrategyType type) {
-                return type==null?"":type.getDisplayName();
-            }
-            public com.example.smartfooddeliverysystem.model.delivery.AssignmentStrategyType fromString(String text) {
-                throw new UnsupportedOperationException();
-            }
-        });
-        strategyChoice.setDisable(true);
-        strategyChoice.valueProperty().addListener((obs,old,value)->{
-            if(loadingStrategy || value==null || delivery==null) return;
-            mutate(()->delivery.setStrategy(admin,value), result->{
-                showWarning(result.warning()); loadDrivers();
-            });
-        });
-        refreshDriversButton.setOnAction(event -> mutate(()->delivery.retryDispatch(admin), warning->{showWarning(warning); loadDrivers(); loadStrategy();}));
+        refreshDriversButton.setOnAction(event -> mutate(()->delivery.retryDispatch(admin), warning->{showWarning(warning);loadDrivers();}));
         addDriverButton.setOnAction(event -> openForm(null));
         searchDelay.setOnFinished(event -> loadDrivers());
         searchField.textProperty().addListener((obs, old, value) -> {
-            searchRevision++; // Invalidate any older query still running.
+            searchRevision++;
             searchDelay.playFromStart();
         });
     }
@@ -61,15 +44,7 @@ public class DriverAdminPageController {
         this.driverService = service;
         this.admin = admin;
         this.delivery = delivery;
-        loadStrategy();
         loadDrivers();
-    }
-    private void loadStrategy() {
-        strategyChoice.setDisable(true);
-        UiTasks.run(()->delivery.getStrategy(admin), strategy->{
-            loadingStrategy=true; strategyChoice.setValue(strategy); loadingStrategy=false;
-            strategyChoice.setDisable(mutating);
-        }, error->{ strategyChoice.setDisable(true); showError(message(error)); });
     }
     private void showWarning(String warning) { if(warning!=null) showError(warning); }
     private void loadDrivers() {
@@ -86,6 +61,7 @@ public class DriverAdminPageController {
                     Parent card = loader.load();
                     DriverCardController controller = loader.getController();
                     controller.setData(driver, this::editDriver, this::removeDriver, this::changeStatus);
+                    controller.setOnRange(this::updateRange);
                     cards.add(card);
                 }
                 driverCardsContainer.getChildren().setAll(cards);
@@ -103,14 +79,17 @@ public class DriverAdminPageController {
                 result -> { showWarning(result.warning()); loadDrivers(); });
     }
     private void removeDriver(Driver driver) {
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Remove " + driver.getFullName() + "? Past order records will be kept.", ButtonType.CANCEL, ButtonType.OK);
-        confirm.initOwner(searchField.getScene().getWindow());
-        confirm.setTitle("Remove Driver");
-        confirm.setHeaderText("Confirm driver removal");
-        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
-        mutate(() -> { driverService.deactivateDriver(admin, driver.getId(), driver.getVersion()); return null; },
-                ignored -> loadDrivers());
+        com.example.smartfooddeliverysystem.presentation.util.OrderDialogs.confirm(searchField,"Deactivate this driver?",
+                "Deactivate "+driver.getFullName()+"? Past deliveries are kept. Busy drivers cannot be deactivated.","Deactivate driver",()->
+                mutate(()->{driverService.deactivateDriver(admin,driver.getId(),driver.getVersion());return null;},ignored->loadDrivers()));
+    }
+    private void updateRange(Driver driver){
+        try{
+            FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/DriverRangeDialog.fxml"));Parent form=loader.load();
+            DriverRangeController controller=loader.getController();
+            controller.initializeData(driverService,admin,driver,this::loadDrivers);
+            com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.create(searchField,form,"Update EV range",controller::isBusy).showAndWait();
+        }catch(IOException e){showError("Unable to open the range form.");}
     }
     private void editDriver(Driver driver) {
         mutate(() -> driverService.getDriver(admin, driver.getId()), current -> {
@@ -125,15 +104,8 @@ public class DriverAdminPageController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/DriverForm.fxml"));
             Parent form = loader.load();
             DriverFormController controller = loader.getController();
-            Stage popup = new Stage();
-            popup.initOwner(searchField.getScene().getWindow());
-            popup.initModality(Modality.WINDOW_MODAL);
-            popup.setTitle(driver == null ? "Add Driver" : "Edit Driver");
-            popup.setScene(new Scene(form));
-            popup.sizeToScene();
-            popup.setResizable(false);
-            controller.initializeData(delivery, admin, driver, () -> { popup.close(); loadDrivers(); });
-            popup.setOnCloseRequest(event -> { if (controller.isSaving()) event.consume(); });
+            Stage popup=com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.create(searchField,form,driver==null?"Add driver":"Edit driver",controller::isSaving);
+            controller.initializeData(delivery,admin,driver,()->{popup.close();loadDrivers();});
             popup.showAndWait();
         } catch (IOException error) { showError("Unable to open the driver form."); }
     }
@@ -143,17 +115,15 @@ public class DriverAdminPageController {
         searchRevision++;
         driverCardsContainer.setDisable(true);
         addDriverButton.setDisable(true);
-        strategyChoice.setDisable(true);
         refreshDriversButton.setDisable(true);
         UiTasks.run(action, value -> { endMutation(); success.accept(value); }, error -> {
-            endMutation(); showError(message(error)); loadDrivers(); loadStrategy();
+            endMutation(); showError(message(error)); loadDrivers();
         });
     }
     private void endMutation() {
         mutating = false;
         driverCardsContainer.setDisable(false);
         addDriverButton.setDisable(false);
-        strategyChoice.setDisable(false);
         refreshDriversButton.setDisable(false);
     }
     private String message(Throwable error) {

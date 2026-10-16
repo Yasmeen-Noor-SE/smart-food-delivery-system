@@ -10,4 +10,5 @@ public interface DriverRepository {
     Optional<Driver> update(Driver driver, long expectedVersion);
     Optional<Driver> changeAvailability(Long id, long expectedVersion, com.example.smartfooddeliverysystem.model.driver.DriverStatus status);
     boolean deactivate(Long id, long expectedVersion);
+    Optional<Driver> updateRemainingRange(Long id,long expectedVersion,double rangeKm);
 }

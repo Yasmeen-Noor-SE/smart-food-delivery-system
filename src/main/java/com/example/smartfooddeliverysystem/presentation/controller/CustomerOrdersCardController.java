@@ -33,6 +33,7 @@ public class CustomerOrdersCardController {
     @FXML
     private Button cancelBtn;
 
+    @FXML private Label scheduleLabel;
     private Order order;
     private Consumer<Order> onSelectDetailsListener;
     private Consumer<Order> onCancelOrderListener;
@@ -50,7 +51,10 @@ public class CustomerOrdersCardController {
 
         restaurantNameLabel.setText(restaurantName != null ? restaurantName : "Restaurant #" + order.getRestaurantId());
 
-        dateLabel.setText(timeDisplay.orderDate(order.getCreatedAt()));
+        dateLabel.setText("Placed: "+timeDisplay.orderDate(order.getCreatedAt()));
+        boolean scheduled=order.getScheduledFor()!=null;
+        scheduleLabel.setVisible(scheduled);scheduleLabel.setManaged(scheduled);
+        scheduleLabel.setText(scheduled?"Scheduled · "+timeDisplay.orderDate(order.getScheduledFor()):"");
 
 
         totalAmountLabel.setText(String.format("$%.2f", order.getTotalAmount()));
@@ -107,10 +111,9 @@ public class CustomerOrdersCardController {
     @FXML
     private void handleCancel(ActionEvent event) {
 
-        boolean isConfirmed = AlertHelper.confirm("Cancel Order",
-                "Are you sure you want to cancel order #" + order.getId() + "?");
-        if (isConfirmed && onCancelOrderListener != null) {
-            onCancelOrderListener.accept(order);
-        }
+        com.example.smartfooddeliverysystem.presentation.util.OrderDialogs.confirm(cancelBtn,"Cancel this order?",
+            "Cancel order #"+order.getId()+"? Only Pending orders can be cancelled.","Cancel order",()->{
+                if(onCancelOrderListener!=null)onCancelOrderListener.accept(order);
+            });
     }
 }
