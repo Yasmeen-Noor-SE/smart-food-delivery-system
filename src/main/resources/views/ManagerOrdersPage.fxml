@@ -2,7 +2,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.web.WebView?>
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ManagerOrdersPageController" styleClass="preview-page">
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ManagerOrdersPageController" styleClass="preview-page">
     <top>
         <VBox spacing="12" styleClass="page-heading">
             <Label text="RESTAURANT OPERATIONS" styleClass="eyebrow"/>
@@ -34,6 +34,8 @@
                             <Label fx:id="scheduleDetailsLabel" text="" styleClass="note" wrapText="true" minHeight="-Infinity"/>
                             <Button fx:id="timelineButton" text="View timeline" onAction="#timelineAction" styleClass="secondary-button"/>
                             <Label fx:id="assignedDriverLabel" text="" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
+                            <fx:include fx:id="paymentSummary" source="PaymentSummary.fxml"/>
+                            <Button text="Collect cash &amp; confirm delivery" fx:id="collectCashButton" onAction="#collectCashAction" styleClass="" minWidth="0" maxWidth="Infinity" wrapText="true"/>
                             <Separator/>
                             <Label fx:id="foodSubtotalLabel" text="" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
                             <Label fx:id="pricingAdjustmentsLabel" text="" styleClass="muted" wrapText="true" minHeight="-Infinity"/>

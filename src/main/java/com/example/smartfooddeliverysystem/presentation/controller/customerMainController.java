@@ -109,7 +109,8 @@ public class customerMainController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerCheckout.fxml"));
             Parent checkoutView = loader.load();
             CustomerCheckoutController controller = loader.getController();
-            controller.initializeData(restaurant, orderService, () -> loadMenuView(restaurant), this::loadRestaurantsView);
+            controller.initializeData(restaurant, orderService, () -> loadMenuView(restaurant), ()->showOrders(null));
+            controller.setOnOrderPlaced(order->showOrders(order.getId()));
             mainBorderPane.setCenter(checkoutView);
         } catch (IOException e) {
             throw new IllegalStateException("Unable to load checkout", e);
@@ -127,6 +128,7 @@ public class customerMainController {
 
             CustomerOrdersController controller = loader.getController();
             if (controller != null) {
+                controller.setPaymentService(com.example.smartfooddeliverysystem.presentation.PaymentServices.create());
                 controller.setOrderService(orderService);
                 if (orderId != null) controller.selectOrder(orderId);
             }
@@ -143,7 +145,6 @@ public class customerMainController {
         try {
             User current = UserSession.getCurrentUser();
             if (notificationsView == null || notificationsCustomer != current) {
-                // Invalidate an in-flight count from a previous login before replacing its context.
                 badgeVersion++;
                 notificationsCustomer = current;
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerNotifications.fxml"));
@@ -190,7 +191,6 @@ public class customerMainController {
             if (version == badgeVersion && currentNotificationSession()) updateNotificationsBadge(count);
         }, error -> {
             badgeBusy = false;
-            // Keep the last known badge; the next poll or page refresh retries.
         });
     }
 

@@ -18,6 +18,12 @@ public class ManagerOrderCardController {
     @FXML private Button actionBtn;
     @FXML private Label scheduleLabel;
     private ApplicationTime time=ApplicationTime.system();
+    @FXML private Label paymentStatusLabel;
+    public void setPayment(com.example.smartfooddeliverysystem.model.payment.Payment payment,boolean available){
+        com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.badge(paymentStatusLabel,payment,available);
+        if(order!=null && order.getStatus()==com.example.smartfooddeliverysystem.model.order.OrderStatus.OUT_FOR_DELIVERY)
+            actionBtn.setDisable(!order.canRecordDelivery() || !available || payment==null || payment.status()!=com.example.smartfooddeliverysystem.model.payment.PaymentStatus.UNPAID);
+    }
     private Order order;
     private Consumer<Order> onAction;
     private Consumer<Order> onDetails;
@@ -45,10 +51,11 @@ public class ManagerOrderCardController {
             case CONFIRMED: actionBtn.setText("Start Preparing"); break;
             case PREPARING: actionBtn.setText("Mark Ready"); break;
             case READY: actionBtn.setText(order.canRecordPickup()?"Handed to Driver":"Waiting for Driver"); break;
-            case OUT_FOR_DELIVERY: actionBtn.setText("Confirm Delivered"); break;
+            case OUT_FOR_DELIVERY: actionBtn.setText("Collect cash"); break;
             default: actionBtn.setVisible(false); actionBtn.setManaged(false);
         }
         actionBtn.setDisable(!(order.isManagerActionOpen(time.now()) || order.canRecordPickup() || order.canRecordDelivery()));
+        setPayment(null,false);
         if(order.getStatus().hasManagerAction() && !order.isManagerActionOpen(time.now())) {
             boolean pending=order.getStatus()==com.example.smartfooddeliverysystem.model.order.OrderStatus.PENDING;
             actionBtn.setText(pending?"Not open yet":"Preparation locked");

@@ -46,8 +46,32 @@ public class ManagerOrdersPageController {
     private OrderService orderService;
     private User manager;
     private Order selectedOrder;
+    private Long selectedAfterPayment;
     private boolean mapReady;
-    private boolean busy,active=true;
+    private boolean busy,active=true,paymentDialogOpen;
+    private com.example.smartfooddeliverysystem.service.ApplicationTime time=com.example.smartfooddeliverysystem.service.ApplicationTime.system();
+    private com.example.smartfooddeliverysystem.service.PaymentService paymentService;
+    private com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot paymentData=com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot.unavailable();
+    @FXML private PaymentSummaryController paymentSummaryController;
+    @FXML private Button collectCashButton;
+    public void setPaymentService(com.example.smartfooddeliverysystem.service.PaymentService service){paymentService=service;}
+    private record OrdersData(List<Order> orders,com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot payments,String warning){}
+    @FXML private void collectCashAction(){if(selectedOrder!=null)openCashCollection(selectedOrder);}
+    private void openCashCollection(Order order){
+        if(busy || paymentDialogOpen || paymentService==null || order.getStatus()!=OrderStatus.OUT_FOR_DELIVERY)return;
+        paymentDialogOpen=true;
+        try{
+            var result=com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.collect(orderContainer,order,manager,paymentService,delivery);
+            paymentDialogOpen=false;
+            if(!active)return;
+            if(result.isPresent()){
+                selectedAfterPayment=order.getId();
+                if(ordersType.getValue()!=OrderStatus.DELIVERED)ordersType.setValue(OrderStatus.DELIVERED);else refreshAction();
+                com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.receipt(orderContainer,result.get().value(),time,result.get().warning());
+            }else refreshAction();
+        }catch(java.io.UncheckedIOException error){showError("Unable to open cash collection. Refresh and retry.");}
+        finally{paymentDialogOpen=false;}
+    }
     @FXML private CheckBox upcomingOnly;
     @FXML private Label scheduleDetailsLabel;
     @FXML private Button timelineButton;
@@ -77,6 +101,7 @@ public class ManagerOrdersPageController {
             setShown(emptyOrdersLabel, false);
             refreshAction();
         });
+        paymentSummaryController.setOnReceipt(payment->com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.receipt(orderContainer,payment,time,null));
         clearDetails();
         setShown(emptyOrdersLabel, false);
         addressMapView.getEngine().getLoadWorker().stateProperty().addListener((obs, old, state) -> {
@@ -87,24 +112,26 @@ public class ManagerOrdersPageController {
                 "/com/example/smartfooddeliverysystem/map/map-viewer.html").toExternalForm());
     }
     public void initializeData(OrderService service, User manager, com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery) {
-        this.orderService = service;
+        this.orderService = service;this.time=service.getTime();
         this.manager = manager;
         this.delivery = delivery;
         refreshAction();
     }
     @FXML private void refreshAction(){loadOrders(false);}
     private void loadOrders(boolean automatic) {
-        if (busy || orderService == null || !active) return;
+        if (busy || paymentDialogOpen || orderService == null || !active) return;
         if(automatic && (orderContainer.getScene()==null || orderContainer.getScene().getWindow()==null || !orderContainer.getScene().getWindow().isShowing()))return;
         OrderStatus status=ordersType.getValue();boolean upcoming=upcomingOnly.isSelected();long revision=++loadRevision;
         setBusy(true);
         com.example.smartfooddeliverysystem.presentation.util.UiTasks.run(()->{
             String warning=automatic?null:delivery.retryDispatch(manager);
-            return new com.example.smartfooddeliverysystem.service.dto.DeliveryOperationResult<>(
-                upcoming?orderService.getUpcomingManagerOrders(manager):orderService.getManagerOrders(manager,status),warning);
+            List<Order> orders=upcoming?orderService.getUpcomingManagerOrders(manager):orderService.getManagerOrders(manager,status);
+            var payments=paymentService==null?com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot.unavailable()
+                :com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.load(()->paymentService.getManagerPayments(manager));
+            return new OrdersData(orders,payments,warning);
         },result->{
             setBusy(false);if(!active || revision!=loadRevision)return;
-            if(result.warning()!=null)showError(result.warning());renderOrders(result.value());
+            if(result.warning()!=null)showError(result.warning());paymentData=result.payments();renderOrders(result.orders());
         },error->{setBusy(false);if(!active || revision!=loadRevision)return;
             emptyOrdersLabel.setText("Unable to refresh orders. Use Refresh to retry.");setShown(emptyOrdersLabel,true);
             if(!automatic)showError("Unable to access orders. Please try refreshing.");
@@ -117,11 +144,16 @@ public class ManagerOrdersPageController {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/ManagerOrderCard.fxml"));
                 Parent card = loader.load();
                 ManagerOrderCardController controller = loader.getController();
-                controller.setTime(orderService.getTime());
+                controller.setTime(time);
                 controller.setData(order, this::advanceOrder, this::showDetails);
+                controller.setPayment(paymentData.values().get(order.getId()),paymentData.available());
                 cards.add(card);
             }
             orderContainer.getChildren().setAll(cards);
+            if(selectedAfterPayment!=null){
+                Long id=selectedAfterPayment;selectedAfterPayment=null;
+                orders.stream().filter(order->id.equals(order.getId())).findFirst().ifPresent(this::showDetails);
+            }
             emptyOrdersLabel.setText(upcomingOnly.isSelected()?"No upcoming scheduled orders.":"No " + ordersType.getValue().getDisplayName().toLowerCase(java.util.Locale.ROOT) + " orders at the moment");
             setShown(emptyOrdersLabel, orders.isEmpty());
             if (selectedOrder != null) {
@@ -135,13 +167,7 @@ public class ManagerOrdersPageController {
     }
     private void advanceOrder(Order order) {
         if (busy) return;
-        if(order.getStatus()==OrderStatus.OUT_FOR_DELIVERY) {
-            Alert confirm=new Alert(Alert.AlertType.CONFIRMATION,
-                    "Has the driver confirmed that order #"+order.getId()+" was handed to the customer?",ButtonType.CANCEL,ButtonType.OK);
-            confirm.setHeaderText("Confirm completed delivery");
-            confirm.initOwner(orderContainer.getScene().getWindow());
-            if(confirm.showAndWait().orElse(ButtonType.CANCEL)!=ButtonType.OK) return;
-        }
+        if(order.getStatus()==OrderStatus.OUT_FOR_DELIVERY){openCashCollection(order);return;}
         if(order.getStatus()==OrderStatus.PENDING && order.getScheduledFor()!=null){
             com.example.smartfooddeliverysystem.presentation.util.OrderDialogs.confirm(orderContainer,"Confirm scheduled order?",
                 "Accept order #"+order.getId()+"? Preparation remains locked until "+new com.example.smartfooddeliverysystem.presentation.util.TimeDisplay(orderService.getTime()).orderDate(order.getPreparationReleaseAt())+".",
@@ -159,6 +185,11 @@ public class ManagerOrdersPageController {
     }
     private void showDetails(Order order) {
         selectedOrder = order;
+        var payment=paymentData.values().get(order.getId());
+        paymentSummaryController.display(order,payment,paymentData.available(),time);
+        boolean canCollect=order.getStatus()==OrderStatus.OUT_FOR_DELIVERY;
+        collectCashButton.setVisible(canCollect);collectCashButton.setManaged(canCollect);
+        collectCashButton.setDisable(busy || !paymentData.available() || payment==null || payment.status()!=com.example.smartfooddeliverysystem.model.payment.PaymentStatus.UNPAID || !order.canRecordDelivery());
         scheduleDetailsLabel.setText(order.getScheduledFor()==null?"Delivery option: "+order.getType():"Requested: "+format(order.getScheduledFor())+"\nConfirm from: "+format(order.getConfirmationOpenAt())+"\nPrepare from: "+format(order.getPreparationReleaseAt()));
         timelineButton.setVisible(true);timelineButton.setManaged(true);
         long revision=++detailsRevision;
@@ -214,7 +245,7 @@ public class ManagerOrdersPageController {
     private String format(java.time.Instant instant){return new com.example.smartfooddeliverysystem.presentation.util.TimeDisplay(orderService.getTime()).orderDate(instant);}
     private void clearDetails() {
         detailsRevision++;
-        selectedOrder = null;
+        selectedOrder = null;paymentSummaryController.hide();collectCashButton.setVisible(false);collectCashButton.setManaged(false);
         setShown(orderDetailsBox, false);
         setShown(detailsPlaceholderLabel, true);
     }
@@ -225,6 +256,7 @@ public class ManagerOrdersPageController {
     private void setBusy(boolean value) {
         busy = value;
         refreshButton.setDisable(value);
+        if(value)collectCashButton.setDisable(true);
         ordersType.setDisable(value || upcomingOnly.isSelected());upcomingOnly.setDisable(value);
         ordersTypeLabel.setText(upcomingOnly.isSelected()?"Upcoming scheduled orders":ordersType.getValue().getDisplayName()+" Orders");
         orderContainer.setDisable(value);

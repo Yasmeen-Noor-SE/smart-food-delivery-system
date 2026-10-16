@@ -20,9 +20,17 @@ public class DeliveryWorkflowService {
     private final DeliveryWorkflowRepository workflow;
     private final DeliverySettingsRepository settings;
     private final DeliveryDispatchService dispatch;
+    private final PaymentService payments;
     public DeliveryWorkflowService(DriverService drivers, DriverRepository driverRepository, OrderService orders,
             OrderRepository orderRepository, RestaurantRepository restaurants, DeliveryWorkflowRepository workflow,
             DeliverySettingsRepository settings, DeliveryDispatchService dispatch) {
+        this(drivers,driverRepository,orders,orderRepository,restaurants,workflow,settings,dispatch,
+            new PaymentService(new PaymentRepositoryPostgres(),orderRepository,restaurants,ApplicationTime.system()));
+    }
+    public DeliveryWorkflowService(DriverService drivers,DriverRepository driverRepository,OrderService orders,
+            OrderRepository orderRepository,RestaurantRepository restaurants,DeliveryWorkflowRepository workflow,
+            DeliverySettingsRepository settings,DeliveryDispatchService dispatch,PaymentService payments) {
+        this.payments=java.util.Objects.requireNonNull(payments);
         this.drivers=drivers; this.driverRepository=driverRepository; this.orders=orders;
         this.orderRepository=orderRepository; this.restaurants=restaurants;
         this.workflow=workflow; this.settings=settings; this.dispatch=dispatch;
@@ -57,14 +65,16 @@ public class DeliveryWorkflowService {
                 if(!workflow.recordPickup(orderId,manager.getId())) throw changed();
                 return new DeliveryOperationResult<>(null,null);
             case OUT_FOR_DELIVERY:
-                if(!order.canRecordDelivery()) throw new OrderValidationException("The order has no assigned driver");
-                if(!workflow.completeDelivery(orderId,manager.getId())) throw changed();
-                return new DeliveryOperationResult<>(null,processQueueAfterCommit());
+                throw new PaymentValidationException("Cash collection is required before completing delivery. Use the cash-payment workflow.");
             case PENDING: case CONFIRMED: case PREPARING:
                 orders.advanceManagerOrder(orderId,manager,expected);
                 return new DeliveryOperationResult<>(null,expected==OrderStatus.PREPARING?processQueueAfterCommit():null);
             default: throw new OrderValidationException("No action is available for this order");
         }
+    }
+    public DeliveryOperationResult<com.example.smartfooddeliverysystem.model.payment.Payment> completeCashDelivery(User manager,Long orderId,CashCollectionRequest request) {
+        var paid=payments.collectCashAndCompleteDelivery(manager,orderId,request);
+        return new DeliveryOperationResult<>(paid,processQueueAfterCommit());
     }
     public String retryDispatch(User actor) {
         if(actor==null || actor.getId()==null || !actor.isActive() || (actor.getRole()!=Role.ADMIN && actor.getRole()!=Role.MANAGER))

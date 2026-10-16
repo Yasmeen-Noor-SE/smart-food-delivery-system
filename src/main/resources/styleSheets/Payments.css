@@ -1,0 +1,14 @@
+
+.payment-panel { -fx-padding: 16; -fx-background-color: #f8faf8; -fx-border-color: #c3d6d0; -fx-border-radius: 10; -fx-background-radius: 10; }
+.payment-unpaid, .payment-paid, .payment-unknown { -fx-font-family: "Segoe UI"; -fx-font-size: 11; -fx-font-weight: bold; -fx-padding: 5 10; -fx-background-radius: 18; }
+.payment-unpaid { -fx-background-color: #fff0d2; -fx-text-fill: #855c1e; }
+.payment-paid { -fx-background-color: #d7eadd; -fx-text-fill: #315d46; }
+.payment-unknown { -fx-background-color: #e5e9ed; -fx-text-fill: #586674; }
+.cash-total { -fx-font-size: 42; -fx-font-weight: bold; -fx-text-fill: #0b3f73; }
+.cash-input { -fx-font-size: 22; -fx-pref-height: 48; }
+.change-panel { -fx-background-color: #C8DFDB; -fx-background-radius: 10; -fx-padding: 16; }
+.check-box { -fx-font-family: "Segoe UI"; -fx-font-size: 12; -fx-text-fill: #0b3f73; }
+.check-box .box { -fx-background-color: white; -fx-border-color: #89a8a5; -fx-border-radius: 4; }
+.check-box:selected .mark { -fx-background-color: white; }
+.map-preview { -fx-background-color: #e4e9e1; -fx-background-radius: 9; }
+.dialog-card .button { -fx-font-size: 13; }

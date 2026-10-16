@@ -34,6 +34,10 @@ public class CustomerOrdersCardController {
     private Button cancelBtn;
 
     @FXML private Label scheduleLabel;
+    @FXML private Label paymentStatusLabel;
+    public void setPayment(com.example.smartfooddeliverysystem.model.payment.Payment payment,boolean available){
+        com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.badge(paymentStatusLabel,payment,available);
+    }
     private Order order;
     private Consumer<Order> onSelectDetailsListener;
     private Consumer<Order> onCancelOrderListener;
@@ -61,6 +65,7 @@ public class CustomerOrdersCardController {
 
 
         applyStatusStyle(order.getStatus());
+        setPayment(null,false);
 
 
         if (order.getStatus() == OrderStatus.PENDING) {
