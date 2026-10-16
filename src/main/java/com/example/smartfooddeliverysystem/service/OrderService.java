@@ -244,8 +244,11 @@ public class OrderService {
             throw new OrderValidationException("Only Pending orders can be cancelled. This order has already been confirmed or processed.");
         }
 
-        if (!orderRepository.updateStatusIfCurrent(orderId, OrderStatus.PENDING, OrderStatus.CANCELLED)) {
-            throw new OrderValidationException("Order status has changed. Refresh your orders.");
+        try {
+            if (!orderRepository.updateStatusIfCurrent(orderId, OrderStatus.PENDING, OrderStatus.CANCELLED))
+                throw new OrderValidationException("Order status has changed. Refresh your orders.");
+        } catch(com.example.smartfooddeliverysystem.repository.exception.PaymentConflictException error) {
+            throw new OrderValidationException(error.getMessage());
         }
     }
 

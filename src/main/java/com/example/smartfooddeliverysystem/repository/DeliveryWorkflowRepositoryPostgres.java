@@ -40,31 +40,6 @@ public class DeliveryWorkflowRepositoryPostgres implements DeliveryWorkflowRepos
         });
     }
     public boolean completeDelivery(Long orderId, Long managerId) {
-        try(Connection c=source.getConnection()) {
-            c.setAutoCommit(false);
-            try {
-                long driverId; double latitude,longitude;
-                String lookup="SELECT o.driver_id,o.delivery_latitude,o.delivery_longitude FROM orders o JOIN restaurants r ON r.id=o.restaurant_id WHERE o.id=? AND o.status='OUT_FOR_DELIVERY' AND o.driver_id IS NOT NULL AND r.manager_id=? FOR UPDATE OF o";
-                try(PreparedStatement s=c.prepareStatement(lookup)) {
-                    s.setLong(1,orderId); s.setLong(2,managerId);
-                    try(ResultSet rs=s.executeQuery()) {
-                        if(!rs.next()) { c.rollback(); return false; }
-                        driverId=rs.getLong(1); latitude=rs.getDouble(2); longitude=rs.getDouble(3);
-                    }
-                }
-                try(PreparedStatement s=c.prepareStatement("UPDATE drivers SET status=CASE WHEN vehicle_type='ELECTRIC_VEHICLE' AND (remaining_range_km IS NULL OR remaining_range_km<=0) THEN 'OFFLINE' ELSE 'AVAILABLE' END,latitude=?,longitude=?,version=version+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='BUSY' AND is_active")) {
-                    s.setDouble(1,latitude); s.setDouble(2,longitude); s.setLong(3,driverId);
-                    if(s.executeUpdate()!=1) { c.rollback(); return false; }
-                }
-                try(PreparedStatement s=c.prepareStatement("UPDATE orders SET status='DELIVERED' WHERE id=?")) {
-                    s.setLong(1,orderId); s.executeUpdate();
-                }
-                events.publish(c,OrderEvent.statusChanged(orderId,OrderStatus.DELIVERED));
-                c.commit(); return true;
-            } catch(SQLException | RuntimeException e) {
-                try { c.rollback(); } catch(SQLException rollback) { e.addSuppressed(rollback); }
-                throw e;
-            }
-        } catch(SQLException e) { throw new RuntimeException("Unable to complete delivery",e); }
+        throw new com.example.smartfooddeliverysystem.service.exception.PaymentValidationException("Cash collection is required. Complete delivery through the payment workflow.");
     }
 }

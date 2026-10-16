@@ -43,6 +43,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 binder.bind(statement);
                 if (statement.executeUpdate() != 1) return false;
             }
+            if(next==OrderStatus.CANCELLED)PaymentRepositoryPostgres.cancelForOrder(connection,orderId);
             events.publish(connection, OrderEvent.statusChanged(orderId, next));
             return true;
         });
@@ -141,6 +142,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 }
             }
 
+            PaymentRepositoryPostgres.createForOrder(conn,orderId);
             events.publish(conn, OrderEvent.statusChanged(orderId, order.getStatus()));
 
             return com.example.smartfooddeliverysystem.model.order.OrderFactory.restore(orderId, order.getCustomerId(), order.getRestaurantId(),

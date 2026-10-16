@@ -242,3 +242,28 @@ CREATE INDEX orders_confirmation_open_idx ON orders(confirmation_open_at,id) WHE
 ALTER TABLE driver_type_rules ADD CONSTRAINT driver_required_distance_limit
     CHECK(vehicle_type NOT IN ('BICYCLE','MOTORCYCLE') OR max_delivery_km IS NOT NULL);
 COMMIT;
+
+BEGIN;
+CREATE TABLE payments (
+    id BIGSERIAL PRIMARY KEY,
+    order_id BIGINT NOT NULL UNIQUE REFERENCES orders(id),
+    method VARCHAR(20) NOT NULL CHECK(method='CASH'),
+    status VARCHAR(20) NOT NULL CHECK(status IN ('UNPAID','PAID','CANCELLED')),
+    amount_due NUMERIC(12,2) NOT NULL CHECK(amount_due>=0 AND amount_due<=9999999999.99),
+    cash_received NUMERIC(12,2),
+    change_given NUMERIC(12,2),
+    collected_by_user_id BIGINT REFERENCES users(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    paid_at TIMESTAMPTZ,
+    CONSTRAINT payments_collection_valid CHECK (
+        (status='PAID' AND cash_received IS NOT NULL AND change_given IS NOT NULL AND collected_by_user_id IS NOT NULL AND paid_at IS NOT NULL
+            AND cash_received>=amount_due AND cash_received<=9999999999.99 AND change_given>=0
+            AND change_given=cash_received-amount_due AND paid_at>=created_at
+            AND paid_at>'-Infinity'::timestamptz AND paid_at<'Infinity'::timestamptz)
+        OR (status IN ('UNPAID','CANCELLED') AND cash_received IS NULL AND change_given IS NULL AND collected_by_user_id IS NULL AND paid_at IS NULL)
+    )
+);
+INSERT INTO payments(order_id,method,status,amount_due)
+    SELECT id,'CASH',CASE WHEN status='CANCELLED' THEN 'CANCELLED' ELSE 'UNPAID' END,total_amount
+    FROM orders WHERE status<>'DELIVERED';
+COMMIT;
