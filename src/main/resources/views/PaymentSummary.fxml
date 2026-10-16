@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.PaymentSummaryController" fx:id="paymentPanel" spacing="12" styleClass="payment-panel" visible="false" managed="false">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Payment information" fx:id="paymentTitle" styleClass="section-title" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Label text="" fx:id="paymentStatusLabel" styleClass="payment-unknown" wrapText="true" minWidth="-Infinity"/>
+    </HBox>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="Amount due" fx:id="amountTitle" styleClass="metric" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Label text="" fx:id="amountLabel" styleClass="metric" wrapText="true"/>
+    </HBox>
+    <VBox fx:id="cashRows" spacing="10">
+        <HBox spacing="12">
+            <Label text="Cash received" styleClass="muted" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Label text="" fx:id="cashReceivedLabel" styleClass="muted" wrapText="true"/>
+        </HBox>
+        <HBox spacing="12">
+            <Label text="Change returned" styleClass="muted" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Label text="" fx:id="changeLabel" styleClass="muted" wrapText="true"/>
+        </HBox>
+        <Label text="" fx:id="paidAtLabel" styleClass="hint" wrapText="true"/>
+    </VBox>
+    <Label text="" fx:id="paymentMessage" styleClass="hint" wrapText="true"/>
+    <Button text="View cash receipt" fx:id="viewReceiptButton" onAction="#receiptAction" styleClass="secondary-button" minWidth="-Infinity"/>
+</VBox>

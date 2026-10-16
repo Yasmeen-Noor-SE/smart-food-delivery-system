@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.web.WebView?>
 <?import javafx.geometry.Insets?>
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerCheckoutController" styleClass="preview-page">
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerCheckoutController" styleClass="preview-page">
     <top>
         <VBox spacing="8" styleClass="page-heading">
             <Label text="YOUR DELIVERY" styleClass="eyebrow" wrapText="true"/>
@@ -29,6 +29,7 @@
                                 <Button fx:id="changeScheduleButton" text="Choose time" onAction="#scheduleAction" styleClass="secondary-button"/>
                             </VBox>
                             <VBox spacing="12" styleClass="settings-card">
+                                <fx:include fx:id="checkoutPayment" source="CheckoutPayment.fxml"/>
                                 <Label text="Delivery address" styleClass="section-title" wrapText="true"/>
                                 <TextField fx:id="deliveryAddress" promptText="Street, building/apartment, city"/>
                                 <Label text="Click the map to select your delivery location." fx:id="locationInfo" styleClass="muted" wrapText="true"/>

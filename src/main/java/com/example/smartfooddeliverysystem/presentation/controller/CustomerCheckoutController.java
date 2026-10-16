@@ -46,6 +46,9 @@ public class CustomerCheckoutController {
     @FXML private TextField promoCodeField;
     @FXML private Button applyPromoButton,removePromoButton;
     @FXML private Label discountLabel,freeDeliveryLabel,peakSurchargeLabel,expressSurchargeLabel,offerLabel,promoStatusLabel;
+    @FXML private CheckoutPaymentController checkoutPaymentController;
+    private java.util.function.Consumer<com.example.smartfooddeliverysystem.model.order.Order> onOrderPlaced;
+    public void setOnOrderPlaced(java.util.function.Consumer<com.example.smartfooddeliverysystem.model.order.Order> action){onOrderPlaced=action;}
     private String appliedCode;
     private boolean suppressTypeChange;
     private final CartService cartService = CartService.getInstance();
@@ -179,7 +182,7 @@ public class CustomerCheckoutController {
     @FXML private void refreshPriceAction() {
         if (!active || placing) return;
         long revision = ++quoteRevision;
-        quote = null;
+        quote = null;checkoutPaymentController.setAmount(null);
         updateProcessButton();
         if (latitude == null || longitude == null || orderService == null) return;
         if(deliveryTypeChoice.getValue()==OrderType.SCHEDULED && scheduledFor==null){pricingStatusLabel.setText("Choose a scheduled delivery time to calculate your total.");return;}
@@ -194,7 +197,7 @@ public class CustomerCheckoutController {
         String address=deliveryAddress.getText();Instant target=type==OrderType.SCHEDULED?scheduledFor:null;
         UiTasks.run(() -> orderService.quoteOrder(new OrderPlacementRequest(restaurant.getId(),address,lat,lng,requests,type,target,code,null)), result -> {
             if (!active || revision != quoteRevision) return;
-            quote = result;
+            quote = result;checkoutPaymentController.setAmount(result.totalAmount());
             subtotalLabel.setText("Food subtotal: $" + result.foodSubtotal().toPlainString());
             deliveryFeeLabel.setText("Delivery fee: $" + result.deliveryFee().toPlainString());
             discountLabel.setText("Food discount"+(result.promoCode()==null?"":" ("+result.promoCode()+")")+": −$"+result.foodDiscount().toPlainString());
@@ -244,13 +247,11 @@ public class CustomerCheckoutController {
         setPlacing(true);
         Instant target=type==OrderType.SCHEDULED?scheduledFor:null;
         UiTasks.run(() -> orderService.placeOrder(user.getId(),new OrderPlacementRequest(restaurant.getId(),address,lat,lng,requests,type,target,code,confirmed)), order -> {
-            setPlacing(false);
-            if (!sameSession(user)) return;
-            cartService.clearCart();
-            showAlert(Alert.AlertType.INFORMATION, "Order Placed", "Order #" + order.getId()
-                    + (order.getScheduledFor()==null?" placed successfully.":" scheduled for "+new TimeDisplay(orderService.getTime()).orderDate(order.getScheduledFor())+".")+" Total: $" + order.getTotalAmount().toPlainString() + ". Status: Pending.");
-            active = false; quoteRevision++;
-            onSuccess.run();
+            if (!sameSession(user)) {setPlacing(false);return;}
+            active=false;quoteRevision++;updateProcessButton();cartService.clearCart();
+            showPlacedOrder(order);setPlacing(false);
+            if(!sameSession(user))return;
+            if(onOrderPlaced!=null)onOrderPlaced.accept(order);else onSuccess.run();
         }, error -> {
             setPlacing(false);
             if (!active || !sameSession(user)) return;
@@ -272,6 +273,9 @@ public class CustomerCheckoutController {
         catch (IllegalStateException e) { return false; }
     }
 
+    protected void showPlacedOrder(com.example.smartfooddeliverysystem.model.order.Order order){
+        com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.placed(processBtn,order,orderService.getTime());
+    }
     protected void showAlert(Alert.AlertType type, String title, String message) {
         Alert alert = new Alert(type);
         alert.setTitle(title);

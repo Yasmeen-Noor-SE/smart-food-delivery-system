@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CashCollectionController" prefWidth="680" spacing="18" styleClass="dialog-card">
+    <HBox alignment="CENTER_LEFT">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="CASH ON DELIVERY" styleClass="eyebrow" wrapText="true"/>
+            <Label text="Confirm delivery &amp; cash" styleClass="page-title" wrapText="true"/>
+        </VBox>
+        <Button text="×" fx:id="closeButton" onAction="#closeAction" styleClass="close-button" minWidth="-Infinity"/>
+    </HBox>
+    <Label text="Record the driver’s collection before completing this delivery." styleClass="muted" wrapText="true"/>
+    <VBox spacing="12" styleClass="payment-panel">
+        <Label text="AMOUNT DUE" styleClass="eyebrow" wrapText="true"/>
+        <Label text="—" fx:id="amountDueLabel" styleClass="cash-total" wrapText="true"/>
+        <Label text="Loading payment..." fx:id="orderReferenceLabel" styleClass="hint" wrapText="true"/>
+    </VBox>
+    <VBox spacing="8">
+        <Label text="Cash received" styleClass="field-label" wrapText="true"/>
+        <TextField fx:id="cashReceivedField" text="" promptText="e.g. 50.00" styleClass="cash-input"/>
+        <Label text="Enter the cash handed to the driver, including any amount to return as change." styleClass="hint" wrapText="true"/>
+    </VBox>
+    <HBox alignment="CENTER_LEFT" spacing="16" styleClass="change-panel">
+        <VBox spacing="5" HBox.hgrow="ALWAYS">
+            <Label text="CHANGE TO RETURN" styleClass="eyebrow" wrapText="true"/>
+            <Label text="—" styleClass="time-value" wrapText="true" fx:id="changeLabel"/>
+        </VBox>
+        <Button text="Exact amount" fx:id="exactAmountButton" onAction="#exactAmountAction" styleClass="secondary-button" minWidth="-Infinity"/>
+    </HBox>
+    <CheckBox fx:id="collectionConfirmed" text="The driver collected the cash and returned any change." wrapText="true"/>
+    <Label text="The order stays Out for Delivery until collection is confirmed." styleClass="hint" wrapText="true"/>
+    <Label text="" styleClass="validation" wrapText="true" fx:id="paymentError" minHeight="40" prefHeight="40"/>
+    <Separator/>
+    <HBox alignment="CENTER_RIGHT" spacing="12">
+        <Button text="Back" fx:id="cancelButton" onAction="#closeAction" styleClass="secondary-button" minWidth="-Infinity"/>
+        <Button text="Reload payment" fx:id="reloadPaymentButton" onAction="#reloadPayment" styleClass="secondary-button" minWidth="-Infinity"/>
+        <Button text="Confirm delivery &amp; payment" fx:id="submitButton" onAction="#submitAction" styleClass="" minWidth="-Infinity"/>
+    </HBox>
+</VBox>

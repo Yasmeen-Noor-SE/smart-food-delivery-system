@@ -69,6 +69,10 @@ public class CustomerOrdersController {
     @FXML
     private VBox orderDetailsItemsContainer;
 
+    private com.example.smartfooddeliverysystem.service.PaymentService paymentService;
+    private com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot paymentData=com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot.unavailable();
+    @FXML private PaymentSummaryController paymentSummaryController;
+    public void setPaymentService(com.example.smartfooddeliverysystem.service.PaymentService service){paymentService=service;}
     private OrderService orderService;
     private RestaurantRepository restaurantRepository = new RestaurantRepositoryPostgres();
     private final Map<Long, String> restaurantNameCache = new HashMap<>();
@@ -96,11 +100,12 @@ public class CustomerOrdersController {
 
     private void showRequestedOrder() {
         if (requestedOrderId == null) return;
+        Long requested=requestedOrderId;requestedOrderId=null;
         ordersTabPane.getSelectionModel().select(0);
-        loadedOrders.stream().filter(order -> requestedOrderId.equals(order.getId())).findFirst()
+        loadedOrders.stream().filter(order -> requested.equals(order.getId())).findFirst()
                 .ifPresentOrElse(this::displayOrderDetails,
                         () -> {
-                            selectedOrder=null;timelineButton.setVisible(false);timelineButton.setManaged(false);scheduleDetailsLabel.setText("");
+                            selectedOrder=null;paymentSummaryController.hide();timelineButton.setVisible(false);timelineButton.setManaged(false);scheduleDetailsLabel.setText("");
                             detailsHeaderLabel.setText("This order is no longer available for your account.");
                             detailsAddressLabel.setText(""); detailsStatusLabel.setText(""); detailsTotalLabel.setText("");
                             detailsSubtotalLabel.setText(""); detailsDeliveryFeeLabel.setText(""); detailsDistanceLabel.setText("");
@@ -109,7 +114,7 @@ public class CustomerOrdersController {
                         });
     }
 
-    private record OrdersData(List<Order> orders, Map<Long, String> names) { }
+    private record OrdersData(List<Order> orders, Map<Long, String> names,com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot payments) { }
 
     public void setOrderService(OrderService orderService) {
         this.orderService = orderService;
@@ -120,6 +125,7 @@ public class CustomerOrdersController {
     public void initialize() {
         refreshTimer.setCycleCount(javafx.animation.Animation.INDEFINITE);
         allOrdersContainer.sceneProperty().addListener((o,old,scene)->{active=scene!=null;if(active)refreshTimer.playFromStart();else{refreshTimer.stop();loadVersion++;}});
+        paymentSummaryController.setOnReceipt(payment->com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.receipt(timelineButton,payment,orderService.getTime(),null));
         timelineButton.setVisible(false);timelineButton.setManaged(false);
         setupTilePane(allOrdersContainer);
         setupTilePane(pendingOrdersContainer);
@@ -163,15 +169,17 @@ public class CustomerOrdersController {
             Map<Long, String> names = new HashMap<>();
             for (Order order : sorted) names.computeIfAbsent(order.getRestaurantId(), id -> restaurantRepository.findById(id)
                     .map(Restaurant::getName).orElse("Restaurant #" + id));
-            return new OrdersData(sorted, names);
+            var payments=paymentService==null?com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot.unavailable()
+                :com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.load(()->paymentService.getCustomerPayments(customer));
+            return new OrdersData(sorted, names,payments);
         }, data -> {
             loading=false;
             if (!active || version != loadVersion || !sameSession(customer)) return;
             restaurantNameCache.clear(); restaurantNameCache.putAll(data.names());
-            loadedOrders = data.orders();
+            loadedOrders = data.orders();paymentData=data.payments();
             ordersLoaded = true;
             renderOrders(loadedOrders);
-            if(selectedOrder!=null){Long selectedId=selectedOrder.getId();loadedOrders.stream().filter(order->selectedId.equals(order.getId())).findFirst().ifPresentOrElse(this::displayOrderDetails,()->{selectedOrder=null;timelineButton.setVisible(false);timelineButton.setManaged(false);scheduleDetailsLabel.setText("");detailsHeaderLabel.setText("Select an order to see details");});}
+            if(selectedOrder!=null){Long selectedId=selectedOrder.getId();loadedOrders.stream().filter(order->selectedId.equals(order.getId())).findFirst().ifPresentOrElse(this::displayOrderDetails,()->{selectedOrder=null;paymentSummaryController.hide();timelineButton.setVisible(false);timelineButton.setManaged(false);scheduleDetailsLabel.setText("");detailsHeaderLabel.setText("Select an order to see details");});}
             else detailsHeaderLabel.setText("Select an order to see details");
             showRequestedOrder();
         }, error -> {
@@ -235,6 +243,7 @@ public class CustomerOrdersController {
                     this::handleCancelOrder
             );
 
+            cardController.setPayment(paymentData.values().get(order.getId()),paymentData.available());
             return cardNode;
         } catch (IOException e) {
             System.err.println("[ERROR] Failed to load CustomerMyOrdersCard.fxml:");
@@ -245,6 +254,7 @@ public class CustomerOrdersController {
 
     private void displayOrderDetails(Order order) {
         selectedOrder=order;timelineButton.setVisible(true);timelineButton.setManaged(true);
+        paymentSummaryController.display(order,paymentData.values().get(order.getId()),paymentData.available(),orderService.getTime());
         var display=new com.example.smartfooddeliverysystem.presentation.util.TimeDisplay(orderService.getTime());
         scheduleDetailsLabel.setText(order.getScheduledFor()==null?"Delivery option: "+order.getType():"Requested: "+display.orderDate(order.getScheduledFor())+"\nConfirmation opens: "+display.orderDate(order.getConfirmationOpenAt())+"\nPreparation opens: "+display.orderDate(order.getPreparationReleaseAt()));
         detailsHeaderLabel.setText("Order #" + order.getId() + " - " + getRestaurantName(order.getRestaurantId()));

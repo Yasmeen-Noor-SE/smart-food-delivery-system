@@ -62,6 +62,7 @@ public class managerMainController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/ManagerOrdersPage.fxml"));
             javafx.scene.Parent view = loader.load();
             ManagerOrdersPageController controller = loader.getController();
+            controller.setPaymentService(com.example.smartfooddeliverysystem.presentation.PaymentServices.create());
             controller.initializeData(new com.example.smartfooddeliverysystem.service.OrderService(
                     new com.example.smartfooddeliverysystem.repository.OrderRepositoryPostgres(),
                     new com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres(),
