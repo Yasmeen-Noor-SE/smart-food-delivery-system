@@ -1,0 +1,39 @@
+.customer-sidebar {
+    -fx-background-color: linear-gradient(to bottom, #3368A0, #2B598B);
+    -fx-font-family: "Segoe UI";
+}
+.customer-sidebar .brand-block { -fx-padding: 32 24 30 24; }
+.customer-sidebar .brand-mark { -fx-background-color: rgba(255,255,255,.12); -fx-background-radius: 12; }
+.customer-sidebar .brand-symbol { -fx-fill: #D3E7E2; }
+.customer-sidebar .brand-name { -fx-font-family: "Cambria"; -fx-font-size: 24; -fx-text-fill: #FFFFFF; }
+.customer-sidebar .brand-caption { -fx-font-size: 9; -fx-font-weight: bold; -fx-text-fill: #C2D6EA; }
+.customer-sidebar .sidebar-divider { -fx-background-color: rgba(225,237,248,.18); }
+.customer-sidebar .nav-section { -fx-padding: 26 16 0 16; }
+.customer-sidebar .nav-heading { -fx-padding: 0 14 10 14; -fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #BFD3E7; }
+.customer-sidebar .second-heading { -fx-padding: 26 14 10 14; }
+.customer-sidebar .admin-nav {
+    -fx-background-color: transparent;
+    -fx-background-radius: 9;
+    -fx-border-radius: 9;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-text-fill: #E4EDF7;
+    -fx-font-size: 14;
+    -fx-font-weight: normal;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 12 13;
+    -fx-cursor: hand;
+}
+.customer-sidebar .nav-icon { -fx-fill: transparent; -fx-stroke: #D6E5F3; -fx-stroke-width: 1.65; -fx-stroke-line-cap: ROUND; -fx-stroke-line-join: ROUND; }
+.customer-sidebar .admin-nav:hover { -fx-background-color: rgba(255,255,255,.09); -fx-text-fill: white; }
+.customer-sidebar .admin-nav:pressed { -fx-background-color: rgba(255,255,255,.16); }
+.customer-sidebar .admin-nav:focused { -fx-border-color: #C8DFDB; }
+.customer-sidebar .admin-nav.sidebar-btn-active { -fx-background-color: #E4F0ED; -fx-text-fill: #174B75; -fx-font-weight: bold; }
+.customer-sidebar .admin-nav.sidebar-btn-active .nav-icon { -fx-stroke: #225B85; }
+.customer-sidebar .admin-nav.sidebar-btn-active:hover { -fx-background-color: #D6E9E3; }
+.customer-sidebar .sidebar-footer { -fx-padding: 0 16 20 16; }
+.customer-sidebar .logout-button { -fx-text-fill: #E4EDF7; }
+.customer-sidebar .nav-label { -fx-text-fill: #E4EDF7; -fx-font-size: 14; }
+.customer-sidebar .sidebar-btn-active .nav-label { -fx-text-fill: #174B75; -fx-font-weight: bold; }
+.customer-sidebar .unread-badge { -fx-background-color: #D6E9E3; -fx-background-radius: 12; -fx-text-fill: #174B75; -fx-font-size: 11; -fx-font-weight: bold; -fx-padding: 2 6; }
+.customer-sidebar .sidebar-btn-active .unread-badge { -fx-background-color: #3368A0; -fx-text-fill: white; }

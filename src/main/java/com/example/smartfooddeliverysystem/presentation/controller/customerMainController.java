@@ -51,6 +51,22 @@ public class customerMainController {
     private final ChangeListener<Boolean> showingListener = (observable, oldValue, showing) -> updatePolling();
     private final ChangeListener<Window> windowListener = (observable, oldWindow, newWindow) -> observeWindow(newWindow);
 
+    @FXML private void logoutAction() {
+        try {
+            com.example.smartfooddeliverysystem.presentation.SceneManager.logout();
+            notificationPolling.stop();
+            badgeVersion++;
+            observeWindow(null);
+        } catch (IOException error) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                    javafx.scene.control.Alert.AlertType.ERROR,
+                    "Unable to open the login screen. Please try logging out again.");
+            alert.setHeaderText("Log out failed");
+            alert.initOwner(mainBorderPane.getScene().getWindow());
+            alert.showAndWait();
+        }
+    }
+
     @FXML
     public void initialize() {
         loadRestaurantsView();
