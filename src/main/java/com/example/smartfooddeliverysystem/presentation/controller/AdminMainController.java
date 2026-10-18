@@ -20,6 +20,19 @@ public class AdminMainController {
     private Button pendingApplications;
     @FXML private Button adminPricingNav;
     @FXML private Button settingsNav;
+    @FXML private void logoutAction() {
+        try {
+            com.example.smartfooddeliverysystem.presentation.SceneManager.logout();
+        } catch (IOException error) {
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                    javafx.scene.control.Alert.AlertType.ERROR,
+                    "Unable to open the login screen. Please try logging out again.");
+            alert.setHeaderText("Log out failed");
+            alert.initOwner(contentPane.getScene().getWindow());
+            alert.showAndWait();
+        }
+    }
+
     private void select(Button active) {
         for(Button b:new Button[]{pendingApplications,driversBtn,adminPricingNav,settingsNav}) {
             b.getStyleClass().remove("sidebar-btn-active");if(b==active)b.getStyleClass().add("sidebar-btn-active");
