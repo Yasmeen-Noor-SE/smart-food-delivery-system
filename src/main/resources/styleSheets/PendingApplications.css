@@ -1,0 +1,54 @@
+.applications-page { -fx-background-color:#F2EFE7; -fx-font-family:"Segoe UI"; -fx-font-size:13; }
+.applications-page .label, .decision-dialog .label { -fx-text-fill:#0B3F73; }
+.page-heading { -fx-padding:28 28 18 28; }
+.eyebrow { -fx-font-size:10; -fx-font-weight:bold; -fx-text-fill:#52758B; }
+.page-title { -fx-font-family:"Cambria"; -fx-font-size:30; -fx-font-weight:bold; }
+.muted { -fx-font-size:12; -fx-text-fill:#627F91; }
+.small-muted { -fx-font-size:11; -fx-text-fill:#6B8493; }
+.applications-page .muted,.decision-dialog .muted { -fx-text-fill:#627F91; }
+.applications-page .small-muted,.decision-dialog .small-muted { -fx-text-fill:#6B8493; }
+.workspace { -fx-padding:0 28 26 28; }
+.section-title { -fx-font-family:"Cambria"; -fx-font-size:19; -fx-font-weight:bold; }
+.count-pill,.pending-pill { -fx-background-color:#E8EDE9; -fx-text-fill:#4F706F; -fx-font-size:10; -fx-font-weight:bold; -fx-padding:5 9; -fx-background-radius:12; }
+.applications-page .application-card { -fx-background-color:white; -fx-background-radius:11; -fx-border-radius:11; -fx-border-color:#DDE5E3; -fx-border-width:1; -fx-padding:18; -fx-cursor:hand; -fx-alignment:CENTER_LEFT; }
+.application-card:hover { -fx-background-color:#F7FAF8; -fx-border-color:#9CBFB5; }
+.application-card.selected { -fx-background-color:#E4F0ED; -fx-border-color:#7CA79C; }
+.application-card:focused { -fx-border-color:#3368A0; }
+.card-title { -fx-font-family:"Cambria"; -fx-font-size:20; -fx-font-weight:bold; -fx-text-fill:#0B3F73; }
+.card-chevron { -fx-fill:transparent; -fx-stroke:#688D94; -fx-stroke-width:1.6; }
+.review-panel { -fx-background-color:white; -fx-background-radius:13; -fx-border-radius:13; -fx-border-color:#DEE5E1; }
+.review-heading { -fx-background-color:#C8DFDB; -fx-background-radius:12 12 0 0; -fx-padding:16 22; }
+.review-title { -fx-font-family:"Cambria"; -fx-font-size:27; -fx-font-weight:bold; }
+.details-body { -fx-padding:16 22; }
+.field-label { -fx-font-size:10; -fx-text-fill:#6B8493; }
+.applications-page .field-label { -fx-text-fill:#6B8493; }
+.field-value { -fx-font-size:13; }
+.rule { -fx-background-color:#E2E9E6; }
+.map-preview { -fx-background-color:#E9EEE6; -fx-background-radius:9; }
+.map-roads { -fx-fill:transparent; -fx-stroke:#FFFFFF; -fx-stroke-width:16; }
+.map-pin { -fx-fill:#3368A0; -fx-fill-rule:EVEN_ODD; }
+.map-label { -fx-font-size:11; -fx-font-weight:bold; }
+.proof-panel { -fx-background-color:#F2F7F5; -fx-background-radius:9; -fx-padding:14; }
+.document-mark { -fx-background-color:#E1ECE8; -fx-background-radius:7; }
+.document-icon { -fx-fill:transparent; -fx-stroke:#517F84; -fx-stroke-width:1.4; }
+.decision-footer { -fx-padding:14 22 18 22; -fx-border-color:#E3EAE7 transparent transparent transparent; }
+.button { -fx-font-family:"Segoe UI"; -fx-font-size:12; -fx-padding:10 15; -fx-background-radius:6; -fx-border-radius:6; -fx-cursor:hand; }
+.primary-button { -fx-background-color:#3368A0; -fx-text-fill:white; -fx-font-weight:bold; }
+.primary-button:hover { -fx-background-color:#457CB4; }
+.secondary-button { -fx-background-color:transparent; -fx-border-color:#BCCDD7; -fx-text-fill:#3368A0; }
+.secondary-button:hover { -fx-background-color:#E6EEEF; }
+.reject-button { -fx-background-color:transparent; -fx-border-color:#DEC3BF; -fx-text-fill:#9B514B; }
+.reject-button:hover { -fx-background-color:#FAEFED; }
+.reject-solid { -fx-background-color:#A9534D; -fx-text-fill:white; -fx-font-weight:bold; }
+.reject-solid:hover { -fx-background-color:#93453F; }
+.text-field { -fx-background-color:white; -fx-border-color:#D4DFDC; -fx-border-radius:7; -fx-background-radius:7; -fx-padding:10 12; -fx-font-size:12; -fx-text-fill:#0B3F73; -fx-prompt-text-fill:#81949C; }
+.text-field:focused { -fx-border-color:#3368A0; }
+.hyperlink { -fx-text-fill:#3368A0; -fx-font-size:12; -fx-padding:1 0; }
+.scroll-pane,.scroll-pane > .viewport { -fx-background-color:transparent; -fx-padding:0; }
+.scroll-bar { -fx-background-color:transparent; -fx-pref-width:8; }
+.scroll-bar .thumb { -fx-background-color:#B5CBC3; -fx-background-radius:6; }
+.scroll-bar .increment-button,.scroll-bar .decrement-button { -fx-padding:0; }
+.scroll-bar .increment-arrow,.scroll-bar .decrement-arrow { -fx-padding:0; }
+.decision-dialog { -fx-font-family:"Segoe UI"; -fx-background-color:#F2EFE7; -fx-background-radius:14; -fx-padding:26; }
+.decision-restaurant { -fx-background-color:#C8DFDB; -fx-background-radius:8; -fx-padding:14; -fx-font-size:17; -fx-font-family:"Cambria"; }
+.close-button { -fx-background-color:transparent; -fx-text-fill:#638393; -fx-padding:0 5; -fx-font-size:22; }

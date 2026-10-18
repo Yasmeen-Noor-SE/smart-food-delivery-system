@@ -1,24 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
-
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onCardClicked" prefHeight="98.0" prefWidth="387.0" styleClass="application-card" stylesheets="@../styleSheets/ApplicationCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ApplicationCardController">
-   <padding>
-      <Insets left="10.0" right="10.0" top="10.0" />
-   </padding>
-   <children>
-      <Label fx:id="restName" prefHeight="20.0" prefWidth="368.0" style="-fx-font-weight: bold; -fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif; -fx-font-size: 25;" text="Restaurant name" textFill="#2a1d6e">
-         <font>
-            <Font name="Cambria" size="25.0" />
-         </font>
-      </Label>
-      <Label fx:id="appliedTime" layoutX="20.0" layoutY="20.0" prefHeight="0.0" prefWidth="368.0" style="-fx-font-size: 20; -fx-font-family: Cambria, Georgia, &quot;Times New Roman&quot;, Times, serif;" text="Applied time ago" textFill="#2a1d6e">
-         <font>
-            <Font name="Cambria" size="20.0" />
-         </font>
-      </Label>
-   </children>
-</VBox>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<Button xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ApplicationCardController" fx:id="applicationCard" onAction="#onCardClicked" maxWidth="Infinity" minWidth="0" minHeight="120" prefHeight="120" maxHeight="120" styleClass="application-card" contentDisplay="GRAPHIC_ONLY" stylesheets="@../styleSheets/PendingApplications.css"><graphic><VBox spacing="9" minWidth="0"><HBox alignment="CENTER_LEFT"><Label fx:id="restName" text="—" styleClass="card-title" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><SVGPath content="M8 4 L14 10 L8 16" styleClass="card-chevron"/></HBox><Label fx:id="cardLocation" text="—" styleClass="muted" wrapText="true"/><HBox spacing="7" alignment="CENTER_LEFT"><Region HBox.hgrow="ALWAYS"/><Label fx:id="appliedTime" text="—" styleClass="small-muted"/></HBox></VBox></graphic></Button>
