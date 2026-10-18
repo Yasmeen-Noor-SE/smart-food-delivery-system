@@ -1,28 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.web.WebView?>
-<?import javafx.geometry.Insets?>
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DriverAdminPageController" styleClass="preview-page">
-    <top>
-        <VBox spacing="14" styleClass="page-heading">
-            <Label text="FLEET MANAGEMENT" styleClass="eyebrow" wrapText="true"/>
-            <Label text="Delivery drivers" styleClass="page-title" wrapText="true"/>
-            <Label text="Manage your fleet and keep vehicle information up to date." styleClass="muted" wrapText="true"/>
-            <HBox spacing="12">
-                <TextField fx:id="searchField" promptText="Search by name or phone" HBox.hgrow="ALWAYS"/>
-                <Button fx:id="addDriverButton" text="+ Add driver"/>
-                <Button fx:id="refreshDriversButton" text="Refresh" styleClass="secondary-button"/>
-            </HBox>
-            <Label text="Assignment strategy and vehicle limits are configured in Settings." styleClass="hint" wrapText="true"/>
-            <Label text="" fx:id="resultsLabel" styleClass="muted" wrapText="true"/>
-        </VBox>
-    </top>
-    <center>
-        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-            <content>
-                <TilePane fx:id="driverCardsContainer" prefColumns="2" prefTileWidth="390" hgap="18" vgap="18" styleClass="page-body"/>
-            </content>
-        </ScrollPane>
-    </center>
-</BorderPane>
+<?import javafx.scene.shape.SVGPath?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DriverAdminPageController" styleClass="fleet-page" stylesheets="@../styleSheets/Drivers.css"><top><VBox spacing="10" styleClass="fleet-heading"><Label text="FLEET MANAGEMENT" styleClass="eyebrow"/><HBox alignment="CENTER_LEFT"><VBox spacing="6" HBox.hgrow="ALWAYS"><Label text="Delivery drivers" styleClass="page-title"/><Label text="A clear view of your fleet, ready for the next delivery." styleClass="muted"/></VBox><Button fx:id="addDriverButton" text="+ Add driver" styleClass="primary-button"/></HBox><HBox spacing="12" alignment="CENTER_LEFT" style="-fx-padding:12 0 0 0;"><TextField fx:id="searchField" promptText="Search by name or phone" prefWidth="360"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="resultsLabel" text="Loading drivers…" styleClass="count-badge"/><Button fx:id="refreshDriversButton" text="Refresh" styleClass="secondary-button"/></HBox><Label text="Assignment strategy and vehicle limits are configured in Settings." styleClass="hint"/></VBox></top><center><ScrollPane fitToWidth="true" hbarPolicy="NEVER"><content><TilePane minWidth="0" fx:id="driverCardsContainer" tileAlignment="TOP_LEFT" prefColumns="2" prefTileWidth="450" hgap="18" vgap="18" styleClass="fleet-body"/></content></ScrollPane></center></BorderPane>

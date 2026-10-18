@@ -1,0 +1,9 @@
+.modal-scroll-pane { -fx-background-color:transparent; -fx-background:transparent; -fx-border-width:0; -fx-padding:0; -fx-focus-color:transparent; -fx-faint-focus-color:transparent; }
+.modal-scroll-pane > .viewport { -fx-background-color:transparent; }
+.modal-scroll-pane > .corner { -fx-background-color:transparent; }
+.modal-scroll-pane > .scroll-bar:vertical { -fx-background-color:#F2EFE7; -fx-background-radius:8; -fx-pref-width:10; -fx-padding:3 2; }
+.modal-scroll-pane > .scroll-bar:vertical .track { -fx-background-color:transparent; }
+.modal-scroll-pane > .scroll-bar:vertical .thumb { -fx-background-color:#A4BCB8; -fx-background-radius:8; }
+.modal-scroll-pane > .scroll-bar:vertical .thumb:hover { -fx-background-color:#86AAA3; }
+.modal-scroll-pane > .scroll-bar .increment-button,.modal-scroll-pane > .scroll-bar .decrement-button { -fx-padding:0; -fx-background-color:transparent; }
+.modal-scroll-pane > .scroll-bar .increment-arrow,.modal-scroll-pane > .scroll-bar .decrement-arrow { -fx-padding:0; -fx-shape:""; }

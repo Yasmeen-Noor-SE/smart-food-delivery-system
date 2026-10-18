@@ -1,28 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.web.WebView?>
-<?import javafx.geometry.Insets?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DriverCardController" prefWidth="390" spacing="14" styleClass="promotion-card">
-    <HBox alignment="CENTER_LEFT">
-        <VBox spacing="4" HBox.hgrow="ALWAYS">
-            <Label text="Driver" fx:id="driverName" styleClass="section-title" wrapText="true"/>
-            <Label text="Vehicle" fx:id="driverVehicle" styleClass="eyebrow" wrapText="true"/>
-        </VBox>
-    </HBox>
-    <Label text="" fx:id="driverPhone" styleClass="muted" wrapText="true"/>
-    <Label text="" fx:id="driverSpeed" styleClass="muted" wrapText="true"/>
-    <Label text="" fx:id="driverLocation" styleClass="hint" wrapText="true"/>
-    <VBox fx:id="rangePanel" spacing="8" styleClass="range-panel">
-        <Label text="REMAINING RANGE" styleClass="eyebrow" wrapText="true"/>
-        <Label text="" fx:id="remainingRangeLabel" styleClass="metric" wrapText="true"/>
-        <Label text="Range reserves the pickup and delivery legs." styleClass="hint" wrapText="true"/>
-    </VBox>
-    <ToggleButton fx:id="statusToggle" onAction="#statusAction" maxWidth="Infinity"/>
-    <Label text="" fx:id="availabilityHint" styleClass="hint" wrapText="true"/>
-    <HBox spacing="8">
-        <Button fx:id="editButton" text="Edit" onAction="#editAction" styleClass="secondary-button"/>
-        <Button fx:id="rangeButton" text="Update range" onAction="#rangeAction" styleClass="secondary-button"/>
-        <Button fx:id="removeButton" text="Deactivate" onAction="#removeAction" styleClass="secondary-button"/>
-    </HBox>
-</VBox>
+<?import javafx.scene.shape.SVGPath?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DriverCardController" spacing="10" minWidth="0" prefWidth="450" maxWidth="Infinity" minHeight="360" prefHeight="360" maxHeight="360" styleClass="driver-card" stylesheets="@../styleSheets/Drivers.css"><HBox spacing="12" alignment="CENTER_LEFT"><StackPane minWidth="42" prefWidth="42" maxWidth="42" minHeight="42" styleClass="vehicle-icon-tile"><SVGPath fx:id="vehicleIcon" content="M3 15 V11 L6 5 H18 L21 11 V19 H18 V16 H6 V19 H3 Z M3 11 H21 M7 13 H8 M16 13 H17" styleClass="vehicle-icon"/></StackPane><VBox spacing="5" HBox.hgrow="ALWAYS"><Label fx:id="driverName" text="—" styleClass="driver-name" wrapText="true"/><Label fx:id="driverPhone" text="—" styleClass="muted"/></VBox><Label fx:id="driverVehicle" text="—" styleClass="vehicle-badge"/></HBox><Region minHeight="1" maxHeight="1" styleClass="rule"/><HBox alignment="CENTER_LEFT" spacing="10"><VBox spacing="5" HBox.hgrow="ALWAYS"><Label text="AVERAGE SPEED" styleClass="eyebrow"/><Label fx:id="driverSpeed" text="—" styleClass="speed-value"/></VBox><VBox fx:id="rangePanel" spacing="5" HBox.hgrow="ALWAYS"><Label text="RANGE LEFT" styleClass="eyebrow"/><Label fx:id="remainingRangeLabel" text="—" styleClass="speed-value"/></VBox><VBox spacing="5"><Label text="AVAILABILITY" styleClass="eyebrow"/><ToggleButton fx:id="statusToggle" onAction="#statusAction" text="—" styleClass="availability" minWidth="110"/></VBox></HBox><VBox spacing="7" minHeight="82" styleClass="location-panel"><Label text="LOCATION" styleClass="eyebrow"/><Label minHeight="40" prefHeight="40" fx:id="driverLocation" text="—" styleClass="location-value" wrapText="true"/></VBox><Region VBox.vgrow="ALWAYS" minHeight="0"/><Label fx:id="availabilityHint" text="Available drivers may receive an assignment immediately." styleClass="hint" wrapText="true" minHeight="30"/><HBox spacing="8" alignment="CENTER_LEFT"><Button fx:id="editButton" onAction="#editAction" text="Edit details" styleClass="secondary-button"/><Button fx:id="rangeButton" onAction="#rangeAction" text="Update range" styleClass="secondary-button"/><Region HBox.hgrow="ALWAYS"/><Button fx:id="removeButton" onAction="#removeAction" text="Deactivate" styleClass="deactivate-button"/></HBox></VBox>
