@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ConfirmationDialogController" prefWidth="530" spacing="18" styleClass="customer-orders-dialog" stylesheets="@../styleSheets/CustomerOrders.css">
+    <HBox alignment="CENTER_LEFT">
+        <Label minHeight="-Infinity" text="YOUR ORDER" styleClass="eyebrow" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <Button fx:id="closeButton" onAction="#closeAction" text="×" styleClass="close-button"/>
+    </HBox>
+    <Label minHeight="-Infinity" fx:id="dialogTitle" text="Cancel this order?" styleClass="page-title"/>
+    <Label minHeight="-Infinity" fx:id="dialogMessage" text="" styleClass="section-title" wrapText="true"/>
+    <Label minHeight="-Infinity" text="This order is still waiting for restaurant confirmation. Cancelling will stop this order." styleClass="muted" wrapText="true"/>
+    <Label minHeight="-Infinity" text="Only Pending orders can be cancelled. The current status will be checked before saving." styleClass="notice" wrapText="true"/>
+    <Region minHeight="1" maxHeight="1" styleClass="rule"/>
+    <HBox alignment="CENTER_RIGHT" spacing="12">
+        <Button fx:id="cancelButton" onAction="#closeAction" text="Keep order" styleClass="secondary-button"/>
+        <Button fx:id="submitButton" onAction="#submitAction" text="Cancel order" styleClass="cancel-button"/>
+    </HBox>
+</VBox>

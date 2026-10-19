@@ -15,6 +15,8 @@ public class PaymentSummaryController {
     @FXML private Label paymentTitle,paymentStatusLabel,amountTitle,amountLabel,cashReceivedLabel,changeLabel,paidAtLabel,paymentMessage;
     @FXML private Button viewReceiptButton;
     private Payment payment;
+    private boolean receiptButtonAllowed=true;
+    public void setReceiptButtonAllowed(boolean allowed){receiptButtonAllowed=allowed;boolean show=allowed&&payment!=null&&payment.status()==PaymentStatus.PAID;viewReceiptButton.setVisible(show);viewReceiptButton.setManaged(show);}
     private Consumer<Payment> onReceipt=ignored->{};
     public void setOnReceipt(Consumer<Payment> action){onReceipt=action;}
     public void hide(){paymentPanel.setVisible(false);paymentPanel.setManaged(false);payment=null;}
@@ -33,7 +35,7 @@ public class PaymentSummaryController {
         boolean unpaid=available && value!=null && value.status()==PaymentStatus.UNPAID;
         amountTitle.setText(paid?"Order paid":"Amount due");amountLabel.setText(value==null?"":PaymentDisplay.money(value.amountDue()));
         amountTitle.setVisible(paid || unpaid);amountTitle.setManaged(paid || unpaid);amountLabel.setVisible(paid || unpaid);amountLabel.setManaged(paid || unpaid);
-        cashRows.setVisible(paid);cashRows.setManaged(paid);viewReceiptButton.setVisible(paid && allowReceipt);viewReceiptButton.setManaged(paid && allowReceipt);
+        cashRows.setVisible(paid);cashRows.setManaged(paid);viewReceiptButton.setVisible(paid && allowReceipt && receiptButtonAllowed);viewReceiptButton.setManaged(paid && allowReceipt && receiptButtonAllowed);
         if(paid){
             cashReceivedLabel.setText(PaymentDisplay.money(value.cashReceived()));changeLabel.setText(PaymentDisplay.money(value.changeGiven()));
             paidAtLabel.setText("Recorded: "+new TimeDisplay(time).orderDate(value.paidAt())+" · "+time.zone());

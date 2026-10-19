@@ -3,313 +3,157 @@ package com.example.smartfooddeliverysystem.presentation.controller;
 import com.example.smartfooddeliverysystem.model.order.Order;
 import com.example.smartfooddeliverysystem.model.order.OrderItem;
 import com.example.smartfooddeliverysystem.model.order.OrderStatus;
+import com.example.smartfooddeliverysystem.model.payment.*;
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
-
-import com.example.smartfooddeliverysystem.presentation.UserSession;
-import com.example.smartfooddeliverysystem.presentation.util.AlertHelper;
-import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import com.example.smartfooddeliverysystem.model.user.User;
-
-import com.example.smartfooddeliverysystem.repository.RestaurantRepository;
-import com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres;
+import com.example.smartfooddeliverysystem.presentation.util.*;
+import com.example.smartfooddeliverysystem.repository.*;
+import com.example.smartfooddeliverysystem.service.ApplicationTime;
 import com.example.smartfooddeliverysystem.service.OrderService;
-
-import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.geometry.Pos;
+import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
+import javafx.animation.*;
+import javafx.fxml.*;
 import javafx.scene.Parent;
-import javafx.scene.control.Label;
-import javafx.scene.control.TabPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.TilePane;
-import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.util.Duration;
 import java.io.IOException;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
+import static com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay.shown;
 
 public class CustomerOrdersController {
-
-    @FXML
-    private TabPane ordersTabPane;
-
-    @FXML
-    private TilePane allOrdersContainer;
-
-    @FXML
-    private TilePane pendingOrdersContainer;
-
-    @FXML
-    private TilePane confirmedOrdersContainer;
-
-    @FXML
-    private TilePane pastOrdersContainer;
-
-    @FXML
-    private Label detailsHeaderLabel;
-
-    @FXML
-    private Label detailsAddressLabel;
-
-    @FXML
-    private Label detailsStatusLabel;
-
-    @FXML
-    private Label detailsTotalLabel;
-    @FXML private Label detailsSubtotalLabel;
-    @FXML private Label detailsDeliveryFeeLabel;
-    @FXML private Label detailsDistanceLabel;
-    @FXML private Label detailsAdjustmentsLabel;
-
-    @FXML
-    private VBox orderDetailsItemsContainer;
-
-    private com.example.smartfooddeliverysystem.service.PaymentService paymentService;
-    private com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot paymentData=com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot.unavailable();
+    private enum Filter {
+        ALL("All"),PENDING("Pending"),ACTIVE("Active"),PAST("Past");
+        final String title;Filter(String title){this.title=title;}
+        boolean matches(Order order){return switch(this){case ALL->true;case PENDING->order.getStatus()==OrderStatus.PENDING;case ACTIVE->order.getStatus()!=OrderStatus.PENDING&&!order.getStatus().isTerminal();case PAST->order.getStatus().isTerminal();};}
+    }
+    private record Snapshot(List<Order> orders,Map<Long,String> names,PaymentDisplay.Snapshot payments) { }
+    @FXML private BorderPane ordersPage,detailsPanel;
+    @FXML private VBox orderContainer,detailsPlaceholder,schedulePanel;
+    @FXML private HBox progressSteps;
+    @FXML private GridPane orderItemsGrid;
+    @FXML private ScrollPane detailsScroll;
+    @FXML private Label queueCount,pageMessage,placeholderTitle,placeholderMessage,restaurantNameLabel,detailsHeaderLabel,detailsStatusLabel,detailsAddressLabel,detailsTotalLabel,detailsSubtotalLabel,detailsDeliveryFeeLabel,detailsDistanceLabel,detailsAdjustmentsLabel,placedLabel,itemCount,progressTitle,progressMessage,requestedTime,scheduleNote;
+    @FXML private ToggleButton allFilter,pendingFilter,activeFilter,pastFilter;
+    @FXML private Button refreshButton,timelineButton,receiptButton,cancelButton;
     @FXML private PaymentSummaryController paymentSummaryController;
-    public void setPaymentService(com.example.smartfooddeliverysystem.service.PaymentService service){paymentService=service;}
+    private final ToggleGroup filters=new ToggleGroup();
+    private final Map<Filter,ToggleButton> filterButtons=new EnumMap<>(Filter.class);
+    private final Map<Long,Parent> cards=new HashMap<>();
+    private final Timeline refreshTimer=new Timeline(new KeyFrame(Duration.seconds(15),event->{if(ordersPage.getScene()!=null&&ordersPage.getScene().getWindow()!=null&&ordersPage.getScene().getWindow().isShowing())loadOrders(true);}));
+    private RestaurantRepository restaurants=new RestaurantRepositoryPostgres();
     private OrderService orderService;
-    private RestaurantRepository restaurantRepository = new RestaurantRepositoryPostgres();
-    private final Map<Long, String> restaurantNameCache = new HashMap<>();
-    private List<Order> loadedOrders = List.of();
-    private Long requestedOrderId;
-    private boolean ordersLoaded;
-    private long loadVersion;
-    private boolean loading,cancelling,active=true;
-    private Order selectedOrder;
-    @FXML private Label scheduleDetailsLabel;
-    @FXML private javafx.scene.control.Button timelineButton;
-    private final javafx.animation.Timeline refreshTimer=new javafx.animation.Timeline(new javafx.animation.KeyFrame(javafx.util.Duration.seconds(15),e->{
-        if(allOrdersContainer.getScene()!=null && allOrdersContainer.getScene().getWindow()!=null && allOrdersContainer.getScene().getWindow().isShowing())loadCustomerOrders();
-    }));
+    private com.example.smartfooddeliverysystem.service.PaymentService paymentService;
+    private ApplicationTime time=ApplicationTime.system();
+    private List<Order> orders=List.of();
+    private Map<Long,String> names=Map.of();
+    private PaymentDisplay.Snapshot payments=PaymentDisplay.Snapshot.unavailable();
+    private User customer;
+    private Order selected;
+    private Long requestedOrderId,afterCancelId;
+    private Filter filter=Filter.ALL;
+    private long revision;
+    private boolean loading,cancelling,dialogOpen,loaded,loadFailed,active=true;
+
+    @FXML public void initialize(){
+        customer=CustomerBrowseDisplay.user();filterButtons.put(Filter.ALL,allFilter);filterButtons.put(Filter.PENDING,pendingFilter);filterButtons.put(Filter.ACTIVE,activeFilter);filterButtons.put(Filter.PAST,pastFilter);
+        filterButtons.forEach((value,button)->{button.setToggleGroup(filters);button.setUserData(value);});allFilter.setSelected(true);
+        paymentSummaryController.setReceiptButtonAllowed(false);
+        refreshTimer.setCycleCount(Animation.INDEFINITE);
+        ordersPage.sceneProperty().addListener((o,old,scene)->{active=scene!=null;if(active)refreshTimer.playFromStart();else{refreshTimer.stop();revision++;}});
+        clearDetails("Your order, in detail.","Select an order to see its progress and payment details.");
+    }
+    public void setRestaurantRepository(RestaurantRepository repository){restaurants=Objects.requireNonNull(repository);}
+    public void setPaymentService(com.example.smartfooddeliverysystem.service.PaymentService service){paymentService=service;}
+    public void setOrderService(OrderService service){orderService=Objects.requireNonNull(service);time=service.getTime();if(customer==null)customer=CustomerBrowseDisplay.user();loadCustomerOrders();}
+    public void selectOrder(Long id){requestedOrderId=id;if(loaded&&!loading&&!cancelling)applyRequestedSelection();}
+    private boolean currentSession(){return customer!=null&&CustomerBrowseDisplay.sameSession(customer);}
     @FXML private void refreshAction(){loadCustomerOrders();}
-    @FXML private void timelineAction(){if(selectedOrder!=null)com.example.smartfooddeliverysystem.presentation.util.OrderDialogs.timeline(timelineButton,selectedOrder,orderService.getTime());}
-
-    public void setRestaurantRepository(RestaurantRepository repository) { restaurantRepository = java.util.Objects.requireNonNull(repository); }
-
-
-    public void selectOrder(Long orderId) {
-        requestedOrderId = orderId;
-        if (ordersLoaded) showRequestedOrder();
-    }
-
-    private void showRequestedOrder() {
-        if (requestedOrderId == null) return;
-        Long requested=requestedOrderId;requestedOrderId=null;
-        ordersTabPane.getSelectionModel().select(0);
-        loadedOrders.stream().filter(order -> requested.equals(order.getId())).findFirst()
-                .ifPresentOrElse(this::displayOrderDetails,
-                        () -> {
-                            selectedOrder=null;paymentSummaryController.hide();timelineButton.setVisible(false);timelineButton.setManaged(false);scheduleDetailsLabel.setText("");
-                            detailsHeaderLabel.setText("This order is no longer available for your account.");
-                            detailsAddressLabel.setText(""); detailsStatusLabel.setText(""); detailsTotalLabel.setText("");
-                            detailsSubtotalLabel.setText(""); detailsDeliveryFeeLabel.setText(""); detailsDistanceLabel.setText("");
-                            detailsAdjustmentsLabel.setText("");
-                            orderDetailsItemsContainer.getChildren().clear();
-                        });
-    }
-
-    private record OrdersData(List<Order> orders, Map<Long, String> names,com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot payments) { }
-
-    public void setOrderService(OrderService orderService) {
-        this.orderService = orderService;
-        loadCustomerOrders();
-    }
-
-    @FXML
-    public void initialize() {
-        refreshTimer.setCycleCount(javafx.animation.Animation.INDEFINITE);
-        allOrdersContainer.sceneProperty().addListener((o,old,scene)->{active=scene!=null;if(active)refreshTimer.playFromStart();else{refreshTimer.stop();loadVersion++;}});
-        paymentSummaryController.setOnReceipt(payment->com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.receipt(timelineButton,payment,orderService.getTime(),null));
-        timelineButton.setVisible(false);timelineButton.setManaged(false);
-        setupTilePane(allOrdersContainer);
-        setupTilePane(pendingOrdersContainer);
-        setupTilePane(confirmedOrdersContainer);
-        setupTilePane(pastOrdersContainer);
-    }
-
-    private void setupTilePane(TilePane tilePane) {
-        if (tilePane != null) {
-            tilePane.setHgap(15);
-            tilePane.setVgap(15);
-            tilePane.setPrefColumns(2);
-        }
-    }
-
-    public void loadCustomerOrders() {
-        if(loading || cancelling || !active)return;
-        if (orderService == null) {
-            System.err.println("[DEBUG] OrderService is NULL. Ensure setOrderService() is called.");
-            return;
-        }
-
-        User customer;
-        try {
-            customer = UserSession.getCurrentUser();
-        } catch (IllegalStateException e) {
-            System.err.println("[DEBUG] Session Exception: " + e.getMessage());
-            AlertHelper.showError("Session Error", "No user logged in. Please log in again.");
-            return;
-        }
-
-        loading=true;
-        long version = ++loadVersion;
-        ordersLoaded = false;
-        if(selectedOrder==null)detailsHeaderLabel.setText("Loading orders…");
-        UiTasks.run(() -> {
-            List<Order> sorted = orderService.getCustomerOrders(customer.getId()).stream()
-                    .filter(order -> customer.getId().equals(order.getCustomerId()))
-                    .sorted(Comparator.comparing(Order::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
-                    .collect(Collectors.toList());
-            Map<Long, String> names = new HashMap<>();
-            for (Order order : sorted) names.computeIfAbsent(order.getRestaurantId(), id -> restaurantRepository.findById(id)
-                    .map(Restaurant::getName).orElse("Restaurant #" + id));
-            var payments=paymentService==null?com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.Snapshot.unavailable()
-                :com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.load(()->paymentService.getCustomerPayments(customer));
-            return new OrdersData(sorted, names,payments);
-        }, data -> {
-            loading=false;
-            if (!active || version != loadVersion || !sameSession(customer)) return;
-            restaurantNameCache.clear(); restaurantNameCache.putAll(data.names());
-            loadedOrders = data.orders();paymentData=data.payments();
-            ordersLoaded = true;
-            renderOrders(loadedOrders);
-            if(selectedOrder!=null){Long selectedId=selectedOrder.getId();loadedOrders.stream().filter(order->selectedId.equals(order.getId())).findFirst().ifPresentOrElse(this::displayOrderDetails,()->{selectedOrder=null;paymentSummaryController.hide();timelineButton.setVisible(false);timelineButton.setManaged(false);scheduleDetailsLabel.setText("");detailsHeaderLabel.setText("Select an order to see details");});}
-            else detailsHeaderLabel.setText("Select an order to see details");
-            showRequestedOrder();
-        }, error -> {
-            loading=false;
-            if (active && version == loadVersion && sameSession(customer)) detailsHeaderLabel.setText("Could not load orders. Use Refresh orders to retry.");
+    public void loadCustomerOrders(){loadOrders(false);}
+    private void loadOrders(boolean preserveNotice){
+        if(loading||cancelling||dialogOpen||!active||orderService==null||!currentSession())return;
+        if(!preserveNotice)notice("",false);loading=true;updateActions();long version=++revision;
+        if(!loaded)placeholderMessage.setText("Loading your orders...");
+        UiTasks.run(()->{
+            List<Order> result=orderService.getCustomerOrders(customer.getId()).stream().filter(o->customer.getId().equals(o.getCustomerId())).sorted(Comparator.comparing(Order::getCreatedAt,Comparator.nullsLast(Comparator.reverseOrder()))).collect(Collectors.toList());
+            Map<Long,String> names=new HashMap<>();for(Order order:result)names.computeIfAbsent(order.getRestaurantId(),id->restaurants.findById(id).map(Restaurant::getName).orElse("Restaurant #"+id));
+            PaymentDisplay.Snapshot paymentData=paymentService==null?PaymentDisplay.Snapshot.unavailable():PaymentDisplay.load(()->paymentService.getCustomerPayments(customer));
+            return new Snapshot(result,names,paymentData);
+        },result->{
+            loading=false;if(!valid(version))return;if(loadFailed)notice("",false);loadFailed=false;loaded=true;orders=result.orders();names=result.names();payments=result.payments();
+            if(requestedOrderId!=null){applyRequestedSelection();return;}
+            Long desired=afterCancelId!=null?afterCancelId:selected==null?null:selected.getId();afterCancelId=null;
+            renderQueue();Optional<Order> match=orders.stream().filter(o->Objects.equals(desired,o.getId())&&filter.matches(o)).findFirst();
+            if(match.isPresent())displayOrderDetails(match.get());else selectFirstOrClear();updateActions();
+        },error->{
+            loading=false;if(!valid(version))return;loaded=false;loadFailed=true;orders=List.of();names=Map.of();payments=PaymentDisplay.Snapshot.unavailable();renderQueue();clearDetails("Could not load orders","Use Refresh orders to try again.");notice("Unable to load your orders. Refresh to retry.",true);updateActions();
         });
     }
-
-    private boolean sameSession(User customer) {
-        try { return UserSession.getCurrentUser() == customer; }
-        catch (IllegalStateException e) { return false; }
+    private boolean valid(long version){return active&&version==revision&&currentSession();}
+    @FXML private void filterAction(){
+        if(filters.getSelectedToggle()==null){filterButtons.get(filter).setSelected(true);return;}
+        filter=(Filter)filters.getSelectedToggle().getUserData();renderQueue();
+        if(selected==null||!filter.matches(selected))selectFirstOrClear();
     }
-
-    private void renderOrders(List<Order> sortedOrders) {
-
-        allOrdersContainer.getChildren().clear();
-        pendingOrdersContainer.getChildren().clear();
-        confirmedOrdersContainer.getChildren().clear();
-        pastOrdersContainer.getChildren().clear();
-        if (sortedOrders.isEmpty()) { displayEmptyState(); return; }
-
-        for (Order order : sortedOrders) {
-            String restaurantName = getRestaurantName(order.getRestaurantId());
-
-            Parent cardAll = createOrderCardNode(order, restaurantName);
-            if (cardAll != null) {
-                allOrdersContainer.getChildren().add(cardAll);
+    private void applyRequestedSelection(){
+        Long id=requestedOrderId;requestedOrderId=null;filter=Filter.ALL;allFilter.setSelected(true);renderQueue();
+        orders.stream().filter(o->Objects.equals(id,o.getId())).findFirst().ifPresentOrElse(this::displayOrderDetails,()->clearDetails("This order is no longer available for your account.","Choose another order from the list."));
+    }
+    private void selectFirstOrClear(){orders.stream().filter(filter::matches).findFirst().ifPresentOrElse(this::displayOrderDetails,()->clearDetails("Your order, in detail.","Select an order to see its progress and payment details."));}
+    private void renderQueue(){
+        orderContainer.getChildren().clear();cards.clear();
+        filterButtons.forEach((value,button)->button.setText(value.title+(loaded?" · "+orders.stream().filter(value::matches).count():"")));
+        List<Order> visible=orders.stream().filter(filter::matches).collect(Collectors.toList());queueCount.setText(loaded?visible.size()+(visible.size()==1?" order":" orders"):"");
+        try{
+            for(Order order:visible){FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/CustomerOrdersCard.fxml"));Parent card=loader.load();CustomerOrdersCardController controller=loader.getController();controller.setTime(time);controller.setOrderData(order,restaurantName(order),this::displayOrderDetails);controller.setPayment(payments.values().get(order.getId()),payments.available());cards.put(order.getId(),card);orderContainer.getChildren().add(card);}
+            if(visible.isEmpty()){
+                VBox empty=new VBox(10);empty.getStyleClass().add("schedule-panel");Label title=new Label(loadFailed?"Could not load orders":!loaded?"Loading orders...":filter==Filter.ALL?"No orders yet":"No "+filter.title.toLowerCase(Locale.ROOT)+" orders");title.setWrapText(true);title.getStyleClass().add("section-title");Label message=new Label(loadFailed?"Use Refresh orders to retry.":filter==Filter.PENDING?"Orders waiting for confirmation will appear here.":"Your orders will appear here when available.");message.setWrapText(true);message.getStyleClass().add("muted");empty.getChildren().addAll(title,message);orderContainer.getChildren().add(empty);
             }
-
-            if (order.getStatus() == OrderStatus.PENDING) {
-                Parent cardPending = createOrderCardNode(order, restaurantName);
-                if (cardPending != null) pendingOrdersContainer.getChildren().add(cardPending);
-            } else if (order.getStatus() == OrderStatus.DELIVERED || order.getStatus() == OrderStatus.CANCELLED) {
-                Parent cardPast = createOrderCardNode(order, restaurantName);
-                if (cardPast != null) pastOrdersContainer.getChildren().add(cardPast);
-            } else {
-                Parent cardActive = createOrderCardNode(order, restaurantName);
-                if (cardActive != null) confirmedOrdersContainer.getChildren().add(cardActive);
-            }
-        }
+        }catch(IOException error){notice("Unable to display your orders. Refresh to retry.",true);}
+        highlight();
     }
-
-    private void displayEmptyState() {
-        allOrdersContainer.getChildren().clear();
-        Label emptyLabel = new Label("No orders found for your account.");
-        emptyLabel.setFont(Font.font(16));
-        allOrdersContainer.getChildren().add(emptyLabel);
+    private void displayOrderDetails(Order order){
+        boolean changed=selected==null||!selected.getId().equals(order.getId());selected=order;shown(detailsPanel,true);shown(detailsPlaceholder,false);
+        restaurantNameLabel.setText(restaurantName(order));detailsHeaderLabel.setText("Order #"+order.getId()+" · "+CustomerOrderDisplay.type(order));CustomerOrderDisplay.status(detailsStatusLabel,order.getStatus());
+        placedLabel.setText("Placed "+new TimeDisplay(time).orderDate(order.getCreatedAt()));detailsTotalLabel.setText(CustomerBrowseDisplay.money(order.getTotalAmount()));
+        CustomerOrderDisplay.progress(order,time,progressTitle,progressMessage,progressSteps);
+        shown(schedulePanel,order.getScheduledFor()!=null);requestedTime.setText(new TimeDisplay(time).orderDate(order.getScheduledFor()));scheduleNote.setText("Preparation opens at "+new TimeDisplay(time).orderDate(order.getPreparationReleaseAt())+". Requested time is not a guaranteed arrival deadline.");
+        paymentSummaryController.display(order,payments.values().get(order.getId()),payments.available(),time);
+        detailsAddressLabel.setText(order.getDeliveryAddress()==null||order.getDeliveryAddress().isBlank()?"Delivery address unavailable":order.getDeliveryAddress());
+        detailsSubtotalLabel.setText(CustomerBrowseDisplay.money(order.getFoodSubtotal()));detailsDeliveryFeeLabel.setText(CustomerBrowseDisplay.money(order.getDeliveryFee()));detailsAdjustmentsLabel.setText(PricingDisplay.adjustments(order.getPricing()));
+        detailsDistanceLabel.setText(order.getDeliveryDistanceKm()==null?"Delivery distance not recorded":String.format(Locale.ROOT,"%.2f km delivery distance · straight-line",order.getDeliveryDistanceKm()));
+        long count=order.getItems().stream().mapToLong(OrderItem::getQuantity).sum();itemCount.setText(count+(count==1?" item":" items"));orderItemsGrid.getChildren().clear();row(0,"ITEM","QTY","AMOUNT",true);
+        int index=1;for(OrderItem item:order.getItems())row(index++,item.getItemName(),Integer.toString(item.getQuantity()),CustomerBrowseDisplay.money(item.getSubtotal()),false);
+        if(order.getItems().isEmpty())row(1,"No items recorded","","",false);
+        if(changed)detailsScroll.setVvalue(0);highlight();updateActions();
     }
-
-    private Parent createOrderCardNode(Order order, String restaurantName) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerOrdersCard.fxml"));
-            Parent cardNode = loader.load();
-
-            CustomerOrdersCardController cardController = loader.getController();
-            cardController.setTime(orderService.getTime());
-            cardController.setOrderData(
-                    order,
-                    restaurantName,
-                    this::displayOrderDetails,
-                    this::handleCancelOrder
-            );
-
-            cardController.setPayment(paymentData.values().get(order.getId()),paymentData.available());
-            return cardNode;
-        } catch (IOException e) {
-            System.err.println("[ERROR] Failed to load CustomerMyOrdersCard.fxml:");
-            e.printStackTrace();
-            return null;
-        }
+    private void row(int row,String a,String b,String c,boolean heading){int column=0;for(String text:new String[]{a,b,c}){Label label=new Label(text);label.setWrapText(true);label.setMinHeight(Region.USE_PREF_SIZE);label.getStyleClass().add(heading?"eyebrow":"muted");orderItemsGrid.add(label,column++,row);}}
+    private String restaurantName(Order order){return names.getOrDefault(order.getRestaurantId(),"Restaurant #"+order.getRestaurantId());}
+    private void clearDetails(String title,String message){
+        selected=null;paymentSummaryController.hide();orderItemsGrid.getChildren().clear();shown(detailsPanel,false);shown(detailsPlaceholder,true);placeholderTitle.setText(title);placeholderMessage.setText(message);detailsHeaderLabel.setText(title);
+        for(Label label:List.of(detailsAddressLabel,detailsStatusLabel,detailsTotalLabel,detailsSubtotalLabel,detailsDeliveryFeeLabel,detailsDistanceLabel,detailsAdjustmentsLabel,requestedTime,scheduleNote))label.setText("");highlight();updateActions();
     }
-
-    private void displayOrderDetails(Order order) {
-        selectedOrder=order;timelineButton.setVisible(true);timelineButton.setManaged(true);
-        paymentSummaryController.display(order,paymentData.values().get(order.getId()),paymentData.available(),orderService.getTime());
-        var display=new com.example.smartfooddeliverysystem.presentation.util.TimeDisplay(orderService.getTime());
-        scheduleDetailsLabel.setText(order.getScheduledFor()==null?"Delivery option: "+order.getType():"Requested: "+display.orderDate(order.getScheduledFor())+"\nConfirmation opens: "+display.orderDate(order.getConfirmationOpenAt())+"\nPreparation opens: "+display.orderDate(order.getPreparationReleaseAt()));
-        detailsHeaderLabel.setText("Order #" + order.getId() + " - " + getRestaurantName(order.getRestaurantId()));
-        detailsAddressLabel.setText("Address: " + (order.getDeliveryAddress() != null ? order.getDeliveryAddress() : "N/A"));
-        detailsStatusLabel.setText("Status: " + order.getStatus().name());
-        detailsTotalLabel.setText(String.format("Total: $%.2f", order.getTotalAmount()));
-        detailsSubtotalLabel.setText("Food subtotal: $" + order.getFoodSubtotal().toPlainString());
-        detailsDeliveryFeeLabel.setText("Delivery fee: $" + order.getDeliveryFee().toPlainString());
-        detailsAdjustmentsLabel.setText(com.example.smartfooddeliverysystem.presentation.util.PricingDisplay.adjustments(order.getPricing()));
-        detailsDistanceLabel.setText(order.getDeliveryDistanceKm() == null ? "Delivery distance: not recorded"
-                : String.format("Delivery distance: %.2f km (straight-line)", order.getDeliveryDistanceKm()));
-
-        if (orderDetailsItemsContainer != null) {
-            orderDetailsItemsContainer.getChildren().clear();
-
-            if (order.getItems() != null && !order.getItems().isEmpty()) {
-                for (OrderItem item : order.getItems()) {
-                    HBox itemRow = createOrderItemRow(item);
-                    orderDetailsItemsContainer.getChildren().add(itemRow);
-                }
-            } else {
-                Label noItemsLabel = new Label("No items registered under this order.");
-                noItemsLabel.setFont(Font.font(14));
-                orderDetailsItemsContainer.getChildren().add(noItemsLabel);
-            }
-        }
+    private void highlight(){cards.forEach((id,card)->{card.getStyleClass().remove("selected");if(selected!=null&&id.equals(selected.getId()))card.getStyleClass().add("selected");});}
+    private Payment selectedPayment(){return selected==null||!payments.available()?null:payments.values().get(selected.getId());}
+    private void updateActions(){
+        boolean blocked=loading||cancelling||dialogOpen||!currentSession();refreshButton.setDisable(blocked);orderContainer.setDisable(cancelling);filterButtons.values().forEach(button->button.setDisable(cancelling));
+        shown(cancelButton,selected!=null&&selected.getStatus()==OrderStatus.PENDING);cancelButton.setDisable(blocked);
+        Payment payment=selectedPayment();shown(receiptButton,payment!=null&&payment.status()==PaymentStatus.PAID);receiptButton.setDisable(cancelling||dialogOpen);timelineButton.setDisable(selected==null||cancelling||dialogOpen);
     }
-
-    private HBox createOrderItemRow(OrderItem item) {
-        HBox row = new HBox();
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setSpacing(10);
-        row.setStyle("-fx-padding: 8px; -fx-border-color: #E0E0E0; -fx-border-width: 0 0 1 0;");
-
-        Label nameLabel = new Label(item.getItemName() + "  " + item.getQuantity() + "x");
-        nameLabel.setFont(Font.font("System", 14));
-        HBox.setHgrow(nameLabel, Priority.ALWAYS);
-
-        Label priceLabel = new Label(String.format("$%.2f", item.getSubtotal()));
-        priceLabel.setFont(Font.font("System", 14));
-
-        row.getChildren().addAll(nameLabel, priceLabel);
-        return row;
+    private void dialog(Runnable show){if(dialogOpen||cancelling||!currentSession())return;dialogOpen=true;updateActions();try{show.run();}finally{dialogOpen=false;updateActions();}}
+    @FXML private void timelineAction(){if(selected!=null)dialog(()->OrderDialogs.timeline(timelineButton,selected,time));}
+    @FXML private void receiptAction(){Payment payment=selectedPayment();if(payment!=null&&payment.status()==PaymentStatus.PAID)dialog(()->PaymentDialogs.receipt(receiptButton,payment,time,null));}
+    @FXML private void cancelAction(){
+        if(selected==null||selected.getStatus()!=OrderStatus.PENDING||loading||cancelling)return;Order order=selected;
+        dialog(()->CustomerBrowseDialogs.confirm(cancelButton,"CancelOrderDialog","Cancel this order?","Order #"+order.getId()+" · "+restaurantName(order),"Cancel order",()->cancel(order)));
     }
-
-    private void handleCancelOrder(Order order) {
-        if(cancelling)return;
-        User customer=UserSession.getCurrentUser();cancelling=true;loadVersion++;
-        UiTasks.run(()->{orderService.cancelOrder(order.getId(),customer.getId());return null;},ignored->{
-            cancelling=false;if(!active || !sameSession(customer))return;loadCustomerOrders();
-        },error->{cancelling=false;if(!active || !sameSession(customer))return;AlertHelper.showError("Cancel order",error instanceof IllegalArgumentException || error instanceof IllegalStateException?error.getMessage():"Unable to cancel. Refresh and retry.");loadCustomerOrders();});
+    private void cancel(Order order){
+        if(cancelling||!currentSession()||order.getStatus()!=OrderStatus.PENDING)return;
+        User actor=customer;long version=++revision;cancelling=true;updateActions();
+        UiTasks.run(()->{orderService.cancelOrder(order.getId(),actor.getId());return true;},ignored->{
+            cancelling=false;if(!valid(version))return;afterCancelId=order.getId();filter=Filter.PAST;pastFilter.setSelected(true);notice("Order cancelled.",false);loadOrders(true);
+        },error->{cancelling=false;if(!valid(version))return;notice(error instanceof OrderValidationException||error instanceof IllegalArgumentException||error instanceof IllegalStateException?error.getMessage():"Unable to cancel your order. Refresh and try again.",true);loadOrders(true);});
     }
-
-    private String getRestaurantName(Long restaurantId) {
-        if (restaurantId == null) return "Unknown";
-        return restaurantNameCache.getOrDefault(restaurantId, "Restaurant #" + restaurantId);
-    }
+    private void notice(String text,boolean error){pageMessage.setText(text==null?"Unable to complete this action. Please refresh.":text);pageMessage.getStyleClass().remove("page-error");if(error)pageMessage.getStyleClass().add("page-error");}
 }

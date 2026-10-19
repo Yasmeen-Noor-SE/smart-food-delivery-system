@@ -1,80 +1,130 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.web.WebView?>
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerOrdersController" styleClass="preview-page">
+<?import javafx.scene.shape.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerOrdersController" fx:id="ordersPage" styleClass="customer-orders" stylesheets="@../styleSheets/CustomerOrders.css">
     <top>
-        <VBox spacing="8" styleClass="page-heading">
-            <Label text="YOUR DELIVERIES" styleClass="eyebrow"/>
+        <VBox spacing="12" styleClass="page-heading">
+            <Label minHeight="-Infinity" text="YOUR DELIVERIES" styleClass="eyebrow"/>
             <HBox alignment="CENTER_LEFT">
-                <Label text="My Orders" styleClass="page-title"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Refresh orders" onAction="#refreshAction" styleClass="secondary-button"/>
+                <VBox spacing="7" HBox.hgrow="ALWAYS">
+                    <Label minHeight="-Infinity" text="My Orders" styleClass="page-title"/>
+                    <Label minHeight="-Infinity" text="Every meal, from the kitchen to your doorstep." styleClass="muted"/>
+                </VBox>
+                <Button fx:id="refreshButton" onAction="#refreshAction" text="Refresh orders" styleClass="secondary-button"/>
             </HBox>
-            <Label text="Your next delivery, at a glance." styleClass="muted"/>
+            <HBox spacing="8" styleClass="filters">
+                <ToggleButton fx:id="allFilter" onAction="#filterAction" text="All" selected="true" styleClass="filter-button"/>
+                <ToggleButton fx:id="pendingFilter" onAction="#filterAction" text="Pending" styleClass="filter-button"/>
+                <ToggleButton fx:id="activeFilter" onAction="#filterAction" text="Active" styleClass="filter-button"/>
+                <ToggleButton fx:id="pastFilter" onAction="#filterAction" text="Past" styleClass="filter-button"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="pageMessage" text="" wrapText="true" styleClass="small-muted"/>
+            </HBox>
         </VBox>
     </top>
     <center>
-        <HBox spacing="18" styleClass="page-body">
-            <TabPane fx:id="ordersTabPane" tabClosingPolicy="UNAVAILABLE" prefWidth="390" minWidth="330" styleClass="settings-tabs">
-                <tabs>
-                    <Tab text="All">
-                        <content>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-                                <content>
-                                    <TilePane fx:id="allOrdersContainer" prefColumns="1" prefTileWidth="350" hgap="14" vgap="14" style="-fx-padding: 12 0;"/>
-                                </content>
-                            </ScrollPane>
-                        </content>
-                    </Tab>
-                    <Tab text="Pending">
-                        <content>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-                                <content>
-                                    <TilePane fx:id="pendingOrdersContainer" prefColumns="1" prefTileWidth="350" hgap="14" vgap="14" style="-fx-padding: 12 0;"/>
-                                </content>
-                            </ScrollPane>
-                        </content>
-                    </Tab>
-                    <Tab text="Active">
-                        <content>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-                                <content>
-                                    <TilePane fx:id="confirmedOrdersContainer" prefColumns="1" prefTileWidth="350" hgap="14" vgap="14" style="-fx-padding: 12 0;"/>
-                                </content>
-                            </ScrollPane>
-                        </content>
-                    </Tab>
-                    <Tab text="Past">
-                        <content>
-                            <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-                                <content>
-                                    <TilePane fx:id="pastOrdersContainer" prefColumns="1" prefTileWidth="350" hgap="14" vgap="14" style="-fx-padding: 12 0;"/>
-                                </content>
-                            </ScrollPane>
-                        </content>
-                    </Tab>
-                </tabs>
-            </TabPane>
-            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" HBox.hgrow="ALWAYS" minWidth="260">
-                <content>
-                    <VBox spacing="16" styleClass="order-detail-card">
-                        <Label fx:id="detailsHeaderLabel" text="Select an order to see details" styleClass="page-title" wrapText="true" minHeight="-Infinity"/>
-                        <Label fx:id="detailsStatusLabel" text="" styleClass="badge-active" wrapText="true" minHeight="-Infinity"/>
-                        <Label fx:id="scheduleDetailsLabel" text="" styleClass="note" wrapText="true" minHeight="-Infinity"/>
-                        <Button fx:id="timelineButton" text="View timeline" onAction="#timelineAction" styleClass="secondary-button"/>
-                        <fx:include fx:id="paymentSummary" source="PaymentSummary.fxml"/>
-                        <Label fx:id="detailsAddressLabel" text="" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
-                        <Separator/>
-                        <VBox fx:id="orderDetailsItemsContainer" spacing="10"/>
-                        <Label fx:id="detailsSubtotalLabel" text="" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
-                        <Label fx:id="detailsAdjustmentsLabel" text="" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
-                        <Label fx:id="detailsDeliveryFeeLabel" text="" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
-                        <Label fx:id="detailsDistanceLabel" text="" styleClass="hint" wrapText="true" minHeight="-Infinity"/>
-                        <Label fx:id="detailsTotalLabel" text="" styleClass="section-title" wrapText="true" minHeight="-Infinity"/>
-                    </VBox>
-                </content>
-            </ScrollPane>
+        <HBox spacing="22" styleClass="workspace">
+            <VBox minWidth="310" prefWidth="330" maxWidth="330" spacing="12">
+                <HBox alignment="CENTER_LEFT">
+                    <Label minHeight="-Infinity" text="Your orders" styleClass="section-title" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    <Label minHeight="-Infinity" fx:id="queueCount" text="" styleClass="count-badge"/>
+                </HBox>
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                    <content>
+                        <VBox fx:id="orderContainer" spacing="12" style="-fx-padding:1 5 12 1;"/>
+                    </content>
+                </ScrollPane>
+            </VBox>
+            <StackPane HBox.hgrow="ALWAYS" minWidth="0">
+                <VBox fx:id="detailsPlaceholder" alignment="CENTER" spacing="12">
+                    <Label minHeight="-Infinity" fx:id="placeholderTitle" text="Your order, in detail." styleClass="section-title"/>
+                    <Label minHeight="-Infinity" fx:id="placeholderMessage" text="Select an order to see its progress and payment details." styleClass="muted" wrapText="true"/>
+                </VBox>
+                <BorderPane fx:id="detailsPanel" styleClass="details-panel" minWidth="0">
+                    <top>
+                        <VBox spacing="10" styleClass="details-heading">
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <Label minHeight="-Infinity" fx:id="restaurantNameLabel" text="" styleClass="details-title" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                <Label minHeight="-Infinity" fx:id="detailsStatusLabel" text="Preparing" styleClass="status-badge"/>
+                            </HBox>
+                            <HBox alignment="CENTER_LEFT">
+                                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                    <Label minHeight="-Infinity" fx:id="detailsHeaderLabel" text="" styleClass="reference"/>
+                                    <Label minHeight="-Infinity" fx:id="placedLabel" text="" styleClass="small-muted"/>
+                                </VBox>
+                                <VBox alignment="CENTER_RIGHT" spacing="2">
+                                    <Label minHeight="-Infinity" text="ORDER TOTAL" styleClass="eyebrow"/>
+                                    <Label minHeight="-Infinity" fx:id="detailsTotalLabel" text="" styleClass="order-total"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                    </top>
+                    <center>
+                        <ScrollPane fx:id="detailsScroll" fitToWidth="true" hbarPolicy="NEVER">
+                            <content>
+                                <VBox spacing="18" styleClass="details-body">
+                                    <VBox spacing="10" styleClass="progress-panel">
+                                        <Label minHeight="-Infinity" fx:id="progressTitle" text="Preparing your meal" styleClass="section-title"/>
+                                        <Label minHeight="-Infinity" fx:id="progressMessage" text="The restaurant is preparing your order." styleClass="muted" wrapText="true"/>
+                                        <HBox fx:id="progressSteps" spacing="5"/>
+                                    </VBox>
+                                    <VBox fx:id="schedulePanel" spacing="7" styleClass="schedule-panel">
+                                        <Label minHeight="-Infinity" text="SCHEDULED DELIVERY" styleClass="eyebrow"/>
+                                        <Label minHeight="-Infinity" fx:id="requestedTime" text="" styleClass="section-title"/>
+                                        <Label minHeight="-Infinity" fx:id="scheduleNote" text="" styleClass="small-muted" wrapText="true"/>
+                                    </VBox>
+                                    <VBox spacing="11">
+                                        <HBox>
+                                            <Label minHeight="-Infinity" text="What you ordered" styleClass="section-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                            <Label minHeight="-Infinity" fx:id="itemCount" text="" styleClass="small-muted"/>
+                                        </HBox>
+                                        <GridPane fx:id="orderItemsGrid" hgap="12" vgap="10">
+                                            <columnConstraints>
+                                                <ColumnConstraints percentWidth="60"/>
+                                                <ColumnConstraints percentWidth="15"/>
+                                                <ColumnConstraints percentWidth="25"/>
+                                            </columnConstraints>
+                                        </GridPane>
+                                        <TitledPane text="Price breakdown" expanded="false" animated="false" styleClass="price-disclosure">
+                                            <content>
+                                                <VBox spacing="9" style="-fx-padding:10 0;">
+                                                    <HBox>
+                                                        <Label minHeight="-Infinity" text="Food subtotal" styleClass="muted" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                                        <Label minHeight="-Infinity" fx:id="detailsSubtotalLabel" text="" styleClass="muted"/>
+                                                    </HBox>
+                                                    <HBox>
+                                                        <Label minHeight="-Infinity" text="Standard delivery" styleClass="muted" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                                        <Label minHeight="-Infinity" fx:id="detailsDeliveryFeeLabel" text="" styleClass="muted"/>
+                                                    </HBox>
+                                                    <HBox>
+                                                        <Label minHeight="-Infinity" text="Discounts and surcharges" styleClass="muted" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                                        <Label minHeight="-Infinity" fx:id="detailsAdjustmentsLabel" text="\$0.00" styleClass="muted"/>
+                                                    </HBox>
+                                                </VBox>
+                                            </content>
+                                        </TitledPane>
+                                    </VBox>
+                                    <fx:include fx:id="paymentSummary" source="PaymentSummary.fxml"/>
+                                    <VBox spacing="8">
+                                        <Label minHeight="-Infinity" text="Delivery address" styleClass="section-title"/>
+                                        <Label minHeight="-Infinity" fx:id="detailsAddressLabel" text="" styleClass="muted" wrapText="true"/>
+                                        <Label minHeight="-Infinity" fx:id="detailsDistanceLabel" text="" styleClass="small-muted"/>
+                                    </VBox>
+                                </VBox>
+                            </content>
+                        </ScrollPane>
+                    </center>
+                    <bottom>
+                        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="action-footer">
+                            <Button fx:id="timelineButton" onAction="#timelineAction" text="View timeline" styleClass="secondary-button"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="receiptButton" onAction="#receiptAction" text="View cash receipt" styleClass="primary-button"/>
+                            <Button fx:id="cancelButton" onAction="#cancelAction" text="Cancel order" styleClass="cancel-button"/>
+                        </HBox>
+                    </bottom>
+                </BorderPane>
+            </StackPane>
         </HBox>
     </center>
 </BorderPane>
