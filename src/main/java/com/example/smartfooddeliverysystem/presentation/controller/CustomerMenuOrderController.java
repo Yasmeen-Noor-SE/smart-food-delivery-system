@@ -1,155 +1,110 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.model.Cart;
+import com.example.smartfooddeliverysystem.model.menu.MenuItem;
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.user.User;
-import com.example.smartfooddeliverysystem.presentation.UserSession;
+import com.example.smartfooddeliverysystem.model.delivery.PricingSettings;
+import com.example.smartfooddeliverysystem.presentation.util.*;
 import com.example.smartfooddeliverysystem.service.CartService;
+import com.example.smartfooddeliverysystem.service.MenuService;
 import com.example.smartfooddeliverysystem.service.OrderService;
 import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
 import javafx.fxml.FXML;
-import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.SplitPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.*;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.Objects;
+import java.util.function.Consumer;
+import static com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay.shown;
 
 public class CustomerMenuOrderController {
-
     @FXML private MenuController menuViewController;
-    @FXML private SplitPane mainSplitPane;
-    @FXML private Label restaurantNameLabel;
-    @FXML private Label totalAmountLabel;
-    @FXML private VBox orderItemsVBox;
-    @FXML private Button orderButton;
-    @FXML private Button cancelButton;
-    @FXML private Label freeDeliveryOfferLabel;
-    private com.example.smartfooddeliverysystem.model.delivery.PricingSettings pricingSettings;
-
-    private final CartService cartService = CartService.getInstance();
+    @FXML private BorderPane menuOrderPage;
+    @FXML private Parent menuView;
+    @FXML private ImageView restaurantImage;
+    @FXML private Node restaurantPlaceholder;
+    @FXML private Label restaurantNameLabel,restaurantLocation,minimumLabel,totalAmountLabel,basketCount,basketRestaurant,freeDeliveryOfferLabel,minimumHint,statusLabel;
+    @FXML private VBox orderItemsVBox,emptyBasket;
+    @FXML private Button orderButton,cancelButton,backButton;
+    private final CartService cart=CartService.getInstance();
     private OrderService orderService;
-    private Restaurant currentRestaurant;
-
-    @FXML
-    public void initialize() {
-        if (mainSplitPane != null && mainSplitPane.getItems().size() > 1) {
-            SplitPane.setResizableWithParent(mainSplitPane.getItems().get(1), false);
-        }
-
-        if (cancelButton != null) {
-            cancelButton.setOnAction(event -> handleCancelOrder());
-        }
-        if (orderButton != null) {
-            orderButton.setOnAction(event -> handlePlaceOrder());
-        }
-
+    private Restaurant restaurant;
+    private PricingSettings pricingSettings;
+    private Consumer<Restaurant> onCheckout;
+    private Runnable onBack=()->{};
+    private User user;
+    private boolean disposed,checkoutBusy;
+    private long pricingRevision,checkoutRevision;
+    @FXML public void initialize(){
+        user=CustomerBrowseDisplay.user();
+        menuOrderPage.sceneProperty().addListener((o,old,scene)->{if(old!=null&&scene==null){disposed=true;pricingRevision++;checkoutRevision++;}});
         refreshOrderSummary();
     }
-
-    public void initializeData(Restaurant restaurant) {
-        this.currentRestaurant = restaurant;
-
-        if (restaurant != null && restaurantNameLabel != null) {
-            restaurantNameLabel.setText(restaurant.getName());
-        }
-
-        if (menuViewController != null && restaurant != null) {
-
-            menuViewController.loadMenuForRestaurant(restaurant, (item, quantity) -> refreshOrderSummary());
-        }
-
+    public void setOnBack(Runnable onBack){this.onBack=Objects.requireNonNull(onBack);}
+    public void setOnCheckout(Consumer<Restaurant> onCheckout){this.onCheckout=onCheckout;}
+    public void setMenuService(MenuService service){menuViewController.setMenuService(service);}
+    public void initializeData(Restaurant restaurant){
+        this.restaurant=Objects.requireNonNull(restaurant);
+        restaurantNameLabel.setText(restaurant.getName());restaurantLocation.setText(CustomerBrowseDisplay.address(restaurant));
+        minimumLabel.setText("Minimum order "+CustomerBrowseDisplay.money(minimum()));
+        MenuDisplay.image(restaurantImage,restaurantPlaceholder,restaurant.getIconUrl());
+        menuViewController.loadMenuForRestaurant(restaurant,(item,quantity)->{shown(statusLabel,false);refreshOrderSummary();});
         refreshOrderSummary();
     }
-
-    public void setOrderService(OrderService orderService) {
-        this.orderService = orderService;
-        com.example.smartfooddeliverysystem.presentation.util.UiTasks.run(orderService::getPricingSettings,s->{pricingSettings=s;updateOffer();},e->{freeDeliveryOfferLabel.setText("Delivery prices and offers are checked at checkout.");});
+    public void setOrderService(OrderService service){
+        orderService=Objects.requireNonNull(service);long version=++pricingRevision;
+        UiTasks.run(service::getPricingSettings,settings->{if(disposed||version!=pricingRevision||!CustomerBrowseDisplay.sameSession(user))return;pricingSettings=settings;updateOffer();},error->{if(disposed||version!=pricingRevision||!CustomerBrowseDisplay.sameSession(user))return;pricingSettings=null;updateOffer();});
     }
-
-    public void refreshOrderSummary() {
-        updateOffer();
-        if (orderItemsVBox == null) return;
-
+    private BigDecimal minimum(){return restaurant==null||restaurant.getMinimumOrderValue()==null?BigDecimal.ZERO:restaurant.getMinimumOrderValue();}
+    public void refreshOrderSummary(){
         orderItemsVBox.getChildren().clear();
-
-        if (cartService.isEmpty()) {
-            if (restaurantNameLabel != null) restaurantNameLabel.setVisible(false);
-            if (totalAmountLabel != null) totalAmountLabel.setVisible(false);
-            if (orderButton != null) orderButton.setDisable(true);
-            return;
-        }
-
-        if (restaurantNameLabel != null) restaurantNameLabel.setVisible(true);
-        if (totalAmountLabel != null) totalAmountLabel.setVisible(true);
-        if (orderButton != null) orderButton.setDisable(false);
-
-        for (Cart.CartItem item : cartService.getItems()) {
-            HBox itemRow = new HBox(10);
-            itemRow.setAlignment(Pos.CENTER_LEFT);
-
-            Label itemText = new Label(item.getQuantity() + "x " + item.getMenuItem().getName());
-            itemText.setStyle("-fx-font-family: 'Cambria'; -fx-font-size: 14px; -fx-text-fill: #4c5763;");
-
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-
-            Label subtotalText = new Label(String.format("$%.2f", item.getSubtotal()));
-            subtotalText.setStyle("-fx-font-family: 'Cambria'; -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #4c5763;");
-
-            itemRow.getChildren().addAll(itemText, spacer, subtotalText);
-            orderItemsVBox.getChildren().add(itemRow);
-        }
-
-        if (totalAmountLabel != null) {
-            totalAmountLabel.setText(String.format("$%.2f", cartService.getTotalAmount()));
-        }
+        try{
+            for(Cart.CartItem item:cart.getItems()){
+                FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/BasketItemCard.fxml"));Parent row=loader.load();
+                loader.<BasketItemCardController>getController().setData(item,this::setQuantity);orderItemsVBox.getChildren().add(row);
+            }
+        }catch(IOException error){message("Unable to display your basket. Return to the home screen and try again.");}
+        long quantity=cart.getItems().stream().mapToLong(Cart.CartItem::getQuantity).sum();
+        basketCount.setText(quantity+(quantity==1?" item":" items"));
+        boolean same=restaurant!=null&&(cart.isEmpty()||restaurant.getId().equals(cart.getRestaurantId()));
+        basketRestaurant.setText(restaurant==null?"":same?restaurant.getName():"Basket from another restaurant");
+        totalAmountLabel.setText(CustomerBrowseDisplay.money(cart.getTotalAmount()));shown(emptyBasket,cart.isEmpty());
+        BigDecimal remaining=minimum().subtract(cart.getTotalAmount());
+        minimumHint.setText(!same?"Add a dish to start a basket for this restaurant.":cart.isEmpty()?"Minimum food order: "+CustomerBrowseDisplay.money(minimum()):remaining.signum()>0?"Add "+CustomerBrowseDisplay.money(remaining)+" to reach the minimum order.":"Minimum order reached. You're ready to continue.");
+        orderButton.setDisable(checkoutBusy||!same||cart.isEmpty()||remaining.signum()>0);
+        cancelButton.setDisable(checkoutBusy||cart.isEmpty());
+        menuViewController.refreshQuantities();updateOffer();
     }
-
+    private void setQuantity(MenuItem item,int quantity){if(checkoutBusy||disposed)return;cart.updateQuantity(item.getId(),quantity);shown(statusLabel,false);refreshOrderSummary();}
     private void updateOffer(){
-        if(freeDeliveryOfferLabel==null)return;
         if(pricingSettings==null){freeDeliveryOfferLabel.setText("Delivery prices and offers are checked at checkout.");return;}
         if(!pricingSettings.freeDeliveryEnabled()){freeDeliveryOfferLabel.setText("Have a restaurant promo code? Apply it at checkout.");return;}
-        var threshold=pricingSettings.freeDeliveryThreshold();var remaining=threshold.subtract(cartService.getTotalAmount());
-        freeDeliveryOfferLabel.setText("Free standard delivery on food orders of $"+threshold.toPlainString()+" or more. "
-            +(remaining.signum()>0?"Add $"+remaining.setScale(2,java.math.RoundingMode.HALF_UP).toPlainString()+" more to qualify.":"Your basket qualifies!")
-            +" Peak and Express surcharges still apply.");
+        BigDecimal threshold=pricingSettings.freeDeliveryThreshold(),remaining=threshold.subtract(cart.getTotalAmount());
+        freeDeliveryOfferLabel.setText("Free standard delivery on food orders of "+CustomerBrowseDisplay.money(threshold)+" or more. "+(remaining.signum()>0?"Add "+CustomerBrowseDisplay.money(remaining)+" more to qualify. ":"Your basket qualifies! ")+"Peak and Express surcharges still apply.");
     }
-
-    private void handleCancelOrder() {
-        cartService.clearCart();
-        refreshOrderSummary();
+    @FXML private void clearBasketAction(){
+        if(checkoutBusy||cart.isEmpty())return;
+        CustomerBrowseDialogs.confirm(cancelButton,"ClearBasketDialog","Clear your basket?","All dishes will be removed from your basket. You can add them again from the menu.","Clear basket",()->{cart.clearCart();shown(statusLabel,false);refreshOrderSummary();});
     }
-
-    private java.util.function.Consumer<Restaurant> onCheckout;
-
-    public void setOnCheckout(java.util.function.Consumer<Restaurant> onCheckout) {
-        this.onCheckout = onCheckout;
+    @FXML private void backAction(){if(!checkoutBusy)onBack.run();}
+    @FXML private void placeOrderAction(){
+        if(checkoutBusy||disposed||orderButton.isDisabled()||restaurant==null)return;
+        if(orderService==null||onCheckout==null){message("Checkout is unavailable. Return to the home screen and try again.");return;}
+        BigDecimal total=cart.getTotalAmount();Restaurant requested=restaurant;long version=++checkoutRevision;
+        setCheckoutBusy(true);shown(statusLabel,false);
+        UiTasks.run(()->{orderService.validateMinimumOrderValue(requested.getId(),total);return true;},ignored->{
+            if(!currentCheckout(version))return;setCheckoutBusy(false);
+            if(!requested.getId().equals(cart.getRestaurantId())||total.compareTo(cart.getTotalAmount())!=0){refreshOrderSummary();message("Your basket changed. Review it before continuing.");return;}
+            try{onCheckout.accept(requested);}catch(RuntimeException error){message("Unable to open checkout. Your basket has been kept. Please try again.");}
+        },error->{if(!currentCheckout(version))return;setCheckoutBusy(false);message(error instanceof OrderValidationException?error.getMessage():"Unable to check your order. Your basket has been kept. Please try again.");});
     }
-
-    private void handlePlaceOrder() {
-        if (cartService.isEmpty() || currentRestaurant == null) return;
-        try {
-            if (orderService == null || onCheckout == null) {
-                throw new IllegalStateException("Checkout is not configured");
-            }
-            orderService.validateMinimumOrderValue(currentRestaurant.getId(), cartService.getTotalAmount());
-            onCheckout.accept(currentRestaurant);
-        } catch (OrderValidationException e) {
-            showAlert(Alert.AlertType.WARNING, "Minimum Order Value", e.getMessage());
-        } catch (Exception e) {
-            showAlert(Alert.AlertType.ERROR, "Checkout", "Unable to open checkout. Please try again.");
-        }
-    }
-
-    private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
-    }
+    private boolean currentCheckout(long version){return !disposed&&version==checkoutRevision&&CustomerBrowseDisplay.sameSession(user);}
+    private void setCheckoutBusy(boolean value){checkoutBusy=value;menuOrderPage.setDisable(value);orderButton.setText(value?"Checking your basket...":"Continue to checkout");refreshOrderSummary();}
+    private void message(String text){statusLabel.setText(text);shown(statusLabel,true);}
 }

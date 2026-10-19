@@ -23,6 +23,12 @@ public class MenuService {
         return menuItemRepository.findByRestaurantId(restaurantId);
     }
 
+    public List<MenuItem> getAvailableMenuForRestaurant(Long restaurantId) {
+        return menuItemRepository.findAvailableByRestaurantId(restaurantId).stream()
+                .filter(item -> item.isActive() && item.isAvailable())
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     public MenuItem addMenuItem(Long restaurantId, String name, String description,
                                 BigDecimal price, File imageFile) {
         return addMenuItem(restaurantId, name, description, price, imageFile, true);

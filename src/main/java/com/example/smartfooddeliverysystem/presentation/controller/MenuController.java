@@ -1,100 +1,67 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
-import com.example.smartfooddeliverysystem.repository.MenuItemRepository;
+import com.example.smartfooddeliverysystem.model.user.User;
+import com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import com.example.smartfooddeliverysystem.repository.MenuItemRepositoryPostgres;
-import javafx.event.ActionEvent;
+import com.example.smartfooddeliverysystem.service.MenuService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.control.Button;
-import javafx.scene.layout.TilePane;
-import javafx.scene.layout.VBox;
-import javafx.scene.control.TextField;
+import javafx.scene.Parent;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.function.BiConsumer;
+import static com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay.shown;
 
 public class MenuController {
-    @FXML
-    private TilePane menuTilePane;
-
-
-    @FXML
-    private TextField searchTextField;
-    private final MenuItemRepository menuItemRepository = new MenuItemRepositoryPostgres();
-    //private Runnable onBackCallback;
-    private BiConsumer<MenuItem, Integer> onQuantityChangedListener;
-    private List<MenuItem> allMenuItems = new ArrayList<>();
-
-    @FXML
-    public void initialize() {
-        if (searchTextField != null) {
-            searchTextField.textProperty().addListener((observable, oldValue, newValue) -> {
-                filterMenuItems(newValue);
-            });
-        }
+    @FXML private BorderPane menuPage;
+    @FXML private TilePane menuTilePane;
+    @FXML private TextField searchTextField;
+    @FXML private Button refreshButton;
+    @FXML private Label resultsLabel,emptyTitle,emptyMessage;
+    @FXML private VBox emptyMenu;
+    private MenuService service=new MenuService(new MenuItemRepositoryPostgres(),null);
+    private List<MenuItem> items=List.of();
+    private final List<DishCardController> cards=new ArrayList<>();
+    private BiConsumer<MenuItem,Integer> changed=(item,quantity)->{};
+    private Restaurant restaurant;
+    private User user;
+    private long revision;
+    private boolean loading,loaded,disposed;
+    public void setMenuService(MenuService service){this.service=Objects.requireNonNull(service);}
+    @FXML public void initialize(){
+        user=CustomerBrowseDisplay.user();
+        menuPage.sceneProperty().addListener((o,old,scene)->{if(old!=null&&scene==null){disposed=true;revision++;}});
+        CustomerBrowseDisplay.responsive(menuTilePane,320,14);
+        searchTextField.textProperty().addListener((o,a,b)->render());
     }
-
-    //  Preserved original method signature for backward compatibility
-    public void loadMenuForRestaurant(Restaurant restaurant) {
-        loadMenuForRestaurant(restaurant, null);
+    public void loadMenuForRestaurant(Restaurant restaurant){loadMenuForRestaurant(restaurant,null);}
+    public void loadMenuForRestaurant(Restaurant restaurant,BiConsumer<MenuItem,Integer> changed){
+        this.restaurant=Objects.requireNonNull(restaurant);this.changed=changed==null?(item,quantity)->{}:changed;refreshAction();
     }
-    public void loadMenuForRestaurant(Restaurant restaurant, BiConsumer<MenuItem, Integer> listener) {
-        if (restaurant == null || menuTilePane == null) return;
-
-
-        this.onQuantityChangedListener = listener;
-        this.allMenuItems = menuItemRepository.findAvailableByRestaurantId(restaurant.getId());
-
-        renderMenuItems(allMenuItems);
+    @FXML private void refreshAction(){
+        if(restaurant==null||disposed||loading)return;
+        long version=++revision;loading=true;refreshButton.setDisable(true);shown(emptyMenu,false);resultsLabel.setText("Loading menu...");
+        UiTasks.run(()->service.getAvailableMenuForRestaurant(restaurant.getId()),result->{
+            if(!current(version))return;loading=false;loaded=true;refreshButton.setDisable(false);items=List.copyOf(result);render();
+        },error->{if(!current(version))return;loading=false;loaded=false;refreshButton.setDisable(false);items=List.of();cards.clear();menuTilePane.getChildren().clear();resultsLabel.setText("");emptyTitle.setText("Could not load the menu");emptyMessage.setText("Use Refresh to try again. Your basket has been kept.");shown(emptyMenu,true);});
     }
-    @FXML
-    private void onSearchClicked(ActionEvent event) {
-        if (searchTextField != null) {
-            filterMenuItems(searchTextField.getText());
-        }
+    private boolean current(long version){return !disposed&&version==revision&&CustomerBrowseDisplay.sameSession(user);}
+    private void render(){
+        if(loading||!loaded)return;
+        String query=searchTextField.getText().strip().toLowerCase(Locale.ROOT);
+        List<MenuItem> filtered=items.stream().filter(i->(Objects.toString(i.getName(),"")+" "+Objects.toString(i.getDescription(),"")).toLowerCase(Locale.ROOT).contains(query)).collect(java.util.stream.Collectors.toList());
+        menuTilePane.getChildren().clear();cards.clear();
+        try{
+            for(MenuItem item:filtered){FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/DishCard.fxml"));Parent card=loader.load();DishCardController controller=loader.getController();controller.setData(item,(dish,quantity)->{refreshQuantities();changed.accept(dish,quantity);});cards.add(controller);menuTilePane.getChildren().add(card);}
+            resultsLabel.setText(filtered.size()+(filtered.size()==1?" dish":" dishes"));
+            emptyTitle.setText(query.isBlank()?"No dishes available right now":"No dishes found");emptyMessage.setText(query.isBlank()?"Check back soon or refresh the menu.":"Try another dish or ingredient.");shown(emptyMenu,filtered.isEmpty());CustomerBrowseDisplay.resize(menuTilePane,320,14);
+        }catch(IOException error){emptyTitle.setText("Could not display the menu");emptyMessage.setText("Use Refresh to try again.");shown(emptyMenu,true);}
     }
-
-    private void filterMenuItems(String query) {
-        if (query == null || query.trim().isEmpty()) {
-            renderMenuItems(allMenuItems);
-            return;
-        }
-
-        String lowerCaseQuery = query.trim().toLowerCase();
-        List<MenuItem> filteredList = new ArrayList<>();
-
-        for (MenuItem item : allMenuItems) {
-            if (item.getName() != null && item.getName().toLowerCase().contains(lowerCaseQuery)) {
-                filteredList.add(item);
-            }
-        }
-        renderMenuItems(filteredList);
-    }
-
-    private void renderMenuItems(List<MenuItem> items) {
-        if (menuTilePane == null) return;
-
-        menuTilePane.getChildren().clear();
-
-        for (MenuItem item : items) {
-            try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/DishCard.fxml"));
-                VBox dishCardNode = loader.load();
-
-                DishCardController cardController = loader.getController();
-                cardController.setData(item, onQuantityChangedListener);
-
-
-                menuTilePane.getChildren().add(dishCardNode);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-    public void resetAllQuantities() {
-        renderMenuItems(allMenuItems);
-    }
-
+    public void refreshQuantities(){cards.forEach(DishCardController::refreshQuantity);}
+    public void resetAllQuantities(){refreshQuantities();}
 }

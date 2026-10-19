@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.image.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.BasketItemCardController" spacing="9" styleClass="basket-item">
+    <HBox spacing="12">
+        <Label fx:id="itemName" text="" styleClass="basket-item-name" wrapText="true" minHeight="-Infinity" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Label minHeight="-Infinity" fx:id="itemSubtotal" text="" styleClass="basket-item-price"/>
+    </HBox>
+    <HBox alignment="CENTER_LEFT">
+        <Label minHeight="-Infinity" fx:id="unitPrice" text="" styleClass="small-muted" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <HBox spacing="8" alignment="CENTER" styleClass="quantity-control">
+            <Button fx:id="removeButton" onAction="#removeAction" text="−" styleClass="quantity-button"/>
+            <Label minHeight="-Infinity" fx:id="quantityLabel" text="2" minWidth="16" alignment="CENTER"/>
+            <Button fx:id="addButton" onAction="#addAction" text="+" styleClass="quantity-button"/>
+        </HBox>
+    </HBox>
+</VBox>

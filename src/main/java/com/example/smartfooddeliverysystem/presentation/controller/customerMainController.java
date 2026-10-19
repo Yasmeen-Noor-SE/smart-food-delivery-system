@@ -104,7 +104,19 @@ public class customerMainController {
         }
     }
 
+    private Restaurant basketRestaurant;
+
     private void loadMenuView(Restaurant selectedRestaurant) {
+        var cart=com.example.smartfooddeliverysystem.service.CartService.getInstance();
+        if(!cart.isEmpty()&&!selectedRestaurant.getId().equals(cart.getRestaurantId())) {
+            String previous=basketRestaurant!=null&&basketRestaurant.getId().equals(cart.getRestaurantId())?basketRestaurant.getName():"another restaurant";
+            com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDialogs.confirm(mainBorderPane,"SwitchRestaurantDialog","Start a new basket?",
+                    "Your basket contains dishes from "+previous+". Starting an order from "+selectedRestaurant.getName()+" will clear the current basket.",
+                    "Clear & continue",()->openMenuView(selectedRestaurant,true));
+        } else openMenuView(selectedRestaurant,false);
+    }
+
+    private void openMenuView(Restaurant selectedRestaurant,boolean clearBasket) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/CustomerMenuOrder.fxml"));
             Parent orderView = loader.load();
@@ -112,9 +124,12 @@ public class customerMainController {
             CustomerMenuOrderController controller = loader.getController();
             controller.setOrderService(orderService);
             controller.setOnCheckout(this::loadCheckoutView);
+            controller.setOnBack(this::loadRestaurantsView);
+            if(clearBasket)com.example.smartfooddeliverysystem.service.CartService.getInstance().clearCart();
             controller.initializeData(selectedRestaurant);
 
             mainBorderPane.setCenter(orderView);
+            basketRestaurant=selectedRestaurant;
         } catch (IOException e) {
             e.printStackTrace();
         }
