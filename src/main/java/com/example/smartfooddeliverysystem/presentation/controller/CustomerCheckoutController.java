@@ -31,6 +31,7 @@ public class CustomerCheckoutController {
     @FXML private TextField deliveryAddress;
     @FXML private Label locationInfo;
     @FXML private Label totalLabel;
+    @FXML private Label summaryCashLabel;
     @FXML private Label subtotalLabel;
     @FXML private Label distanceLabel;
     @FXML private Label deliveryFeeLabel;
@@ -97,7 +98,7 @@ public class CustomerCheckoutController {
         this.orderService = service;
         this.onBack = onBack;
         this.onSuccess = onSuccess;
-        subtotalLabel.setText("Food subtotal: $" + cartService.getTotalAmount().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+        subtotalLabel.setText("$" + cartService.getTotalAmount().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
         updateProcessButton();
         UiTasks.run(service::getSchedulingSettings,s->{if(!active)return;schedulingSettings=s;showSchedule();},e->{if(active)scheduleWindowLabel.setText("Could not load scheduling settings. Click Choose time to retry.");});
         UiTasks.run(service::getPricingSettings,s->{
@@ -107,7 +108,6 @@ public class CustomerCheckoutController {
             deliveryTypeChoice.getItems().setAll(s.expressEnabled()?java.util.List.of(OrderType.values()):java.util.List.of(OrderType.STANDARD,OrderType.SCHEDULED));
             deliveryTypeChoice.setValue(!s.expressEnabled() && selected==OrderType.EXPRESS?OrderType.STANDARD:selected);suppressTypeChange=false;
             if(selected!=deliveryTypeChoice.getValue())refreshPriceAction();
-            expressSurchargeLabel.setText(s.expressEnabled()?"Express adds $"+s.expressSurcharge().toPlainString()+" for priority assignment.":"Express is currently unavailable.");
             showOffer(s.freeDeliveryEnabled()?s.freeDeliveryThreshold():null,cartService.getTotalAmount());
         },e->{if(active)offerLabel.setText("Offers will be checked when you select a delivery location.");});
     }
@@ -118,6 +118,9 @@ public class CustomerCheckoutController {
         refreshPriceBtn.setDisable(!active || placing || latitude == null || longitude == null);
         applyPromoButton.setDisable(!active || placing || latitude==null || longitude==null);
         removePromoButton.setDisable(!active || placing || appliedCode==null);
+        removePromoButton.setVisible(appliedCode!=null);removePromoButton.setManaged(appliedCode!=null);
+        String action=deliveryTypeChoice.getValue()==OrderType.SCHEDULED?"Place scheduled order":"Place order";
+        processBtn.setText(quote==null?action:action+" · $"+quote.totalAmount().toPlainString());
     }
 
     private com.example.smartfooddeliverysystem.model.delivery.DeliveryType billingType(){
@@ -142,7 +145,7 @@ public class CustomerCheckoutController {
             try {
                 FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/ScheduleDeliveryDialog.fxml"));Parent form=loader.load();
                 loader.<ScheduleDeliveryController>getController().initializeData(orderService,settings,scheduledFor,selected->{scheduledFor=selected;showSchedule();refreshPriceAction();});
-                ModalDialogs.create(changeScheduleButton,form,"Scheduled delivery",()->false).showAndWait();
+                ModalDialogs.createAdaptive(changeScheduleButton,form,"Scheduled delivery",()->false).showAndWait();
             }catch(java.io.IOException e){scheduleWindowLabel.setText("Unable to open the scheduling form. Please retry.");}
         },e->{changeScheduleButton.setDisable(false);if(active)scheduleWindowLabel.setText("Unable to load scheduling settings. Check migrations 007 and 008 and retry.");});
     }
@@ -183,12 +186,15 @@ public class CustomerCheckoutController {
         if (!active || placing) return;
         long revision = ++quoteRevision;
         quote = null;checkoutPaymentController.setAmount(null);
+        summaryCashLabel.setText("Your cash amount appears after the delivery price is calculated.");
+        totalLabel.setText("—");
+        deliveryFeeLabel.setText("—");discountLabel.setText("—");freeDeliveryLabel.setText("—");peakSurchargeLabel.setText("—");expressSurchargeLabel.setText("—");
         updateProcessButton();
         if (latitude == null || longitude == null || orderService == null) return;
         if(deliveryTypeChoice.getValue()==OrderType.SCHEDULED && scheduledFor==null){pricingStatusLabel.setText("Choose a scheduled delivery time to calculate your total.");return;}
-        deliveryFeeLabel.setText("Delivery fee: calculating...");
+        deliveryFeeLabel.setText("Calculating...");
         distanceLabel.setText("Delivery distance: calculating...");
-        totalLabel.setText("Total: calculating...");
+        totalLabel.setText("Calculating...");
         pricingStatusLabel.setText("Checking current menu prices and delivery location...");
         updateProcessButton();
         double lat = latitude, lng = longitude;
@@ -198,27 +204,28 @@ public class CustomerCheckoutController {
         UiTasks.run(() -> orderService.quoteOrder(new OrderPlacementRequest(restaurant.getId(),address,lat,lng,requests,type,target,code,null)), result -> {
             if (!active || revision != quoteRevision) return;
             quote = result;checkoutPaymentController.setAmount(result.totalAmount());
-            subtotalLabel.setText("Food subtotal: $" + result.foodSubtotal().toPlainString());
-            deliveryFeeLabel.setText("Delivery fee: $" + result.deliveryFee().toPlainString());
-            discountLabel.setText("Food discount"+(result.promoCode()==null?"":" ("+result.promoCode()+")")+": −$"+result.foodDiscount().toPlainString());
-            freeDeliveryLabel.setText("Free standard delivery saving: −$"+result.freeDeliverySaving().toPlainString());
-            peakSurchargeLabel.setText("Peak-hour surcharge: +$"+result.peakSurcharge().toPlainString());
-            expressSurchargeLabel.setText("Express surcharge: +$"+result.expressSurcharge().toPlainString());
+            summaryCashLabel.setText("Pay $"+result.totalAmount().toPlainString()+" in cash when your order arrives.");
+            subtotalLabel.setText("$" + result.foodSubtotal().toPlainString());
+            deliveryFeeLabel.setText("$" + result.deliveryFee().toPlainString());
+            discountLabel.setText("−$"+result.foodDiscount().toPlainString());
+            freeDeliveryLabel.setText("−$"+result.freeDeliverySaving().toPlainString());
+            peakSurchargeLabel.setText("+$"+result.peakSurcharge().toPlainString());
+            expressSurchargeLabel.setText("+$"+result.expressSurcharge().toPlainString());
             promoStatusLabel.setText(result.promoCode()==null?"Enter a restaurant code to get a food discount.":"Applied "+result.promoCode()+" — saved $"+result.foodDiscount().toPlainString());
             showOffer(result.freeDeliveryThreshold(),result.foodSubtotal());
             distanceLabel.setText(String.format("Delivery distance: %.2f km (straight-line)", result.distanceKm()));
-            totalLabel.setText("Total: $" + result.totalAmount().toPlainString());
+            totalLabel.setText("$" + result.totalAmount().toPlainString());
             pricingStatusLabel.setText("Prices are checked again when you place the order.");
             updateProcessButton();
         }, error -> {
             if (!active || revision != quoteRevision) return;
-            deliveryFeeLabel.setText("Delivery fee: unavailable");
+            deliveryFeeLabel.setText("Unavailable");
             distanceLabel.setText("Delivery distance: unavailable");
-            totalLabel.setText("Total: unavailable");
+            totalLabel.setText("Unavailable");
             pricingStatusLabel.setText(error instanceof OrderValidationException ? error.getMessage()
                     : "Could not calculate the price. Click Update price to retry.");
             promoStatusLabel.setText(code==null?"":error instanceof OrderValidationException?error.getMessage():"Unable to check this code. Retry or remove it.");
-            discountLabel.setText("Food discount: unavailable");freeDeliveryLabel.setText("Free delivery saving: unavailable");peakSurchargeLabel.setText("Peak surcharge: unavailable");expressSurchargeLabel.setText("Express surcharge: unavailable");
+            discountLabel.setText("Unavailable");freeDeliveryLabel.setText("Unavailable");peakSurchargeLabel.setText("Unavailable");expressSurchargeLabel.setText("Unavailable");
             updateProcessButton();
         });
     }

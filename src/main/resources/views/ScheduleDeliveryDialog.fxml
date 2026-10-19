@@ -1,41 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.web.WebView?>
-<?import javafx.geometry.Insets?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ScheduleDeliveryController" prefWidth="680" spacing="18" styleClass="dialog-card">
-    <HBox alignment="CENTER_LEFT">
-        <VBox spacing="5" HBox.hgrow="ALWAYS">
-            <Label text="SMART FOOD DELIVERY" styleClass="eyebrow" wrapText="true"/>
-            <Label text="Choose a delivery time" fx:id="dialogTitle" styleClass="page-title" wrapText="true"/>
-        </VBox>
-        <Button text="×" onAction="#closeAction" styleClass="close-button"/>
-    </HBox>
-    <Label text="" fx:id="dialogMessage" styleClass="muted" wrapText="true"/>
-    <HBox spacing="16">
-        <VBox spacing="7" HBox.hgrow="ALWAYS">
-            <Label text="Delivery date" styleClass="field-label" wrapText="true"/>
-            <DatePicker fx:id="scheduleDatePicker" maxWidth="Infinity"/>
-        </VBox>
-        <VBox spacing="7">
-            <Label text="Hour (24-hour)" styleClass="field-label" wrapText="true"/>
-            <ChoiceBox fx:id="scheduleHour" prefWidth="100"/>
-        </VBox>
-        <VBox spacing="7">
-            <Label text="Minute" styleClass="field-label" wrapText="true"/>
-            <ChoiceBox fx:id="scheduleMinute" prefWidth="100"/>
-        </VBox>
-    </HBox>
-    <Label text="" fx:id="scheduleNotice" styleClass="note" wrapText="true"/>
-    <VBox spacing="10" styleClass="timeline">
-        <Label text="" fx:id="confirmationPreview" styleClass="metric" wrapText="true"/>
-        <Label text="" fx:id="preparationPreview" styleClass="metric" wrapText="true"/>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/ScheduleDelivery.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ScheduleDeliveryController" prefWidth="640" maxWidth="640" spacing="19" styleClass="schedule-dialog">
+  <HBox alignment="CENTER_LEFT" spacing="16">
+    <VBox spacing="5" HBox.hgrow="ALWAYS">
+      <Label text="PLAN YOUR DELIVERY" styleClass="eyebrow"/>
+      <Label text="A time that suits you." styleClass="title"/>
     </VBox>
-    <Label text="This is a requested delivery time, not a guaranteed arrival deadline." styleClass="muted" wrapText="true"/>
-    <Label text="" fx:id="dialogStatus" styleClass="validation" wrapText="true"/>
-    <Separator/>
-    <HBox alignment="CENTER_RIGHT" spacing="12">
-        <Button fx:id="cancelButton" text="Cancel" onAction="#closeAction" styleClass="secondary-button"/>
-        <Button fx:id="submitButton" text="Use this time" onAction="#submitAction"/>
+    <Button fx:id="closeButton" onAction="#closeAction" text="×" styleClass="close-button"/>
+  </HBox>
+  <Label text="Choose when you would like your order delivered." styleClass="muted" wrapText="true"/>
+  <VBox spacing="14" styleClass="selection-card">
+    <HBox alignment="CENTER_LEFT"><Label text="Delivery date &amp; time" styleClass="section-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/><Label text="24-hour clock" styleClass="small-muted"/></HBox>
+    <HBox spacing="12" alignment="BOTTOM_LEFT">
+      <VBox spacing="7" HBox.hgrow="ALWAYS"><Label text="Date" styleClass="field-label"/><DatePicker fx:id="scheduleDatePicker" maxWidth="Infinity"/></VBox>
+      <VBox spacing="7"><Label text="Hour" styleClass="field-label"/><ChoiceBox fx:id="scheduleHour" prefWidth="94"/></VBox>
+      <Label text=":" styleClass="colon"/>
+      <VBox spacing="7"><Label text="Minute" styleClass="field-label"/><ChoiceBox fx:id="scheduleMinute" prefWidth="94"/></VBox>
     </HBox>
+    <Label fx:id="dialogMessage" text="" styleClass="small-muted"/>
+  </VBox>
+  <VBox spacing="12" styleClass="timeline-card">
+    <Label text="HOW YOUR ORDER IS PLANNED" styleClass="eyebrow"/>
+    <HBox spacing="13" alignment="CENTER_LEFT"><Label text="1" styleClass="step"/><VBox spacing="3"><Label text="Restaurant can confirm from" styleClass="small-muted"/><Label fx:id="confirmationPreview" text="" styleClass="timeline-value"/></VBox></HBox>
+    <HBox spacing="13" alignment="CENTER_LEFT"><Label text="2" styleClass="step"/><VBox spacing="3"><Label text="Preparation can start from" styleClass="small-muted"/><Label fx:id="preparationPreview" text="" styleClass="timeline-value"/></VBox></HBox>
+    <Separator/>
+    <HBox spacing="13" alignment="CENTER_LEFT"><Label text="3" styleClass="step-final"/><VBox spacing="3"><Label text="Your requested delivery" styleClass="small-muted"/><Label fx:id="deliveryPreview" text="" styleClass="timeline-value"/></VBox></HBox>
+  </VBox>
+  <Label fx:id="scheduleNotice" text="" wrapText="true" styleClass="muted"/>
+  <Label fx:id="dialogStatus" text="" wrapText="true" visible="false" managed="false" styleClass="validation"/>
+  <Separator/>
+  <HBox alignment="CENTER_RIGHT" spacing="10"><Button fx:id="cancelButton" onAction="#closeAction" text="Cancel" styleClass="secondary-button"/><Button fx:id="submitButton" onAction="#submitAction" text="Use this time" styleClass="primary-button"/></HBox>
 </VBox>

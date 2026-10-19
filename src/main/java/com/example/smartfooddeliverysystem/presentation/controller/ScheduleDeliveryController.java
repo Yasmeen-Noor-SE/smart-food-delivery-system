@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 public class ScheduleDeliveryController {
     @FXML private DatePicker scheduleDatePicker;
     @FXML private ChoiceBox<Integer> scheduleHour,scheduleMinute;
-    @FXML private Label dialogMessage,dialogStatus,scheduleNotice,confirmationPreview,preparationPreview;
+    @FXML private Label dialogMessage,dialogStatus,scheduleNotice,confirmationPreview,preparationPreview,deliveryPreview;
     @FXML private Button submitButton;
     private OrderService service;
     private FulfillmentSettings settings;
@@ -32,13 +32,15 @@ public class ScheduleDeliveryController {
             public LocalDate fromString(String value){return value==null || value.isBlank()?null:LocalDate.parse(value,format);}
         });
         scheduleDatePicker.setPromptText("dd/mm/yyyy");
+        dialogStatus.managedProperty().bind(dialogStatus.textProperty().isNotEmpty());
+        dialogStatus.visibleProperty().bind(dialogStatus.managedProperty());
         scheduleDatePicker.valueProperty().addListener((o,a,b)->preview());
         scheduleHour.valueProperty().addListener((o,a,b)->preview());scheduleMinute.valueProperty().addListener((o,a,b)->preview());
     }
     public void initializeData(OrderService service,FulfillmentSettings settings,Instant selected,Consumer<Instant> onSelected){
         this.service=service;this.settings=settings;this.onSelected=onSelected;
-        var time=service.getTime();dialogMessage.setText("Your time is shown in "+time.zone()+".");
-        scheduleNotice.setText("Allow at least "+settings.preparationLeadMinutes()+" minutes of notice. Confirmation opens "+settings.confirmationLeadMinutes()+" minutes before delivery.");
+        var time=service.getTime();dialogMessage.setText("Times shown in "+time.zone()+".");
+        scheduleNotice.setText("Allow at least "+settings.preparationLeadMinutes()+" minutes of preparation notice. This is a requested delivery time; arrival is not guaranteed.");
         scheduleDatePicker.setDayCellFactory(p->new DateCell(){@Override public void updateItem(LocalDate day,boolean empty){super.updateItem(day,empty);setDisable(empty || day.isBefore(time.today()));}});
         Instant initial=selected==null?time.now().plusSeconds((settings.preparationLeadMinutes()+15L)*60):selected;
         var local=initial.atZone(time.zone());scheduleDatePicker.setValue(local.toLocalDate());scheduleHour.setValue(local.getHour());scheduleMinute.setValue(local.getMinute());preview();
@@ -51,11 +53,12 @@ public class ScheduleDeliveryController {
     private void preview(){
         if(service==null)return;
         try {
-            var selected=selected();var format=DateTimeFormatter.ofPattern("EEE, d MMM · h:mm a");
-            confirmationPreview.setText("Confirm from: "+selected.minusSeconds(settings.confirmationLeadMinutes()*60L).atZone(service.getTime().zone()).format(format));
-            preparationPreview.setText("Prepare from: "+selected.minusSeconds(settings.preparationLeadMinutes()*60L).atZone(service.getTime().zone()).format(format));
+            var selected=selected();var format=DateTimeFormatter.ofPattern("EEE, d MMM · HH:mm");
+            confirmationPreview.setText(selected.minusSeconds(settings.confirmationLeadMinutes()*60L).atZone(service.getTime().zone()).format(format));
+            preparationPreview.setText(selected.minusSeconds(settings.preparationLeadMinutes()*60L).atZone(service.getTime().zone()).format(format));
+            deliveryPreview.setText(selected.atZone(service.getTime().zone()).format(format));
             dialogStatus.setText("");
-        }catch(RuntimeException e){confirmationPreview.setText("Choose a valid date and time.");preparationPreview.setText("");}
+        }catch(RuntimeException e){confirmationPreview.setText("Choose a valid date and time.");preparationPreview.setText("");deliveryPreview.setText("");}
     }
     @FXML private void submitAction(){
         try {
