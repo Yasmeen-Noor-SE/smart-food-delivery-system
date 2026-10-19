@@ -25,6 +25,12 @@ public class MenuService {
 
     public MenuItem addMenuItem(Long restaurantId, String name, String description,
                                 BigDecimal price, File imageFile) {
+        return addMenuItem(restaurantId, name, description, price, imageFile, true);
+    }
+
+    public MenuItem addMenuItem(Long restaurantId, String name, String description,
+                                BigDecimal price, File imageFile, boolean available) {
+        validate(name, price);
 
         String imageUrl = null;
         if (imageFile != null) {
@@ -34,9 +40,9 @@ public class MenuService {
 
         MenuItem newItem = new MenuItem(
                 null, restaurantId, name, description, price, imageUrl,
-                true,  // available by default
-                true,  // active
-                null   // createdAt — DB generates it
+                available,
+                true,
+                null
         );
 
         return menuItemRepository.save(newItem);
@@ -44,9 +50,20 @@ public class MenuService {
 
     public void updateMenuItem(Long itemId, String name, String description,
                                BigDecimal price, File newImageFile) {
+        updateItem(itemId, name, description, price, newImageFile, null);
+    }
+
+    public void updateMenuItem(Long itemId, String name, String description,
+                               BigDecimal price, File newImageFile, boolean available) {
+        updateItem(itemId, name, description, price, newImageFile, available);
+    }
+
+    private void updateItem(Long itemId, String name, String description,
+                            BigDecimal price, File newImageFile, Boolean available) {
+        validate(name, price);
 
         Optional<MenuItem> existingOpt = menuItemRepository.findById(itemId);
-        if (existingOpt.isEmpty()) {
+        if (existingOpt.isEmpty() || !existingOpt.get().isActive()) {
             throw new IllegalArgumentException("Menu item not found");
         }
         MenuItem existing = existingOpt.get();
@@ -59,7 +76,7 @@ public class MenuService {
 
         MenuItem updated = new MenuItem(
                 existing.getId(), existing.getRestaurantId(), name, description, price, imageUrl,
-                existing.isAvailable(), existing.isActive(), existing.getCreatedAt()
+                available == null ? existing.isAvailable() : available, existing.isActive(), existing.getCreatedAt()
         );
 
         menuItemRepository.update(updated);
@@ -71,5 +88,13 @@ public class MenuService {
 
     public void deleteMenuItem(Long itemId) {
         menuItemRepository.softDelete(itemId);
+    }
+
+    private void validate(String name, BigDecimal price) {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Enter an item name.");
+        if (price == null || price.signum() <= 0 || price.scale() > 2
+                || price.compareTo(new BigDecimal("99999999.99")) > 0) {
+            throw new IllegalArgumentException("Enter a positive price with up to 2 decimal places.");
+        }
     }
 }

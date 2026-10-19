@@ -1,0 +1,59 @@
+.menu-page { -fx-background-color:#F2EFE7; -fx-font-family:"Segoe UI"; -fx-font-size:13; }
+.menu-page .label,.menu-item-card .label,.menu-dialog .label { -fx-text-fill:#0B3F73; }
+.page-heading { -fx-padding:28 28 16 28; }
+.page-title { -fx-font-family:"Cambria"; -fx-font-size:31; -fx-font-weight:bold; }
+.eyebrow { -fx-font-size:10; -fx-font-weight:bold; }
+.muted { -fx-font-size:12; }
+.small-muted { -fx-font-size:11; }
+.menu-page .muted,.menu-item-card .muted,.menu-dialog .muted { -fx-text-fill:#627F91; }
+.menu-page .small-muted,.menu-item-card .small-muted,.menu-dialog .small-muted { -fx-text-fill:#708894; }
+.restaurant-strip { -fx-background-color:#DFECE7; -fx-background-radius:10; -fx-padding:12 16; }
+.restaurant-mark { -fx-background-color:#CEDFD8; -fx-background-radius:9; }
+.line-icon { -fx-fill:transparent; -fx-stroke:#3C7183; -fx-stroke-width:1.5; -fx-stroke-line-cap:ROUND; -fx-stroke-line-join:ROUND; }
+.restaurant-name { -fx-font-family:"Cambria"; -fx-font-size:19; -fx-font-weight:bold; }
+.menu-body { -fx-padding:0 28 28 28; }
+.menu-item-card { -fx-background-color:white; -fx-background-radius:12; -fx-border-radius:12; -fx-border-color:#DFE7E2; -fx-padding:18; -fx-font-family:"Segoe UI"; }
+.menu-item-card:hover { -fx-border-color:#A6C3B7; }
+.item-image-frame { -fx-background-color:#EDF3EE; -fx-background-radius:9; }
+.photo-icon { -fx-fill:transparent; -fx-stroke:#87AAA0; -fx-stroke-width:1.3; -fx-stroke-line-cap:ROUND; -fx-stroke-line-join:ROUND; }
+.image-caption { -fx-font-size:10; }
+.menu-item-card .image-caption { -fx-text-fill:#7D998F; }
+.item-title { -fx-font-family:"Cambria"; -fx-font-size:22; -fx-font-weight:bold; }
+.item-price { -fx-font-family:"Cambria"; -fx-font-size:23; -fx-font-weight:bold; }
+.button,.toggle-button { -fx-font-family:"Segoe UI"; -fx-font-size:12; -fx-cursor:hand; -fx-background-radius:6; -fx-border-radius:6; -fx-padding:9 14; }
+.primary-button { -fx-background-color:#3368A0; -fx-text-fill:white; -fx-font-weight:bold; }
+.primary-button:hover { -fx-background-color:#457CB4; }
+.secondary-button { -fx-background-color:transparent; -fx-border-color:#BCCDD5; -fx-text-fill:#3368A0; }
+.secondary-button:hover { -fx-background-color:#EDF4F2; }
+.danger-link { -fx-background-color:transparent; -fx-text-fill:#A15B53; }
+.danger-link:hover { -fx-background-color:#FCF0EE; }
+.danger-button { -fx-background-color:#A9534D; -fx-text-fill:white; -fx-font-weight:bold; }
+.danger-button:hover { -fx-background-color:#94473F; }
+.state-toggle { -fx-font-size:11; -fx-font-weight:bold; -fx-padding:7 12; -fx-background-radius:15; -fx-border-radius:15; }
+.item-available,.restaurant-open { -fx-background-color:#DCEEE1; -fx-text-fill:#35684E; }
+.item-unavailable,.restaurant-closed { -fx-background-color:#E9EDF1; -fx-text-fill:#6C7E8A; }
+.filter-group { -fx-background-color:#E7ECE7; -fx-background-radius:8; -fx-padding:3; }
+.filter-button { -fx-background-color:transparent; -fx-text-fill:#627D8A; -fx-padding:7 12; -fx-font-size:11; }
+.filter-button:selected { -fx-background-color:white; -fx-text-fill:#0B3F73; -fx-effect:dropshadow(gaussian,rgba(17,62,77,.08),4,0,0,1); }
+.text-field { -fx-font-family:"Segoe UI"; -fx-font-size:12; -fx-background-color:white; -fx-border-color:#D2DED8; -fx-background-radius:7; -fx-border-radius:7; -fx-padding:10 12; -fx-text-fill:#0B3F73; -fx-prompt-text-fill:#879B9F; }
+.text-field:focused,.text-area:focused { -fx-border-color:#3368A0; }
+.text-area { -fx-font-family:"Segoe UI"; -fx-font-size:12; -fx-background-color:white; -fx-border-color:#D2DED8; -fx-background-radius:7; -fx-border-radius:7; -fx-text-fill:#0B3F73; -fx-prompt-text-fill:#879B9F; }
+.text-area .content { -fx-background-color:white; -fx-background-radius:7; -fx-padding:9 11; }
+.scroll-pane,.scroll-pane > .viewport { -fx-background-color:transparent; -fx-padding:0; }
+.scroll-bar { -fx-background-color:transparent; -fx-pref-width:9; }
+.scroll-bar .thumb { -fx-background-color:#AEC5BC; -fx-background-radius:8; }
+.scroll-bar .increment-button,.scroll-bar .decrement-button,.scroll-bar .increment-arrow,.scroll-bar .decrement-arrow { -fx-padding:0; }
+.menu-dialog { -fx-font-family:"Segoe UI"; -fx-background-color:#F2EFE7; -fx-background-radius:14; -fx-padding:24; }
+.dialog-title { -fx-font-family:"Cambria"; -fx-font-size:28; -fx-font-weight:bold; }
+.field-label { -fx-font-size:12; -fx-font-weight:bold; }
+.upload-preview { -fx-background-color:#E7EFE8; -fx-background-radius:10; -fx-border-color:#B9CEC2; -fx-border-radius:10; -fx-border-style:segments(5,4); }
+.availability-panel { -fx-background-color:#DFECE7; -fx-background-radius:9; -fx-padding:13 15; }
+.rule { -fx-background-color:#DAE3DD; }
+.close-button { -fx-background-color:transparent; -fx-border-width:0; -fx-padding:0 5; -fx-text-fill:#6A8794; -fx-font-size:22; }
+.validation { -fx-text-fill:#A9534D; -fx-font-size:12; }
+.menu-dialog .validation { -fx-text-fill:#A9534D; }
+.dialog-subject { -fx-background-color:#C8DFDB; -fx-background-radius:8; -fx-padding:13; -fx-font-family:"Cambria"; -fx-font-size:18; }
+.empty-panel { -fx-background-color:white; -fx-background-radius:12; -fx-padding:50; -fx-alignment:CENTER; }
+
+.state-toggle:hover { -fx-effect:dropshadow(gaussian,rgba(51,104,160,.16),5,0,0,0); }
+.state-toggle:focused { -fx-border-color:#3368A0; -fx-border-width:1; }

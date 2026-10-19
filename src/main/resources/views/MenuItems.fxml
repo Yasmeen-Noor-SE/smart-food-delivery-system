@@ -1,54 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.ToggleButton?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-
-<BorderPane fx:id="contentPane" prefHeight="750.4" prefWidth="912.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.MenuItemsController">
-   <top>
-      <HBox prefHeight="56.0" prefWidth="912.0" BorderPane.alignment="CENTER">
-         <children>
-            <Label fx:id="restName" prefHeight="56.0" prefWidth="999.0" style="-fx-font-size: 25; -fx-font-family: cambria; -fx-font-weight: bold;" text="Restaurant name here" textFill="#0b3f73">
-               <HBox.margin>
-                  <Insets left="10.0" />
-               </HBox.margin>
-            </Label>
-            <ToggleButton fx:id="openCloseToggle" mnemonicParsing="false" onAction="#openCloseToggleAction" prefHeight="35.0" prefWidth="639.0" style="-fx-background-radius: 10;" text="NowOpen/NowClosed">
-               <HBox.margin>
-                  <Insets bottom="10.0" right="10.0" top="10.0" />
-               </HBox.margin>
-            </ToggleButton>
-         </children>
-      </HBox>
-   </top>
-   <center>
-      <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
-         <children>
-            <HBox spacing="10.0">
-               <children>
-                  <TextField fx:id="searchBar" prefHeight="26.0" prefWidth="418.0" promptText="search for items" />
-                  <Button fx:id="newItemBtn" mnemonicParsing="false" onAction="#newItemAction" prefHeight="26.0" prefWidth="141.0" style="-fx-background-color: #0b3f73; -fx-text-fill: #ffffff; -fx-background-radius: 10; -fx-cursor: hand; -fx-font-weight: bold;" text=" + Add new item" />
-               </children>
-            </HBox>
-            <ScrollPane hbarPolicy="NEVER" stylesheets="@../styleSheets/ScrollPane.css">
-               <content>
-                  <VBox fx:id="itemsContainer" prefHeight="675.0" prefWidth="891.0" spacing="10.0">
-                     <padding>
-                        <Insets bottom="10.0" right="10.0" top="10.0" />
-                     </padding>
-                  </VBox>
-               </content>
-            </ScrollPane>
-         </children>
-         <BorderPane.margin>
-            <Insets bottom="10.0" left="10.0" right="10.0" />
-         </BorderPane.margin>
-      </VBox>
-   </center>
-</BorderPane>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.shape.*?>
+<BorderPane fx:controller="com.example.smartfooddeliverysystem.presentation.controller.MenuItemsController" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:id="contentPane" styleClass="menu-page" stylesheets="@../styleSheets/ManagerMenu.css"><top><VBox spacing="14" styleClass="page-heading"><Label text="RESTAURANT MANAGEMENT" styleClass="eyebrow"/><HBox spacing="18" alignment="CENTER_LEFT"><VBox spacing="6" HBox.hgrow="ALWAYS"><Label text="Restaurant menu" styleClass="page-title"/><Label text="Make every item look as good as it tastes." styleClass="muted"/></VBox><Button fx:id="refreshMenuButton" text="Refresh" onAction="#refreshAction" styleClass="secondary-button"/><Button fx:id="newItemBtn" onAction="#newItemAction" text="+ Add menu item" styleClass="primary-button"/></HBox>
+<HBox spacing="14" alignment="CENTER_LEFT" styleClass="restaurant-strip"><StackPane minWidth="34" prefWidth="34" maxWidth="34" minHeight="34" styleClass="restaurant-mark"><SVGPath content="M3 10 L5 3 H19 L21 10 M3 10 Q6 14 9 10 Q12 14 15 10 Q18 14 21 10 M5 13 V22 H19 V13 M10 22 V16 H14 V22" styleClass="line-icon"/></StackPane><VBox spacing="4" HBox.hgrow="ALWAYS"><Label fx:id="restName" text="Your restaurant" styleClass="restaurant-name"/><Label fx:id="restaurantStatusHint" text="Loading restaurant status&#8230;" styleClass="small-muted"/></VBox><Label text="RESTAURANT STATUS" styleClass="eyebrow"/><ToggleButton fx:id="openCloseToggle" onAction="#openCloseToggleAction" text="Open for orders" selected="false" styleClass="state-toggle"/></HBox>
+<HBox spacing="12" alignment="CENTER_LEFT"><TextField fx:id="searchBar" promptText="Search menu items&#8230;" prefWidth="330"/><Region HBox.hgrow="ALWAYS"/><HBox spacing="4" styleClass="filter-group"><ToggleButton fx:id="allFilter" text="All items" selected="true" styleClass="filter-button"/><ToggleButton fx:id="availableFilter" text="Available" styleClass="filter-button"/><ToggleButton fx:id="unavailableFilter" text="Unavailable" styleClass="filter-button"/></HBox></HBox><HBox alignment="CENTER_LEFT"><Label fx:id="resultsLabel" text="" styleClass="small-muted" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><Label fx:id="statusLabel" text="Loading menu&#8230;" styleClass="small-muted"/></HBox>
+</VBox></top><center><ScrollPane fx:id="menuScroll" fitToWidth="true" hbarPolicy="NEVER"><content><VBox fx:id="itemsContainer" spacing="12" styleClass="menu-body"/></content></ScrollPane></center></BorderPane>
