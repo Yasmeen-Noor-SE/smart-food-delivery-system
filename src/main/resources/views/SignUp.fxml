@@ -1,135 +1,189 @@
-<?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.control.Hyperlink?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.Tab?>
-<?import javafx.scene.control.TabPane?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.SVGPath?>
-<?import javafx.scene.text.Font?>
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
 <?import javafx.scene.web.WebView?>
-
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.SignUpController" styleClass="global-style">
-   <center>
-      <TabPane fx:id="applyTabPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="464.0" prefWidth="430.0" style="-fx-background-color: #C8DFDB; -fx-background-radius: 5; -fx-border-radius: 5;" stylesheets="@../styleSheets/TabPane.css" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
-        <tabs>
-          <Tab text="Sign Up">
-               <content>
-                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="5.0">
-                     <children>
-                        <Label prefHeight="39.0" prefWidth="399.0" style="-fx-font-size: 25; -fx-font-weight: bold;" text="Create an account">
-                           <font>
-                              <Font name="System Bold" size="20.0" />
-                           </font>
-                        </Label>
-                        <TextField fx:id="customerFirstName" promptText="First name" />
-                        <TextField fx:id="customerLastName" layoutX="20.0" layoutY="54.0" promptText="Last name" />
-                        <TextField fx:id="customerEmail" layoutX="20.0" layoutY="88.0" promptText="email address" />
-                        <PasswordField fx:id="customerPassword" promptText="Password" />
-                        <PasswordField fx:id="customerConfrimPassword" layoutX="20.0" layoutY="157.0" promptText="Confirm password" />
-                        <TextField fx:id="customerPhone" promptText="Phone number" />
-                        <HBox prefHeight="52.0" prefWidth="274.0">
-                           <children>
-                              <CheckBox fx:id="customerPolicyCheck" mnemonicParsing="false" prefHeight="52.0" prefWidth="95.0" text="agree to our" />
-                              <Hyperlink fx:id="customerPloicy" onAction="#customerPolicyAction" prefHeight="83.0" prefWidth="60.0" text="Policy" textFill="#0b3f73" underline="true" />
-                           </children>
-                        </HBox>
-                        <Button fx:id="signUp" mnemonicParsing="false" onAction="#signUpAction" prefHeight="42.0" prefWidth="439.0" style="-fx-font-size: 15;" text="Sign Up" textFill="#f2efe7">
-                           <font>
-                              <Font size="15.0" />
-                           </font>
-                        </Button>
-                        <HBox prefHeight="27.0" prefWidth="335.0">
-                           <children>
-                              <Label alignment="CENTER" contentDisplay="TOP" prefHeight="26.0" prefWidth="154.0" style="-fx-font-size: 13;" text="Already have an account ?" textFill="#0b3f73">
-                                 <font>
-                                    <Font name="Cambria" size="13.0" />
-                                 </font>
-                              </Label>
-                              <Hyperlink fx:id="login" onAction="#loginAction" prefHeight="45.0" prefWidth="220.0" text="Log in" textFill="#0b3f73" underline="true" />
-                           </children>
-                        </HBox>
-                     </children>
-                     <padding>
-                        <Insets left="10.0" right="20.0" />
-                     </padding>
-                  </VBox>
-               </content>
-            </Tab>
-          <Tab text="Apply as a restaurant">
-               <content>
-                  <VBox prefHeight="436.0" prefWidth="427.0" spacing="5.0">
-                     <children>
-                        <Label prefHeight="39.0" prefWidth="399.0" style="-fx-font-size: 25; -fx-font-weight: bold;" text="Join as a restaurant">
-                           <font>
-                              <Font name="System Bold" size="20.0" />
-                           </font>
-                        </Label>
-                        <ScrollPane hbarPolicy="NEVER" prefHeight="202.0" prefWidth="390.0" stylesheets="@../styleSheets/ScrollPane.css" vbarPolicy="ALWAYS">
-                           <content>
-                              <VBox prefHeight="594.0" prefWidth="370.0" spacing="5.0">
-                                 <children>
-                                    <Label prefHeight="16.0" prefWidth="560.0" style="-fx-font-size: 20;" text="Personal information" />
-                                    <TextField fx:id="managerFirstName" promptText="First name" />
-                                    <TextField fx:id="managerLastName" promptText="Last name" />
-                                    <TextField fx:id="managerEmail" promptText="Email address" />
-                                    <PasswordField fx:id="managerPassword" promptText="Password" />
-                                    <PasswordField fx:id="managerConfirm" promptText="Confirm Password" />
-                                    <TextField fx:id="managerPhone" layoutX="10.0" layoutY="106.0" promptText="Personal phone number" />
-                                    <Label layoutX="10.0" layoutY="10.0" prefHeight="16.0" prefWidth="560.0" style="-fx-font-size: 20;" text="Restaurant information" />
-                                    <TextField fx:id="restName" layoutX="10.0" layoutY="39.0" promptText="Restaurant name" />
-                                    <TextField fx:id="restPhone" layoutX="10.0" layoutY="232.0" promptText="Restaurant phone number" />
-                                    <Button fx:id="uploadProof" contentDisplay="RIGHT" mnemonicParsing="false" onAction="#uploadProofAction" prefHeight="26.0" prefWidth="474.0" text="Upload business proof">
-                                       <graphic>
-                                          <SVGPath content="M 11,3 H 4 C 3.45,3 3,3.45 3,4 v 24 c 0,0.55 0.45,1 1,1 h 16 c 0.55,0 1,-0.45 1,-1 V 13 H 15.5 C 13.0125,13 11,10.9875 11,8.5 Z M 19.75625,10 14,4.24375 V 8.5 c 0,0.83125 0.66875,1.5 1.5,1.5 z M 0,4 C 0,1.79375 1.79375,0 4,0 h 8.34375 c 1.0625,0 2.08125,0.41875 2.83125,1.16875 l 7.65625,7.6625 C 23.58125,9.58125 24,10.6 24,11.6625 V 28 c 0,2.20625 -1.79375,4 -4,4 H 4 C 1.79375,32 0,30.20625 0,28 Z" fill="WHITE" scaleX="0.5" scaleY="0.5" />
-                                       </graphic>
-                                    </Button>
-                                    <Label fx:id="proofInfo" layoutX="10.0" layoutY="493.0" prefHeight="18.0" prefWidth="523.0" text="No file selected" />
-                                    <WebView fx:id="InteractiveMapHolder" prefHeight="185.0" prefWidth="370.0" />
-                                    <Label fx:id="locationInfo" prefHeight="18.0" prefWidth="523.0" text="No location selected" />
-                                 </children>
-                              </VBox>
-                           </content>
-                        </ScrollPane>
-                        <HBox prefHeight="52.0" prefWidth="274.0">
-                           <children>
-                              <CheckBox fx:id="restPolicyCheck" mnemonicParsing="false" prefHeight="52.0" prefWidth="95.0" text="agree to our" />
-                              <Hyperlink fx:id="restPolicy" onAction="#restPolicyAction" prefHeight="83.0" prefWidth="60.0" text="Policy" textFill="#0b3f73" underline="true" />
-                           </children>
-                        </HBox>
-                        <Button fx:id="apply" mnemonicParsing="false" onAction="#applyAction" prefHeight="42.0" prefWidth="439.0" style="-fx-font-size: 15;" text="Apply" textFill="#f2efe7">
-                           <font>
-                              <Font size="15.0" />
-                           </font>
-                        </Button>
-                        <HBox prefHeight="27.0" prefWidth="335.0">
-                           <children>
-                              <Label alignment="CENTER" contentDisplay="TOP" prefHeight="30.0" prefWidth="154.0" style="-fx-font-size: 13;" text="Already have an account ?" textFill="#0b3f73">
-                                 <font>
-                                    <Font name="Cambria" size="13.0" />
-                                 </font>
-                              </Label>
-                              <Hyperlink fx:id="login2" onAction="#login2Action" prefHeight="45.0" prefWidth="220.0" text="Log in" textFill="#0b3f73" underline="true" />
-                           </children>
-                        </HBox>
-                     </children>
-                     <padding>
-                        <Insets left="10.0" right="20.0" />
-                     </padding>
-                  </VBox>
-               </content></Tab>
-        </tabs>
-         <padding>
-            <Insets left="10.0" top="10.0" />
-         </padding>
-      </TabPane>
-   </center>
-</BorderPane>
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.SignUpController" fx:id="signUpPage" prefWidth="1200" prefHeight="750" styleClass="auth-page" stylesheets="@../styleSheets/Authentication.css">
+    <VBox fx:id="signupCard" maxWidth="640" prefHeight="590" maxHeight="700" minHeight="0" spacing="16" styleClass="auth-card">
+        <Label minHeight="-Infinity" text="App name" styleClass="brand-name"/>
+        <TabPane fx:id="applyTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS" minHeight="0" styleClass="auth-tabs">
+            <tabs>
+                <Tab text="Customer sign up">
+                    <content>
+                        <BorderPane>
+                            <center>
+                                <ScrollPane fx:id="customerFormScroll" fitToWidth="true" hbarPolicy="NEVER">
+                                    <content>
+                                        <VBox spacing="15" styleClass="form-content">
+                                            <VBox spacing="6">
+                                                <Label minHeight="-Infinity" text="Create an account" styleClass="page-title"/>
+                                                <Label minHeight="-Infinity" text="Your next meal starts here." styleClass="muted"/>
+                                            </VBox>
+                                            <GridPane hgap="14" vgap="14">
+                                                <columnConstraints>
+                                                    <ColumnConstraints percentWidth="50"/>
+                                                    <ColumnConstraints percentWidth="50"/>
+                                                </columnConstraints>
+                                                <children>
+                                                    <VBox spacing="6">
+                                                        <Label minHeight="-Infinity" text="First name" styleClass="field-label"/>
+                                                        <TextField fx:id="customerFirstName" promptText="First name"/>
+                                                    </VBox>
+                                                    <VBox GridPane.columnIndex="1" spacing="6">
+                                                        <Label minHeight="-Infinity" text="Last name" styleClass="field-label"/>
+                                                        <TextField fx:id="customerLastName" promptText="Last name"/>
+                                                    </VBox>
+                                                    <VBox GridPane.rowIndex="1" spacing="6">
+                                                        <Label minHeight="-Infinity" text="Email address" styleClass="field-label"/>
+                                                        <TextField fx:id="customerEmail" promptText="you@example.com"/>
+                                                    </VBox>
+                                                    <VBox GridPane.columnIndex="1" GridPane.rowIndex="1" spacing="6">
+                                                        <Label minHeight="-Infinity" text="Phone number" styleClass="field-label"/>
+                                                        <TextField fx:id="customerPhone" promptText="Your phone number"/>
+                                                    </VBox>
+                                                    <VBox GridPane.rowIndex="2" spacing="6">
+                                                        <Label minHeight="-Infinity" text="Password" styleClass="field-label"/>
+                                                        <PasswordField fx:id="customerPassword" promptText="Choose a password"/>
+                                                    </VBox>
+                                                    <VBox GridPane.columnIndex="1" GridPane.rowIndex="2" spacing="6">
+                                                        <Label minHeight="-Infinity" text="Confirm password" styleClass="field-label"/>
+                                                        <PasswordField fx:id="customerConfrimPassword" promptText="Repeat your password"/>
+                                                    </VBox>
+                                                </children>
+                                            </GridPane>
+                                            <Label minHeight="-Infinity" fx:id="customerValidationLabel" text="" styleClass="error-message" wrapText="true" visible="false" managed="false"/>
+                                        </VBox>
+                                    </content>
+                                </ScrollPane>
+                            </center>
+                            <bottom>
+                                <VBox spacing="13" styleClass="form-footer">
+                                    <HBox alignment="CENTER_LEFT" spacing="4">
+                                        <CheckBox fx:id="customerPolicyCheck" text="I agree to the"/>
+                                        <Hyperlink fx:id="customerPloicy" onAction="#customerPolicyAction" text="Policy"/>
+                                    </HBox>
+                                    <Button fx:id="signUp" onAction="#signUpAction" text="Create account" maxWidth="Infinity" styleClass="primary-button"/>
+                                </VBox>
+                            </bottom>
+                        </BorderPane>
+                    </content>
+                </Tab>
+                <Tab text="Apply as a restaurant">
+                    <content>
+                        <BorderPane>
+                            <center>
+                                <ScrollPane fx:id="managerFormScroll" fitToWidth="true" hbarPolicy="NEVER">
+                                    <content>
+                                        <VBox spacing="18" styleClass="form-content">
+                                            <VBox spacing="6">
+                                                <Label minHeight="-Infinity" text="Join as a restaurant" styleClass="page-title"/>
+                                                <Label minHeight="-Infinity" text="Create your manager account and submit your restaurant for review." styleClass="muted" wrapText="true"/>
+                                            </VBox>
+                                            <GridPane hgap="26">
+                                                <columnConstraints>
+                                                    <ColumnConstraints percentWidth="50"/>
+                                                    <ColumnConstraints percentWidth="50"/>
+                                                </columnConstraints>
+                                                <children>
+                                                    <VBox spacing="13">
+                                                        <Label minHeight="-Infinity" text="YOUR MANAGER ACCOUNT" styleClass="eyebrow"/>
+                                                        <GridPane hgap="12" vgap="12">
+                                                            <columnConstraints>
+                                                                <ColumnConstraints percentWidth="50"/>
+                                                                <ColumnConstraints percentWidth="50"/>
+                                                            </columnConstraints>
+                                                            <children>
+                                                                <VBox spacing="6">
+                                                                    <Label minHeight="-Infinity" text="First name" styleClass="field-label"/>
+                                                                    <TextField fx:id="managerFirstName" promptText="First name"/>
+                                                                </VBox>
+                                                                <VBox GridPane.columnIndex="1" spacing="6">
+                                                                    <Label minHeight="-Infinity" text="Last name" styleClass="field-label"/>
+                                                                    <TextField fx:id="managerLastName" promptText="Last name"/>
+                                                                </VBox>
+                                                                <VBox GridPane.rowIndex="1" GridPane.columnSpan="2" spacing="6">
+                                                                    <Label minHeight="-Infinity" text="Email address" styleClass="field-label"/>
+                                                                    <TextField fx:id="managerEmail" promptText="you@example.com"/>
+                                                                </VBox>
+                                                                <VBox GridPane.rowIndex="2" spacing="6">
+                                                                    <Label minHeight="-Infinity" text="Password" styleClass="field-label"/>
+                                                                    <PasswordField fx:id="managerPassword" promptText="Choose a password"/>
+                                                                </VBox>
+                                                                <VBox GridPane.columnIndex="1" GridPane.rowIndex="2" spacing="6">
+                                                                    <Label minHeight="-Infinity" text="Confirm password" styleClass="field-label"/>
+                                                                    <PasswordField fx:id="managerConfirm" promptText="Repeat password"/>
+                                                                </VBox>
+                                                                <VBox GridPane.rowIndex="3" GridPane.columnSpan="2" spacing="6">
+                                                                    <Label minHeight="-Infinity" text="Personal phone number" styleClass="field-label"/>
+                                                                    <TextField fx:id="managerPhone" promptText="Your contact number"/>
+                                                                </VBox>
+                                                            </children>
+                                                        </GridPane>
+                                                        <Label minHeight="-Infinity" text="Use your own contact details for the manager account." styleClass="small-muted" wrapText="true"/>
+                                                    </VBox>
+                                                    <VBox GridPane.columnIndex="1" spacing="13">
+                                                        <Label minHeight="-Infinity" text="YOUR RESTAURANT" styleClass="eyebrow"/>
+                                                        <VBox spacing="6">
+                                                            <Label minHeight="-Infinity" text="Restaurant name" styleClass="field-label"/>
+                                                            <TextField fx:id="restName" promptText="Restaurant name"/>
+                                                        </VBox>
+                                                        <GridPane hgap="12">
+                                                            <columnConstraints>
+                                                                <ColumnConstraints percentWidth="35"/>
+                                                                <ColumnConstraints percentWidth="65"/>
+                                                            </columnConstraints>
+                                                            <children>
+                                                                <VBox spacing="6">
+                                                                    <Label text="City" styleClass="field-label" minHeight="-Infinity"/>
+                                                                    <TextField fx:id="restCity" promptText="e.g. Nablus"/>
+                                                                </VBox>
+                                                                <VBox GridPane.columnIndex="1" spacing="6">
+                                                                    <Label text="Street address" styleClass="field-label" minHeight="-Infinity"/>
+                                                                    <TextField fx:id="restStreet" promptText="e.g. Haifa Street"/>
+                                                                </VBox>
+                                                            </children>
+                                                        </GridPane>
+                                                        <Label text="Enter the written address and select the same location on the map." styleClass="small-muted" wrapText="true" minHeight="-Infinity"/>
+                                                        <VBox spacing="6">
+                                                            <Label minHeight="-Infinity" text="Business proof" styleClass="field-label"/>
+                                                            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="upload-panel">
+                                                                <Label minHeight="-Infinity" fx:id="proofInfo" text="No document selected" styleClass="small-muted" maxWidth="Infinity" HBox.hgrow="ALWAYS" wrapText="true"/>
+                                                                <Button fx:id="uploadProof" onAction="#uploadProofAction" text="Choose file" styleClass="secondary-button"/>
+                                                            </HBox>
+                                                            <Label minHeight="-Infinity" text="PDF, PNG or JPG" styleClass="small-muted"/>
+                                                        </VBox>
+                                                        <VBox spacing="7">
+                                                            <Label minHeight="-Infinity" text="Restaurant location" styleClass="field-label"/>
+                                                            <WebView fx:id="InteractiveMapHolder" prefHeight="150" minHeight="150" maxHeight="150"/>
+                                                            <Label minHeight="-Infinity" fx:id="locationInfo" text="No location selected" styleClass="small-muted" wrapText="true"/>
+                                                        </VBox>
+                                                    </VBox>
+                                                </children>
+                                            </GridPane>
+                                            <Label minHeight="-Infinity" fx:id="managerValidationLabel" text="" styleClass="error-message" wrapText="true" visible="false" managed="false"/>
+                                        </VBox>
+                                    </content>
+                                </ScrollPane>
+                            </center>
+                            <bottom>
+                                <VBox spacing="12" styleClass="form-footer">
+                                    <HBox alignment="CENTER_LEFT" spacing="4">
+                                        <CheckBox fx:id="restPolicyCheck" text="I agree to the"/>
+                                        <Hyperlink fx:id="restPolicy" onAction="#restPolicyAction" text="Policy"/>
+                                        <Region HBox.hgrow="ALWAYS"/>
+                                        <Label minHeight="-Infinity" text="Reviewed by an administrator" styleClass="small-muted"/>
+                                    </HBox>
+                                    <Button fx:id="apply" onAction="#applyAction" text="Submit application" maxWidth="Infinity" styleClass="primary-button"/>
+                                </VBox>
+                            </bottom>
+                        </BorderPane>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
+        <HBox alignment="CENTER" spacing="6">
+            <Label minHeight="-Infinity" text="Already have an account?" styleClass="small-muted"/>
+            <Hyperlink fx:id="login" onAction="#loginAction" text="Log in"/>
+        </HBox>
+    </VBox>
+</StackPane>

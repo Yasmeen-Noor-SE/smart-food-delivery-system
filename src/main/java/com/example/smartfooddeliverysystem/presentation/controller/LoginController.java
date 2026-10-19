@@ -21,8 +21,6 @@ public class LoginController {
     @FXML
     private TextField email;
 
-    @FXML
-    private Hyperlink forgotPassword;
 
     @FXML
     private Button login;
@@ -37,17 +35,13 @@ public class LoginController {
 
     @FXML
     public void initialize() {
-        // Keeps login button disabled until both email and password are provided
+
         login.disableProperty().bind(
                 Bindings.isEmpty(email.textProperty())
                         .or(Bindings.isEmpty(password.textProperty()))
         );
     }
 
-    @FXML
-    void forgotPasswordAction(ActionEvent event) {
-
-    }
 
     @FXML
     void loginAction(ActionEvent event) {
@@ -70,10 +64,6 @@ public class LoginController {
     }
 
     private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
+        com.example.smartfooddeliverysystem.presentation.util.AuthenticationDialogs.show(login,type,title,content);
     }
 }
