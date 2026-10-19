@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.web.WebView?>
 <?import javafx.geometry.Insets?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.OrderTimelineController" prefWidth="650" spacing="18" styleClass="dialog-card">
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/ManagerOrders.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.OrderTimelineController" prefWidth="650" spacing="18" styleClass="orders-dialog">
     <HBox alignment="CENTER_LEFT">
         <VBox spacing="5" HBox.hgrow="ALWAYS">
             <Label text="SMART FOOD DELIVERY" styleClass="eyebrow" wrapText="true"/>
@@ -18,6 +18,6 @@
     <Separator/>
     <HBox alignment="CENTER_RIGHT" spacing="12">
         <Button fx:id="cancelButton" text="Cancel" onAction="#closeAction" styleClass="secondary-button"/>
-        <Button fx:id="submitButton" text="Done" onAction="#submitAction"/>
+        <Button fx:id="submitButton" text="Done" onAction="#submitAction" styleClass="primary-button"/>
     </HBox>
 </VBox>
