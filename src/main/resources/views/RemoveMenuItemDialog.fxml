@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.shape.*?>
+<VBox fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ConfirmationDialogController" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" prefWidth="500" spacing="18" styleClass="menu-dialog" stylesheets="@../styleSheets/ManagerMenu.css"><HBox alignment="CENTER_LEFT"><Label text="RESTAURANT MENU" styleClass="eyebrow" HBox.hgrow="ALWAYS" maxWidth="Infinity"/><Button fx:id="closeBtn" onAction="#closeAction" text="&#215;" styleClass="close-button"/></HBox><Label fx:id="dialogTitle" text="Remove this menu item?" styleClass="dialog-title" wrapText="true"/><Label fx:id="subjectLabel" text="&#8212;" styleClass="dialog-subject" wrapText="true"/><Label fx:id="dialogMessage" text="The item will be removed from your menu. Existing order history is kept." styleClass="muted" wrapText="true"/><HBox alignment="CENTER_RIGHT" spacing="10"><Button fx:id="cancelBtn" onAction="#closeAction" text="Cancel" styleClass="secondary-button"/><Button fx:id="submitButton" onAction="#submitAction" text="Remove item" styleClass="danger-button"/></HBox></VBox>

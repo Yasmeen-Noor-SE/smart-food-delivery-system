@@ -27,7 +27,7 @@ public final class PaymentDialogs {
         try{
             FXMLLoader loader=new FXMLLoader(PaymentDialogs.class.getResource("/views/CashReceiptDialog.fxml"));Parent root=loader.load();
             loader.<CashReceiptController>getController().initializeData(payment,time,warning);
-            ModalDialogs.create(owner,root,"Cash receipt",()->false).showAndWait();
+            ModalDialogs.createAdaptive(owner,root,"Cash receipt",()->false).showAndWait();
         }catch(IOException error){new Alert(Alert.AlertType.WARNING,"Cash collection is recorded, but the receipt could not open. Refresh orders to view its details.").showAndWait();}
     }
     public static void placed(Node owner,Order order,ApplicationTime time){

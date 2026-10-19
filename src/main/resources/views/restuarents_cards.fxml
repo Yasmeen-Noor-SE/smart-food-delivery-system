@@ -1,30 +1,20 @@
-<?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-
-<VBox fx:id="cardContainer" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onMouseClicked="#onCardClicked" prefHeight="150.0" prefWidth="350.0" styleClass="restaurant-card" stylesheets="@../styleSheets/RestaurantsCard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentCardController">
-   <children>
-      <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="65.0" prefWidth="348.0">
-         <children>
-            <ImageView fx:id="PhotoOfTheRestaurant" fitHeight="46.0" fitWidth="349.0" pickOnBounds="true" preserveRatio="true" />
-         </children>
-      </HBox>
-      <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="23.0" prefWidth="310.0" styleClass="name-label">
-         <children>
-            <Label fx:id="nameLabel" prefHeight="24.0" prefWidth="320.0" styleClass="name-label" text="Name" />
-         </children>
-      </HBox>
-      <HBox alignment="BOTTOM_RIGHT" layoutX="10.0" layoutY="264.0" prefHeight="16.0" prefWidth="334.0">
-         <children>
-            <Label fx:id="StatusLabel" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="59.0" styleClass="status-label" text="Status" />
-         </children>
-      </HBox>
-   </children>
-   <padding>
-      <Insets bottom="10.0" left="5.0" right="5.0" top="5.0" />
-   </padding>
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.image.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentCardController" spacing="0" styleClass="restaurant-card" fx:id="cardContainer" stylesheets="@../styleSheets/CustomerBrowse.css" prefWidth="350" minHeight="285" maxHeight="285">
+    <StackPane minHeight="122" prefHeight="122" maxHeight="122" styleClass="restaurant-photo">
+        <ImageView fx:id="PhotoOfTheRestaurant" preserveRatio="true" fitWidth="310" fitHeight="110"/>
+        <SVGPath fx:id="restaurantPlaceholder" content="M4 12 H28 V29 H4 Z M2 12 L6 3 H26 L30 12 M2 12 Q5 18 9 12 Q13 18 17 12 Q21 18 25 12 Q28 18 30 12 M10 29 V21 H19 V29 M21 20 H25" scaleX="1.8" scaleY="1.8" styleClass="placeholder-icon"/>
+    </StackPane>
+    <VBox spacing="10" styleClass="restaurant-card-body" VBox.vgrow="ALWAYS">
+        <Label fx:id="nameLabel" text="" styleClass="card-title" wrapText="true" minHeight="0" maxHeight="58" textOverrun="ELLIPSIS"/>
+        <Label fx:id="locationLabel" text="" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
+        <Region VBox.vgrow="ALWAYS"/>
+        <HBox alignment="CENTER_LEFT">
+            <Label minHeight="-Infinity" fx:id="minimumLabel" text="" styleClass="small-muted" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Button fx:id="viewMenuButton" onAction="#openMenuAction" text="View menu  →" styleClass="text-button"/>
+        </HBox>
+    </VBox>
 </VBox>

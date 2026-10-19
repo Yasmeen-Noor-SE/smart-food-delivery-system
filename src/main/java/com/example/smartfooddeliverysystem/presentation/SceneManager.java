@@ -11,19 +11,31 @@ public class SceneManager {
 
     private static Stage primaryStage;
 
-    // Call this once in HelloApplication.start()
     public static void setStage(Stage stage) {
         primaryStage = stage;
     }
 
-    // Pass only the FXML name (e.g., "Login" or "SignUp")
+    public static void logout() throws IOException {
+        if (primaryStage == null) {
+            throw new IllegalStateException("Primary stage has not been set in SceneManager.");
+        }
+        Parent login = FXMLLoader.load(SceneManager.class.getResource("/views/Login.fxml"));
+        UserSession.clear();
+        if (primaryStage.getScene() == null) {
+            primaryStage.setScene(new Scene(login));
+        } else {
+            primaryStage.getScene().setRoot(login);
+        }
+        primaryStage.show();
+    }
+
     public static void loadView(String fxmlFileName) {
         if (primaryStage == null) {
             throw new IllegalStateException("Primary stage has not been set in SceneManager.");
         }
 
         try {
-            // Resolves files inside src/main/resources/views/
+
             String fxmlPath = "/views/" + fxmlFileName + ".fxml";
 
             FXMLLoader loader = new FXMLLoader(SceneManager.class.getResource(fxmlPath));
@@ -32,7 +44,7 @@ public class SceneManager {
             if (primaryStage.getScene() == null) {
                 primaryStage.setScene(new Scene(root));
             } else {
-                primaryStage.getScene().setRoot(root); // Switches views without recreating the Stage window
+                primaryStage.getScene().setRoot(root);
             }
 
             primaryStage.show();

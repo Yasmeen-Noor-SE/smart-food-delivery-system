@@ -1,181 +1,195 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
-import com.example.smartfooddeliverysystem.presentation.util.AlertHelper;
-import com.example.smartfooddeliverysystem.presentation.util.ToggleStyles;
+import com.example.smartfooddeliverysystem.model.user.User;
+import com.example.smartfooddeliverysystem.presentation.UserSession;
+import com.example.smartfooddeliverysystem.presentation.util.MenuDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
+import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import com.example.smartfooddeliverysystem.service.MenuService;
-
-import javafx.beans.binding.Bindings;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleButton;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
-import javafx.stage.Stage;
-
 import java.io.File;
+import java.io.FileInputStream;
 import java.math.BigDecimal;
 
 public class MenuItemFormController {
-
-    // menu_items.price is NUMERIC(10,2)
-    private static final BigDecimal MAX_PRICE = new BigDecimal("99999999.99");
-
-    @FXML
-    private ToggleButton availableToggle;
-
-    @FXML
-    private Button cancelBtn;
-
-    @FXML
-    private TextField itemDesc;
-
-    @FXML
-    private TextField itemName;
-
-    @FXML
-    private TextField itemPrice;
-
-    @FXML
-    private Button saveBtn;
-
-    @FXML
-    private Button uploadImageBtn;
-
-    // Optional: give the title label in MenuItemForm.fxml fx:id="formTitle" to get add/edit titles
-    @FXML
-    private Label formTitle;
-
+    @FXML private ToggleButton availableToggle;
+    @FXML private Button cancelBtn, closeBtn, saveBtn, uploadImageBtn;
+    @FXML private TextArea itemDesc;
+    @FXML private TextField itemName, itemPrice;
+    @FXML private Label formTitle, validationLabel, photoFilename, availabilityMessage;
+    @FXML private ImageView photoPreview;
+    @FXML private VBox photoPlaceholder;
     private MenuService menuService;
     private Long restaurantId;
-    private MenuItem itemBeingEdited; // null means "add new item"
+    private MenuItem original;
     private Runnable onSaved;
     private File selectedImage;
+    private User manager;
+    private boolean saving, imageLoading, closed;
+    private long imageRevision;
 
-    @FXML
-    public void initialize() {
-        saveBtn.disableProperty().bind(
-                Bindings.isEmpty(itemName.textProperty())
-                        .or(Bindings.isEmpty(itemPrice.textProperty()))
-        );
-
+    @FXML public void initialize() {
+        itemName.textProperty().addListener((o,a,b) -> controls());
+        itemPrice.textProperty().addListener((o,a,b) -> controls());
         availableToggle.setSelected(true);
-        ToggleStyles.applyAvailability(availableToggle);
+        updateAvailability();
+        controls();
     }
 
-    public void init(MenuService menuService, Long restaurantId, MenuItem itemToEdit, Runnable onSaved) {
-        this.menuService = menuService;
+    public void init(MenuService service, Long restaurantId, MenuItem item, Runnable onSaved) {
+        this.menuService = service;
         this.restaurantId = restaurantId;
-        this.itemBeingEdited = itemToEdit;
+        this.original = item;
         this.onSaved = onSaved;
-
-        if (itemToEdit == null) {
-            setTitle("Add new menu item");
-            return;
+        manager = UserSession.getCurrentUser();
+        formTitle.setText(item == null ? "Add menu item" : "Edit menu item");
+        saveBtn.setText(item == null ? "Add item" : "Save changes");
+        if (item != null) {
+            itemName.setText(item.getName());
+            itemDesc.setText(item.getDescription() == null ? "" : item.getDescription());
+            itemPrice.setText(item.getPrice().toPlainString());
+            availableToggle.setSelected(item.isAvailable());
+            MenuDisplay.image(photoPreview, photoPlaceholder, item.getImageUrl());
+            if (item.getImageUrl() != null && !item.getImageUrl().isBlank()) {
+                uploadImageBtn.setText("Change photo");
+                photoFilename.setText("Current photo is kept unless replaced.");
+            }
         }
-
-        setTitle("Edit menu item");
-        itemName.setText(itemToEdit.getName());
-        itemDesc.setText(itemToEdit.getDescription() == null ? "" : itemToEdit.getDescription());
-        itemPrice.setText(itemToEdit.getPrice().toPlainString());
-        availableToggle.setSelected(itemToEdit.isAvailable());
-        ToggleStyles.applyAvailability(availableToggle);
-        uploadImageBtn.setText("Change image");
+        updateAvailability();
+        controls();
     }
 
-    @FXML
-    void availableToggleAction(ActionEvent event) {
-        ToggleStyles.applyAvailability(availableToggle);
+    public boolean isSaving() { return saving; }
+
+    public void dispose() { closed = true; imageRevision++; }
+
+    private boolean currentSession() {
+        try { return !closed && UserSession.getCurrentUser() == manager; }
+        catch (IllegalStateException error) { return false; }
     }
 
-    @FXML
-    void cancelAction(ActionEvent event) {
-        closeWindow();
+    @FXML private void availableToggleAction() { updateAvailability(); }
+
+    private void updateAvailability() {
+        MenuDisplay.availability(availableToggle, availableToggle.isSelected());
+        availabilityMessage.setText(availableToggle.isSelected()
+                ? "Customers can order this item when the restaurant is open."
+                : "This item is shown as unavailable to customers.");
     }
 
-    @FXML
-    void uploadImageAction(ActionEvent event) {
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Select Dish Image");
-        fileChooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg")
-        );
-
-        File file = fileChooser.showOpenDialog((Stage) uploadImageBtn.getScene().getWindow());
-        if (file != null) {
-            selectedImage = file;
-            uploadImageBtn.setText(file.getName());
-        }
+    protected File chooseImage() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Choose menu item photo");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Photos", "*.png", "*.jpg", "*.jpeg"));
+        return chooser.showOpenDialog(uploadImageBtn.getScene().getWindow());
     }
 
-    @FXML
-    void saveAction(ActionEvent event) {
+    @FXML private void uploadImageAction() {
+        if (saving || imageLoading || !currentSession()) return;
+        File candidate = chooseImage();
+        if (candidate == null) return;
+        long revision = ++imageRevision;
+        imageLoading = true;
+        controls();
+        feedback("Loading image preview…", false);
+        UiTasks.run(() -> {
+            try (FileInputStream input = new FileInputStream(candidate)) {
+                Image image = new Image(input, 360, 324, true, true);
+                if (image.isError() || image.getWidth() <= 0) throw new IllegalArgumentException("Invalid image");
+                return image;
+            }
+        }, image -> {
+            if (!currentSession() || revision != imageRevision) return;
+            imageLoading = false;
+            selectedImage = candidate;
+            photoPreview.setImage(image);
+            photoPlaceholder.setVisible(false);
+            photoFilename.setText(candidate.getName());
+            photoFilename.setTooltip(new Tooltip(candidate.getName()));
+            uploadImageBtn.setText("Change photo");
+            feedback("", false);
+            controls();
+        }, error -> {
+            if (!currentSession() || revision != imageRevision) return;
+            imageLoading = false;
+            feedback("This image could not be opened. Choose a valid PNG or JPG file.", true);
+            controls();
+        });
+    }
+
+    @FXML private void saveAction() {
+        if (saving || imageLoading || !currentSession()) return;
         String name = itemName.getText().trim();
-        if (name.isEmpty()) {
-            AlertHelper.showError("Invalid item", "Item name cannot be empty.");
+        BigDecimal price;
+        try {
+            if (name.isEmpty()) throw new IllegalArgumentException("Enter an item name.");
+            price = new BigDecimal(itemPrice.getText().trim());
+            if (price.signum() <= 0 || price.scale() > 2 || price.compareTo(new BigDecimal("99999999.99")) > 0)
+                throw new IllegalArgumentException("Enter a positive price with up to 2 decimal places.");
+        } catch (IllegalArgumentException error) {
+            feedback(error instanceof NumberFormatException ? "Enter a valid price, for example 12.50." : error.getMessage(), true);
             return;
         }
-
-        BigDecimal price = parsePrice(itemPrice.getText());
-        if (price == null) {
-            return; // parsePrice already told the user what's wrong
-        }
-
         String description = itemDesc.getText().isBlank() ? null : itemDesc.getText().trim();
         boolean available = availableToggle.isSelected();
-
-        try {
-            if (itemBeingEdited == null) {
-                MenuItem created = menuService.addMenuItem(restaurantId, name, description, price, selectedImage);
-                if (!available) {
-                    menuService.setItemAvailability(created.getId(), false);
-                }
-            } else {
-                menuService.updateMenuItem(itemBeingEdited.getId(), name, description, price, selectedImage);
-                if (available != itemBeingEdited.isAvailable()) {
-                    menuService.setItemAvailability(itemBeingEdited.getId(), available);
-                }
+        File image = selectedImage;
+        saving = true;
+        controls();
+        feedback("Saving menu item…", false);
+        UiTasks.run(() -> {
+            if (original == null) menuService.addMenuItem(restaurantId, name, description, price, image, available);
+            else menuService.updateMenuItem(original.getId(), name, description, price, image, available);
+            return true;
+        }, saved -> {
+            saving = false;
+            if (!currentSession()) {
+                dispose();
+                ModalDialogs.close(saveBtn);
+                return;
             }
-        } catch (RuntimeException e) {
-            AlertHelper.showError("Save failed", "Could not save the menu item: " + e.getMessage());
-            return;
-        }
-
-        onSaved.run();
-        closeWindow();
+            dispose();
+            ModalDialogs.close(saveBtn);
+            onSaved.run();
+        }, error -> {
+            saving = false;
+            if (!currentSession()) {
+                dispose();
+                ModalDialogs.close(saveBtn);
+                return;
+            }
+            feedback(error instanceof IllegalArgumentException ? error.getMessage()
+                    : "Could not save the menu item. Your entries and selected photo have been kept. Please try again.", true);
+            controls();
+        });
     }
 
-    private BigDecimal parsePrice(String text) {
-        try {
-            BigDecimal price = new BigDecimal(text.trim());
-            if (price.signum() <= 0) {
-                AlertHelper.showError("Invalid price", "Price must be greater than zero.");
-                return null;
-            }
-            if (price.scale() > 2) {
-                AlertHelper.showError("Invalid price", "Price can have at most 2 decimal places.");
-                return null;
-            }
-            if (price.compareTo(MAX_PRICE) > 0) {
-                AlertHelper.showError("Invalid price", "Price is too large.");
-                return null;
-            }
-            return price;
-        } catch (NumberFormatException e) {
-            AlertHelper.showError("Invalid price", "Please enter a valid number, for example 12.50.");
-            return null;
-        }
+    @FXML private void cancelAction() {
+        if (saving) return;
+        dispose();
+        ModalDialogs.close(saveBtn);
     }
 
-    private void setTitle(String text) {
-        if (formTitle != null) {
-            formTitle.setText(text);
-        }
+    private void feedback(String text, boolean error) {
+        validationLabel.setText(text);
+        validationLabel.setVisible(!text.isBlank());
+        validationLabel.setManaged(!text.isBlank());
+        validationLabel.setStyle(error ? "-fx-text-fill:#A9534D;" : "-fx-text-fill:#627F91;");
     }
 
-    private void closeWindow() {
-        ((Stage) saveBtn.getScene().getWindow()).close();
+    private void controls() {
+        saveBtn.setDisable(saving || imageLoading || itemName.getText().isBlank() || itemPrice.getText().isBlank());
+        uploadImageBtn.setDisable(saving || imageLoading);
+        itemName.setDisable(saving);
+        itemDesc.setDisable(saving);
+        itemPrice.setDisable(saving);
+        availableToggle.setDisable(saving);
+        cancelBtn.setDisable(saving);
+        closeBtn.setDisable(saving);
     }
 }

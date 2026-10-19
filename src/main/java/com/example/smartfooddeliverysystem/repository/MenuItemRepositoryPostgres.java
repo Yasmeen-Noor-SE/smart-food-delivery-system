@@ -13,8 +13,14 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import javax.sql.DataSource;
 
 public class MenuItemRepositoryPostgres implements MenuItemRepository {
+    private final DataSource dataSource;
+
+    public MenuItemRepositoryPostgres() { dataSource = null; }
+    public MenuItemRepositoryPostgres(DataSource dataSource) { this.dataSource = java.util.Objects.requireNonNull(dataSource); }
+    private DataSource source() { return dataSource == null ? DatabaseConnectionManager.getDataSource() : dataSource; }
 
     @Override
     public MenuItem save(MenuItem menuItem) {
@@ -22,7 +28,7 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
                 "(restaurant_id, name, description, price, image_url, is_available, is_active) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, menuItem.getRestaurantId());
@@ -53,7 +59,7 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
     public Optional<MenuItem> findById(Long id) {
         String sql = "SELECT * FROM menu_items WHERE id = ?";
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, id);
@@ -74,7 +80,7 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
         String sql = "SELECT * FROM menu_items WHERE restaurant_id = ? AND is_active = true ORDER BY created_at";
         List<MenuItem> results = new ArrayList<>();
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, restaurantId);
@@ -92,17 +98,18 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
 
     @Override
     public void update(MenuItem menuItem) {
-        String sql = "UPDATE menu_items SET name = ?, description = ?, price = ?, image_url = ? WHERE id = ?";
+        String sql = "UPDATE menu_items SET name = ?, description = ?, price = ?, image_url = ?, is_available = ? WHERE id = ? AND is_active = true";
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, menuItem.getName());
             stmt.setString(2, menuItem.getDescription());
             stmt.setBigDecimal(3, menuItem.getPrice());
             stmt.setString(4, menuItem.getImageUrl());
-            stmt.setLong(5, menuItem.getId());
-            stmt.executeUpdate();
+            stmt.setBoolean(5, menuItem.isAvailable());
+            stmt.setLong(6, menuItem.getId());
+            if (stmt.executeUpdate() != 1) throw new IllegalArgumentException("Menu item is no longer active. Refresh the menu.");
 
         } catch (SQLException e) {
             throw new RuntimeException("Failed to update menu item", e);
@@ -113,7 +120,7 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
     public void setAvailable(Long id, boolean available) {
         String sql = "UPDATE menu_items SET is_available = ? WHERE id = ?";
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setBoolean(1, available);
@@ -129,7 +136,7 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
     public void softDelete(Long id) {
         String sql = "UPDATE menu_items SET is_active = false WHERE id = ?";
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, id);
@@ -160,7 +167,7 @@ public class MenuItemRepositoryPostgres implements MenuItemRepository {
         String sql = "SELECT * FROM menu_items WHERE restaurant_id = ? AND is_active = true AND is_available = true ORDER BY created_at";
         List<MenuItem> results = new ArrayList<>();
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = source().getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, restaurantId);

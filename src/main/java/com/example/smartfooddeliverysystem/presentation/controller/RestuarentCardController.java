@@ -1,65 +1,37 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
 
-
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
+import com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.MenuDisplay;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
-
 import java.util.function.Consumer;
 
 public class RestuarentCardController {
     @FXML private VBox cardContainer;
     @FXML private ImageView PhotoOfTheRestaurant;
-    @FXML private Label nameLabel;
-    @FXML private Label CuisineLabel;
-    @FXML private Label StatusLabel;
-
+    @FXML private Node restaurantPlaceholder;
+    @FXML private Label nameLabel,locationLabel,minimumLabel;
     private Restaurant restaurant;
-    private Consumer<Restaurant> onCardClicked;
-
+    private Consumer<Restaurant> selected=r->{};
+    @FXML private void initialize(){
+        cardContainer.setOnMouseClicked(event->{
+            Node target=event.getTarget() instanceof Node?(Node)event.getTarget():null;
+            while(target!=null&&target!=cardContainer){if(target instanceof Button)return;target=target.getParent();}
+            openMenuAction();
+        });
+    }
     public void setData(Restaurant restaurant){
-        this.restaurant = restaurant;
-        nameLabel.setText(restaurant.getName() != null ? restaurant.getName() : "Unknown Restaurant");
-
-        if (restaurant.isOpen()) {
-            StatusLabel.setText("Open");
-            StatusLabel.setStyle("-fx-background-color: #2e7d32; -fx-text-fill: white;");
-        } else {
-            StatusLabel.setText("Closed");
-            StatusLabel.setStyle("-fx-background-color: #c62828; -fx-text-fill: white;");
-        }
-
-        if (restaurant.getIconUrl() != null && !restaurant.getIconUrl().isBlank()) {
-            try {
-                Image image = new Image(restaurant.getIconUrl(), true);
-                PhotoOfTheRestaurant.setImage(image);
-            } catch (Exception e) {
-                PhotoOfTheRestaurant.setImage(null);
-            }
-        }
-
+        this.restaurant=restaurant;
+        nameLabel.setText(restaurant.getName()==null?"Restaurant":restaurant.getName());
+        locationLabel.setText(CustomerBrowseDisplay.address(restaurant));
+        minimumLabel.setText("Minimum order "+CustomerBrowseDisplay.money(restaurant.getMinimumOrderValue()));
+        MenuDisplay.image(PhotoOfTheRestaurant,restaurantPlaceholder,restaurant.getIconUrl());
     }
-
-    public void setOnCardClicked(Consumer<Restaurant> callback) {
-        this.onCardClicked = callback;
-    }
-
-    @FXML
-    private void initialize() {
-        if (cardContainer != null) {
-            cardContainer.setOnMouseClicked(this::onCardClicked);
-        }
-    }
-
-    @FXML
-    private void onCardClicked(MouseEvent event) {
-        if (onCardClicked != null && restaurant != null) {
-            onCardClicked.accept(restaurant);
-        }
-    }
-
+    public void setOnCardClicked(Consumer<Restaurant> selected){this.selected=selected;}
+    @FXML private void openMenuAction(){if(restaurant!=null)selected.accept(restaurant);}
 }

@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CashReceiptController" prefWidth="580" spacing="18" styleClass="dialog-card">
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/CustomerOrders.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CashReceiptController" prefWidth="580" spacing="18" styleClass="customer-orders-dialog">
     <HBox alignment="CENTER_LEFT">
         <VBox spacing="5" HBox.hgrow="ALWAYS">
             <Label text="CASH ON DELIVERY" styleClass="eyebrow" wrapText="true"/>
@@ -14,6 +14,6 @@
     <Label text="" fx:id="receiptWarning" styleClass="note" wrapText="true"/>
     <Separator/>
     <HBox alignment="CENTER_RIGHT">
-        <Button text="Done" fx:id="doneButton" onAction="#closeAction" styleClass="" minWidth="-Infinity"/>
+        <Button text="Done" fx:id="doneButton" onAction="#closeAction" styleClass="primary-button" minWidth="-Infinity"/>
     </HBox>
 </VBox>

@@ -3,43 +3,43 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.web.WebView?>
 <?import javafx.geometry.Insets?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DriverFormController" prefWidth="650" spacing="18" styleClass="dialog-card">
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Drivers.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DriverFormController" prefWidth="620" spacing="12" styleClass="dialog-card,global-style,driver-form">
     <HBox alignment="CENTER_LEFT">
         <VBox spacing="5" HBox.hgrow="ALWAYS">
-            <Label text="SMART FOOD DELIVERY" styleClass="eyebrow" wrapText="true"/>
+            <Label text="FLEET MANAGEMENT" styleClass="eyebrow" wrapText="true"/>
             <Label text="Driver details" fx:id="dialogTitle" styleClass="page-title" wrapText="true"/>
         </VBox>
         <Button text="×" onAction="#closeAction" styleClass="close-button"/>
     </HBox>
     <Label text="Keep contact, vehicle and base details together." fx:id="dialogMessage" styleClass="muted" wrapText="true"/>
-    <VBox fx:id="formFields" spacing="16">
+    <VBox fx:id="formFields" spacing="12">
         <HBox spacing="16">
-            <VBox spacing="7" HBox.hgrow="ALWAYS">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
                 <Label text="First name" styleClass="field-label" wrapText="true"/>
                 <TextField fx:id="firstName" promptText=""/>
             </VBox>
-            <VBox spacing="7" HBox.hgrow="ALWAYS">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
                 <Label text="Last name" styleClass="field-label" wrapText="true"/>
                 <TextField fx:id="lastName" promptText=""/>
             </VBox>
         </HBox>
         <HBox spacing="16">
-            <VBox spacing="7" HBox.hgrow="ALWAYS">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
                 <Label text="Phone number" styleClass="field-label" wrapText="true"/>
                 <TextField fx:id="phoneNumber" promptText=""/>
             </VBox>
-            <VBox spacing="7" HBox.hgrow="ALWAYS">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
                 <Label text="Average speed (km/h)" styleClass="field-label" wrapText="true"/>
                 <TextField fx:id="averageSpeedField" promptText=""/>
             </VBox>
         </HBox>
-        <VBox spacing="7">
+        <VBox spacing="5">
             <Label text="Vehicle type" styleClass="field-label" wrapText="true"/>
             <ChoiceBox fx:id="vehicleTypeChoice" maxWidth="Infinity"/>
         </VBox>
         <VBox fx:id="evFields" spacing="8" styleClass="range-panel">
-            <VBox spacing="7" HBox.hgrow="ALWAYS">
-                <Label text="Remaining range (km)" styleClass="field-label" wrapText="true"/>
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Estimated remaining range (km)" styleClass="field-label" wrapText="true"/>
                 <TextField fx:id="remainingRangeField" promptText="Required before becoming Available"/>
             </VBox>
             <Label text="Estimated driving range, not a live battery percentage." styleClass="muted" wrapText="true"/>

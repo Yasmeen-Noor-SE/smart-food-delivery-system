@@ -1,0 +1,35 @@
+.manager-sidebar {
+    -fx-background-color: linear-gradient(to bottom, #3368A0, #2B598B);
+    -fx-font-family: "Segoe UI";
+}
+.manager-sidebar .brand-block { -fx-padding: 32 24 30 24; }
+.manager-sidebar .brand-mark { -fx-background-color: rgba(255,255,255,.12); -fx-background-radius: 12; }
+.manager-sidebar .brand-symbol { -fx-fill: #D3E7E2; }
+.manager-sidebar .brand-name { -fx-font-family: "Cambria"; -fx-font-size: 24; -fx-text-fill: #FFFFFF; }
+.manager-sidebar .brand-caption { -fx-font-size: 9; -fx-font-weight: bold; -fx-text-fill: #C2D6EA; }
+.manager-sidebar .sidebar-divider { -fx-background-color: rgba(225,237,248,.18); }
+.manager-sidebar .nav-section { -fx-padding: 26 16 0 16; }
+.manager-sidebar .nav-heading { -fx-padding: 0 14 10 14; -fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #BFD3E7; }
+.manager-sidebar .second-heading { -fx-padding: 26 14 10 14; }
+.manager-sidebar .admin-nav {
+    -fx-background-color: transparent;
+    -fx-background-radius: 9;
+    -fx-border-radius: 9;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-text-fill: #E4EDF7;
+    -fx-font-size: 14;
+    -fx-font-weight: normal;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 12 13;
+    -fx-cursor: hand;
+}
+.manager-sidebar .nav-icon { -fx-fill: transparent; -fx-stroke: #D6E5F3; -fx-stroke-width: 1.65; -fx-stroke-line-cap: ROUND; -fx-stroke-line-join: ROUND; }
+.manager-sidebar .admin-nav:hover { -fx-background-color: rgba(255,255,255,.09); -fx-text-fill: white; }
+.manager-sidebar .admin-nav:pressed { -fx-background-color: rgba(255,255,255,.16); }
+.manager-sidebar .admin-nav:focused { -fx-border-color: #C8DFDB; }
+.manager-sidebar .admin-nav.sidebar-btn-active { -fx-background-color: #E4F0ED; -fx-text-fill: #174B75; -fx-font-weight: bold; }
+.manager-sidebar .admin-nav.sidebar-btn-active .nav-icon { -fx-stroke: #225B85; }
+.manager-sidebar .admin-nav.sidebar-btn-active:hover { -fx-background-color: #D6E9E3; }
+.manager-sidebar .sidebar-footer { -fx-padding: 0 16 20 16; }
+.manager-sidebar .logout-button { -fx-text-fill: #E4EDF7; }

@@ -1,0 +1,72 @@
+
+.browse-page,.browse-dialog { -fx-font-family:"Segoe UI"; -fx-font-size:13; -fx-background-color:#F2EFE7; }
+.browse-page .label,.browse-dialog .label,.restaurant-card .label,.dish-card .label { -fx-text-fill:#0B3F73; }
+.home-heading { -fx-padding:28 28 18 28; }
+.page-title { -fx-font-family:"Cambria"; -fx-font-size:32; -fx-font-weight:bold; }
+.eyebrow { -fx-font-size:10; -fx-font-weight:bold; }
+.section-title { -fx-font-family:"Cambria"; -fx-font-size:23; -fx-font-weight:bold; }
+.browse-page .muted,.browse-dialog .muted,.restaurant-card .muted { -fx-text-fill:#627F91; -fx-font-size:13; }
+.browse-page .small-muted,.browse-dialog .small-muted,.dish-card .small-muted { -fx-text-fill:#718894; -fx-font-size:11; }
+.search-strip { -fx-background-color:#E6EDE7; -fx-padding:10 14; -fx-background-radius:9; }
+.text-field { -fx-background-color:white; -fx-border-color:#C3D6D3; -fx-border-radius:7; -fx-background-radius:7; -fx-padding:12 14; -fx-font-size:13; -fx-text-fill:#0B3F73; -fx-prompt-text-fill:#81959D; }
+.text-field:focused { -fx-border-color:#3368A0; }
+.restaurant-body { -fx-padding:0 28 28 28; }
+.restaurant-card { -fx-font-family:"Segoe UI"; -fx-background-color:white; -fx-background-radius:12; -fx-border-color:#DBE5DF; -fx-border-radius:12; -fx-cursor:hand; }
+.restaurant-card:hover { -fx-border-color:#86ADA1; }
+.restaurant-photo { -fx-background-color:#D8E7DF; -fx-background-radius:11 11 0 0; }
+.restaurant-card-body { -fx-padding:18; }
+.placeholder-icon { -fx-fill:transparent; -fx-stroke:#658C91; -fx-stroke-width:1.3; -fx-stroke-line-cap:ROUND; -fx-stroke-line-join:ROUND; }
+.card-title { -fx-font-family:"Cambria"; -fx-font-size:24; -fx-font-weight:bold; }
+.restaurant-card .small-muted { -fx-font-size:11; -fx-text-fill:#718894; }
+.button { -fx-font-family:"Segoe UI"; -fx-font-size:12; -fx-cursor:hand; -fx-background-radius:7; -fx-border-radius:7; -fx-padding:10 15; }
+.primary-button { -fx-background-color:#3368A0; -fx-text-fill:white; -fx-font-weight:bold; }
+.primary-button:hover { -fx-background-color:#457CB4; }
+.secondary-button { -fx-background-color:transparent; -fx-border-color:#BFD0D5; -fx-text-fill:#3368A0; }
+.secondary-button:hover { -fx-background-color:#E6EEE8; }
+.text-button { -fx-background-color:transparent; -fx-text-fill:#3368A0; -fx-padding:3 0; }
+.text-button:hover { -fx-underline:true; }
+.button:disabled { -fx-opacity:.5; }
+.line-icon { -fx-fill:transparent; -fx-stroke:#658C91; -fx-stroke-width:1.7; -fx-stroke-line-cap:ROUND; -fx-stroke-line-join:ROUND; }
+.menu-heading { -fx-padding:22 28; }
+.restaurant-avatar { -fx-background-color:#D8E7DF; -fx-background-radius:12; }
+.soft-badge { -fx-padding:9 13; -fx-background-color:#E4ECE6; -fx-background-radius:8; -fx-font-size:12; }
+.menu-workspace { -fx-padding:0 28 26 28; }
+.dish-card { -fx-font-family:"Segoe UI"; -fx-padding:17; -fx-background-color:white; -fx-border-color:#DBE5DF; -fx-border-radius:10; -fx-background-radius:10; }
+.dish-title { -fx-font-family:"Cambria"; -fx-font-size:20; -fx-font-weight:bold; }
+.dish-price { -fx-font-family:"Cambria"; -fx-font-size:23; -fx-font-weight:bold; }
+.dish-photo { -fx-background-color:#E8EEE5; -fx-background-radius:9; }
+.quantity-control { -fx-background-color:#F1F5EF; -fx-background-radius:7; -fx-border-color:#D4E1D9; -fx-border-radius:7; }
+.quantity-button { -fx-background-color:transparent; -fx-padding:3 9; -fx-min-width:30; -fx-min-height:30; -fx-font-size:18; -fx-text-fill:#3368A0; }
+.quantity-button:hover { -fx-background-color:#DDECE3; }
+.quantity-label { -fx-font-weight:bold; -fx-font-size:12; }
+.basket-panel { -fx-background-color:white; -fx-border-color:#DBE5DF; -fx-border-radius:12; -fx-background-radius:12; }
+.basket-heading { -fx-padding:18; -fx-background-color:#C8DFDB; -fx-background-radius:11 11 0 0; }
+.count-badge { -fx-background-color:#EAF3ED; -fx-background-radius:12; -fx-padding:5 9; -fx-font-size:10; }
+.basket-body { -fx-padding:18; }
+.basket-footer { -fx-border-color:#E1E8E1 transparent transparent transparent; -fx-padding:16 18; }
+.basket-item { -fx-padding:0 0 14 0; -fx-border-color:transparent transparent #E5ECE4 transparent; }
+.basket-item-name { -fx-font-weight:bold; -fx-font-size:12; }
+.basket-item-price { -fx-font-size:12; -fx-font-weight:bold; }
+.subtotal { -fx-font-family:"Cambria"; -fx-font-size:25; -fx-font-weight:bold; }
+.offer-note { -fx-padding:11; -fx-background-color:#E7F0E9; -fx-background-radius:8; -fx-font-size:11; }
+.empty-basket { -fx-padding:32 6; }
+.basket-empty-title { -fx-font-family:"Cambria"; -fx-font-size:21; }
+.empty-state { -fx-padding:65 20; -fx-background-color:#E6EDE7; -fx-background-radius:12; }
+.scroll-pane,.scroll-pane > .viewport { -fx-background-color:transparent; -fx-padding:0; }
+.scroll-bar { -fx-background-color:transparent; -fx-pref-width:8; }
+.scroll-bar .thumb { -fx-background-color:#A9C3B8; -fx-background-radius:7; }
+.scroll-bar .increment-button,.scroll-bar .decrement-button,.scroll-bar .increment-arrow,.scroll-bar .decrement-arrow { -fx-padding:0; }
+.browse-dialog { -fx-padding:24; -fx-background-radius:14; }
+.browse-dialog .page-title { -fx-font-size:29; }
+.close-button { -fx-background-color:transparent; -fx-padding:0 5; -fx-font-size:23; -fx-text-fill:#6D8792; }
+.detail-photo { -fx-background-color:#D8E7DF; -fx-background-radius:10; }
+.rule { -fx-background-color:#D9E3DB; }
+
+.add-item-button { -fx-background-color:#E7F0E9; -fx-border-color:#BBD2C8; -fx-text-fill:#245A79; -fx-font-weight:bold; -fx-min-width:95; -fx-padding:8 14; }
+.add-item-button:hover { -fx-background-color:#D8EAE0; }
+.browse-page .error-message { -fx-text-fill:#A74238; -fx-font-size:12; }
+.browse-page .label,.browse-dialog .label { -fx-font-family:"Segoe UI"; }
+.browse-page .page-title,.browse-page .section-title,.browse-page .card-title,.browse-page .dish-title,.browse-page .dish-price,.browse-page .subtotal,.browse-page .basket-empty-title,.browse-dialog .page-title,.browse-dialog .subtotal { -fx-font-family:"Cambria"; }
+.browse-page .text-button,.browse-dialog .text-button,.browse-page .secondary-button,.browse-dialog .secondary-button,.browse-page .quantity-button,.browse-dialog .quantity-button { -fx-font-weight:normal; }
+.browse-page .text-button:focused,.browse-dialog .text-button:focused { -fx-background-color:#E6EEE8; }
+.browse-page .quantity-button:focused,.browse-dialog .quantity-button:focused,.browse-page .secondary-button:focused,.browse-dialog .secondary-button:focused,.browse-page .add-item-button:focused { -fx-background-color:#DDECE3; }

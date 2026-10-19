@@ -1,0 +1,66 @@
+.fleet-page { -fx-background-color:#F2EFE7; -fx-font-family:"Segoe UI"; -fx-font-size:13; }
+.fleet-heading { -fx-padding:28 28 20 28; }
+.fleet-body { -fx-padding:0 28 28 28; }
+.fleet-page .label,.driver-card .label { -fx-text-fill:#0B3F73; }
+.eyebrow { -fx-text-fill:#698596; -fx-font-size:10; -fx-font-weight:bold; }
+.page-title { -fx-font-family:"Cambria"; -fx-font-size:31; -fx-font-weight:bold; }
+.muted { -fx-font-size:12; -fx-text-fill:#658293; }
+.hint { -fx-font-size:11; -fx-text-fill:#718793; }
+.fleet-page .hint,.driver-card .hint { -fx-text-fill:#718793; }
+.fleet-page .muted,.driver-card .muted { -fx-text-fill:#658293; }
+.count-badge { -fx-background-color:#E4ECE8; -fx-background-radius:14; -fx-padding:6 12; -fx-font-size:11; }
+.driver-card { -fx-background-color:white; -fx-background-radius:13; -fx-border-radius:13; -fx-border-color:#DBE5E1; -fx-padding:20; }
+.driver-card:hover { -fx-border-color:#ABC8BE; }
+.vehicle-icon-tile { -fx-background-color:#E4F0EB; -fx-background-radius:11; }
+.vehicle-icon { -fx-fill:transparent; -fx-stroke:#366B80; -fx-stroke-width:1.6; -fx-stroke-line-join:ROUND; -fx-stroke-line-cap:ROUND; }
+.driver-name { -fx-font-family:"Cambria"; -fx-font-size:23; -fx-font-weight:bold; }
+.vehicle-badge { -fx-font-size:10; -fx-background-color:#EEF2F6; -fx-padding:6 10; -fx-background-radius:12; }
+.rule { -fx-background-color:#E5ECE8; }
+.speed-value { -fx-font-size:19; -fx-font-family:"Cambria"; -fx-font-weight:bold; }
+.availability { -fx-background-radius:14; -fx-font-size:11; -fx-font-weight:bold; -fx-padding:7 13; -fx-cursor:hand; }
+.available { -fx-background-color:#DBEDE2; -fx-text-fill:#35644D; }
+.busy { -fx-background-color:#F4E8D3; -fx-text-fill:#87632A; }
+.offline { -fx-background-color:#E8EDF1; -fx-text-fill:#6B7B88; }
+.availability:disabled { -fx-opacity:1; }
+.location-panel { -fx-background-color:#F5F8F6; -fx-background-radius:8; -fx-padding:11 13; }
+.location-value { -fx-font-size:11; -fx-line-spacing:0; }
+.range-panel { -fx-background-color:#D9EAE5; -fx-background-radius:8; -fx-padding:11 13; }
+.range-value { -fx-font-size:18; -fx-font-family:"Cambria"; -fx-font-weight:bold; }
+.fleet-page .button,.driver-card .button { -fx-font-family:"Segoe UI"; -fx-font-size:11; -fx-padding:10 12; -fx-background-radius:6; -fx-border-radius:6; -fx-cursor:hand; }
+.primary-button { -fx-background-color:#3368A0; -fx-text-fill:white; -fx-font-weight:bold; }
+.primary-button:hover { -fx-background-color:#457CB4; }
+.secondary-button { -fx-background-color:transparent; -fx-border-color:#BFD0D8; -fx-text-fill:#3368A0; }
+.secondary-button:hover { -fx-background-color:#EFF5F5; }
+.deactivate-button { -fx-background-color:transparent; -fx-text-fill:#A35C54; }
+.deactivate-button:hover { -fx-background-color:#FBF0ED; }
+.text-field { -fx-background-color:white; -fx-border-color:#D3DFDA; -fx-border-radius:7; -fx-background-radius:7; -fx-padding:10 12; -fx-font-size:12; -fx-text-fill:#0B3F73; -fx-prompt-text-fill:#82959E; }
+.text-field:focused { -fx-border-color:#3368A0; }
+.scroll-pane,.scroll-pane > .viewport { -fx-background-color:transparent; -fx-padding:0; }
+.scroll-bar { -fx-background-color:transparent; -fx-pref-width:8; }
+.scroll-bar .thumb { -fx-background-color:#AEC6BD; -fx-background-radius:6; }
+.scroll-bar .increment-button,.scroll-bar .decrement-button,.scroll-bar .increment-arrow,.scroll-bar .decrement-arrow { -fx-padding:0; }
+.dialog-card { -fx-font-family:"Segoe UI"; -fx-background-color:#F2EFE7; -fx-background-radius:14; }
+
+.review-title { -fx-font-family:"Cambria"; -fx-font-size:27; -fx-font-weight:bold; }
+.reject-solid { -fx-background-color:#A9534D; -fx-text-fill:white; -fx-font-weight:bold; }
+.reject-solid:hover { -fx-background-color:#93453F; }
+.decision-dialog { -fx-font-family:"Segoe UI"; -fx-background-color:#F2EFE7; -fx-background-radius:14; -fx-padding:26; }
+.decision-restaurant { -fx-background-color:#C8DFDB; -fx-background-radius:8; -fx-padding:14; -fx-font-size:17; -fx-font-family:"Cambria"; }
+.close-button { -fx-background-color:transparent; -fx-text-fill:#638393; -fx-padding:0 5; -fx-font-size:22; }
+
+.driver-card .availability:available { -fx-background-color:#DBEDE2; -fx-text-fill:#35644D; }
+.driver-card .availability:busy { -fx-background-color:#F4E8D3; -fx-text-fill:#87632A; }
+.driver-card .availability:offline { -fx-background-color:#E8EDF1; -fx-text-fill:#6B7B88; }
+
+.driver-form { -fx-padding:22; }
+.driver-form .page-title { -fx-font-size:28; }
+.driver-form .field-label { -fx-font-size:11; }
+.driver-form .text-field { -fx-pref-height:34; -fx-min-height:34; -fx-padding:7 10; }
+.driver-form .choice-box { -fx-pref-height:38; -fx-min-height:38; -fx-padding:0 10; }
+.driver-form .range-panel { -fx-padding:10 12; }
+.driver-form .note { -fx-padding:8 10; -fx-font-size:11; }
+
+.driver-form .close-button { -fx-background-color:transparent; -fx-border-color:transparent; -fx-text-fill:#638393; -fx-padding:0 5; -fx-font-size:22; }
+
+.driver-form .choice-box > .label { -fx-padding:0; -fx-alignment:CENTER_LEFT; -fx-font-family:"Segoe UI"; -fx-font-size:13; }
+.driver-form .choice-box > .open-button { -fx-padding:0 5; }

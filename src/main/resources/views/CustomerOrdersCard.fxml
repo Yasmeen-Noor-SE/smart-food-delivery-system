@@ -1,17 +1,21 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.web.WebView?>
-<?import javafx.geometry.Insets?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerOrdersCardController" prefWidth="350" spacing="12" styleClass="promotion-card">
-    <Label text="" fx:id="restaurantNameLabel" styleClass="section-title" wrapText="true"/>
-    <Label text="" fx:id="dateLabel" styleClass="hint" wrapText="true"/>
-    <Label text="" fx:id="scheduleLabel" styleClass="metric" wrapText="true"/>
-    <Label text="" fx:id="totalAmountLabel" styleClass="section-title" wrapText="true"/>
-    <Label text="" fx:id="statusLabel" styleClass="badge-neutral" wrapText="true"/>
-    <Label text="Payment unavailable" fx:id="paymentStatusLabel" styleClass="payment-unknown" wrapText="true"/>
-    <HBox spacing="10">
-        <Button minWidth="-Infinity" fx:id="viewDetailsBtn" text="View details" onAction="#handleViewDetails" styleClass="secondary-button"/>
-        <Button minWidth="-Infinity" fx:id="cancelBtn" text="Cancel order" onAction="#handleCancel" styleClass="secondary-button"/>
+<?import javafx.scene.shape.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerOrdersCardController" prefWidth="330" maxWidth="Infinity" spacing="11" styleClass="customer-order-card" stylesheets="@../styleSheets/CustomerOrders.css">
+    <HBox alignment="CENTER_LEFT">
+        <Label minHeight="-Infinity" fx:id="orderReference" text="" styleClass="eyebrow" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Label minHeight="-Infinity" fx:id="totalAmountLabel" text="" styleClass="card-total"/>
+    </HBox>
+    <Label minHeight="-Infinity" fx:id="restaurantNameLabel" text="" styleClass="card-title" wrapText="true"/>
+    <Label minHeight="-Infinity" fx:id="dateLabel" text="" styleClass="small-muted"/>
+    <FlowPane hgap="7" vgap="6">
+        <Label minHeight="-Infinity" fx:id="statusLabel" text="Preparing" styleClass="status-badge"/>
+        <Label minHeight="-Infinity" fx:id="deliveryTypeLabel" text="Standard" styleClass="type-badge"/>
+    </FlowPane>
+    <Label minHeight="-Infinity" fx:id="scheduleLabel" text="" styleClass="schedule-note" wrapText="true"/>
+    <HBox alignment="CENTER_LEFT">
+        <Label minHeight="-Infinity" fx:id="paymentStatusLabel" text="" styleClass="small-muted" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Button fx:id="viewDetailsBtn" onAction="#handleViewDetails" text="View details →" styleClass="text-button"/>
     </HBox>
 </VBox>

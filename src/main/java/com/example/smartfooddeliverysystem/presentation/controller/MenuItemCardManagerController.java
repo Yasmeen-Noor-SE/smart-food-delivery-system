@@ -1,99 +1,117 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
-import com.example.smartfooddeliverysystem.presentation.util.AlertHelper;
-import com.example.smartfooddeliverysystem.presentation.util.ToggleStyles;
+import com.example.smartfooddeliverysystem.model.user.User;
+import com.example.smartfooddeliverysystem.presentation.UserSession;
+import com.example.smartfooddeliverysystem.presentation.util.MenuDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
+import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import com.example.smartfooddeliverysystem.service.MenuService;
-
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.image.Image;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
+import java.io.IOException;
+import java.math.RoundingMode;
 
 public class MenuItemCardManagerController {
-
-    // How a card reports back to the list that owns it
     public interface Listener {
         void onEditRequested(MenuItem item);
-
-        void onItemRemoved();
+        void onItemRemoved(MenuItem item);
+        void onAvailabilityChanged(MenuItem item);
+        void onBusyChanged(boolean busy);
+        void onFailure(String message);
     }
-
-    @FXML
-    private ToggleButton availableToggle;
-
-    @FXML
-    private Button editBtn;
-
-    @FXML
-    private Label itemDesc;
-
-    @FXML
-    private ImageView itemImage;
-
-    @FXML
-    private Label itemName;
-
-    @FXML
-    private Label itemPrice;
-
-    @FXML
-    private Button removeBtn;
-
+    @FXML private ToggleButton availableToggle;
+    @FXML private Button editBtn, removeBtn;
+    @FXML private Label itemDesc, itemName, itemPrice;
+    @FXML private ImageView itemImage;
+    @FXML private VBox imagePlaceholder;
     private MenuItem item;
     private MenuService menuService;
     private Listener listener;
+    private User manager;
+    private boolean busy, confirming;
 
-    public void init(MenuItem item, MenuService menuService, Listener listener) {
+    public void init(MenuItem item, MenuService service, Listener listener) {
         this.item = item;
-        this.menuService = menuService;
+        this.menuService = service;
         this.listener = listener;
-
+        manager = UserSession.getCurrentUser();
         itemName.setText(item.getName());
+        itemName.setTooltip(new Tooltip(item.getName()));
         itemDesc.setText(item.getDescription() == null ? "" : item.getDescription());
-        itemPrice.setText(String.format("$%.2f", item.getPrice()));
-
-        availableToggle.setSelected(item.isAvailable());
-        ToggleStyles.applyAvailability(availableToggle);
-
-        if (item.getImageUrl() != null && !item.getImageUrl().isBlank()) {
-            // last argument = load in the background so the list doesn't freeze
-            itemImage.setImage(new Image(item.getImageUrl(), 305, 150, true, true, true));
-        }
+        itemDesc.setTooltip(new Tooltip(itemDesc.getText()));
+        itemPrice.setText("$" + item.getPrice().setScale(2, RoundingMode.HALF_UP).toPlainString());
+        MenuDisplay.availability(availableToggle, item.isAvailable());
+        MenuDisplay.image(itemImage, imagePlaceholder, item.getImageUrl());
     }
 
-    @FXML
-    void availableToggleAction(ActionEvent event) {
-        boolean available = availableToggle.isSelected();
+    private boolean currentSession() {
+        try { return UserSession.getCurrentUser() == manager; }
+        catch (IllegalStateException error) { return false; }
+    }
+
+    @FXML private void availableToggleAction() {
+        if (busy || !currentSession()) return;
+        boolean next = !item.isAvailable();
+        MenuDisplay.availability(availableToggle, item.isAvailable());
+        setBusy(true);
+        UiTasks.run(() -> { menuService.setItemAvailability(item.getId(), next); return next; }, value -> {
+            if (!currentSession()) return;
+            item = new MenuItem(item.getId(), item.getRestaurantId(), item.getName(), item.getDescription(), item.getPrice(),
+                    item.getImageUrl(), value, item.isActive(), item.getCreatedAt());
+            MenuDisplay.availability(availableToggle, value);
+            setBusy(false);
+            listener.onAvailabilityChanged(item);
+        }, error -> {
+            if (!currentSession()) return;
+            MenuDisplay.availability(availableToggle, item.isAvailable());
+            setBusy(false);
+            listener.onFailure("Could not update item availability. Please refresh before trying again.");
+        });
+    }
+
+    @FXML private void editAction() {
+        if (!busy && currentSession()) listener.onEditRequested(item);
+    }
+
+    @FXML private void removeAction() {
+        if (busy || confirming || !currentSession()) return;
+        confirming = true;
         try {
-            menuService.setItemAvailability(item.getId(), available);
-        } catch (RuntimeException e) {
-            availableToggle.setSelected(!available); // revert the visual state
-            AlertHelper.showError("Could not update availability", e.getMessage());
-        }
-        ToggleStyles.applyAvailability(availableToggle);
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/RemoveMenuItemDialog.fxml"));
+            Parent content = loader.load();
+            ((Label)loader.getNamespace().get("subjectLabel")).setText(item.getName());
+            loader.<ConfirmationDialogController>getController().initializeData("Remove this menu item?",
+                    "The item will be removed from your menu. Existing order history is kept.", "Remove item", this::remove);
+            ModalDialogs.create(removeBtn, content, "Remove menu item", () -> false).showAndWait();
+        } catch (IOException error) {
+            listener.onFailure("Could not open the removal confirmation.");
+        } finally { confirming = false; }
     }
 
-    @FXML
-    void editAction(ActionEvent event) {
-        listener.onEditRequested(item);
+    private void remove() {
+        if (busy || !currentSession()) return;
+        setBusy(true);
+        UiTasks.run(() -> { menuService.deleteMenuItem(item.getId()); return true; }, saved -> {
+            if (!currentSession()) return;
+            setBusy(false);
+            listener.onItemRemoved(item);
+        }, error -> {
+            if (!currentSession()) return;
+            setBusy(false);
+            listener.onFailure("Could not confirm removal. Refresh the menu before trying again.");
+        });
     }
 
-    @FXML
-    void removeAction(ActionEvent event) {
-        boolean confirmed = AlertHelper.confirm("Remove item",
-                "Remove \"" + item.getName() + "\" from your menu?");
-        if (!confirmed) {
-            return;
-        }
-        try {
-            menuService.deleteMenuItem(item.getId()); // soft delete
-            listener.onItemRemoved();
-        } catch (RuntimeException e) {
-            AlertHelper.showError("Could not remove item", e.getMessage());
-        }
+    private void setBusy(boolean value) {
+        busy = value;
+        availableToggle.setDisable(value);
+        editBtn.setDisable(value);
+        removeBtn.setDisable(value);
+        listener.onBusyChanged(value);
     }
 }

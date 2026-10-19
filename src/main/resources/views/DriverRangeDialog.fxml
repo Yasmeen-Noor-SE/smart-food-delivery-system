@@ -3,10 +3,10 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.web.WebView?>
 <?import javafx.geometry.Insets?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DriverRangeController" prefWidth="560" spacing="18" styleClass="dialog-card">
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Drivers.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DriverRangeController" prefWidth="560" spacing="18" styleClass="dialog-card,global-style">
     <HBox alignment="CENTER_LEFT">
         <VBox spacing="5" HBox.hgrow="ALWAYS">
-            <Label text="SMART FOOD DELIVERY" styleClass="eyebrow" wrapText="true"/>
+            <Label text="FLEET MANAGEMENT" styleClass="eyebrow" wrapText="true"/>
             <Label text="Update EV range" fx:id="dialogTitle" styleClass="page-title" wrapText="true"/>
         </VBox>
         <Button text="×" onAction="#closeAction" styleClass="close-button"/>
@@ -14,7 +14,7 @@
     <Label text="" fx:id="dialogMessage" styleClass="muted" wrapText="true"/>
     <Label text="" fx:id="currentRangeLabel" styleClass="time-value" wrapText="true"/>
     <VBox spacing="7" HBox.hgrow="ALWAYS">
-        <Label text="New remaining range (km)" styleClass="field-label" wrapText="true"/>
+        <Label text="New estimated remaining range (km)" styleClass="field-label" wrapText="true"/>
         <TextField fx:id="newRangeField" promptText="e.g. 30.0"/>
     </VBox>
     <Label text="Saving sets the driver Offline. Make the driver Available separately when ready for deliveries." styleClass="note" wrapText="true"/>

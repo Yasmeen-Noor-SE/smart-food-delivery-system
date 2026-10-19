@@ -1,35 +1,46 @@
-<?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.TilePane?>
-<?import javafx.scene.text.Font?>
-
-<BorderPane prefHeight="650.0" prefWidth="1000.0" style="-fx-background-color: #F2EFE7;" styleClass="global-style" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentsController">
-   <center>
-      <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" stylesheets="@../styleSheets/ScrollPane.css">
-         <content>
-            <TilePane fx:id="restaurantTilePane" hgap="15.0" prefColumns="3" prefRows="0" stylesheets="@../styleSheets/TilePane.css" vgap="15.0">
-               <padding>
-                  <Insets bottom="10.0" left="5.0" right="5.0" top="10.0" />
-               </padding></TilePane>
-         </content>
-      </ScrollPane>
-   </center>
-   <top>
-      <HBox alignment="CENTER" prefHeight="39.0" prefWidth="600.0" spacing="5.0" BorderPane.alignment="CENTER">
-         <children>
-            <Button fx:id="searchButton" mnemonicParsing="false" onAction="#onSearchClicked" prefHeight="19.0" prefWidth="33.0" text="⌕">
-               <font>
-                  <Font size="11.0" />
-               </font>
-            </Button>
-            <TextField fx:id="searchTextField" prefHeight="30.0" prefWidth="319.0" promptText="search" styleClass="text-field" />
-         </children>
-      </HBox>
-   </top>
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.image.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentsController" fx:id="homePage" styleClass="browse-page" stylesheets="@../styleSheets/CustomerBrowse.css">
+    <top>
+        <VBox spacing="18" styleClass="home-heading">
+            <Label minHeight="-Infinity" text="EXPLORE RESTAURANTS" styleClass="eyebrow"/>
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+                    <Label minHeight="-Infinity" text="Find your next meal." styleClass="page-title"/>
+                    <Label minHeight="-Infinity" text="Browse a restaurant, pick your favourites, and make it a good meal." styleClass="muted" wrapText="true"/>
+                </VBox>
+                <Button fx:id="basketButton" onAction="#resumeBasketAction" text="Your basket" styleClass="primary-button" visible="false" managed="false"/>
+                <Button fx:id="refreshButton" onAction="#refreshAction" text="Refresh" styleClass="secondary-button"/>
+            </HBox>
+            <HBox spacing="14" alignment="CENTER_LEFT" styleClass="search-strip">
+                <StackPane prefWidth="24">
+                    <SVGPath content="M15 9 A6 6 0 1 0 3 9 A6 6 0 1 0 15 9 M13 13 L20 20" styleClass="line-icon"/>
+                </StackPane>
+                <TextField fx:id="searchTextField" promptText="Search restaurants by name or location" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="clearSearch" onAction="#clearSearchAction" text="Clear" styleClass="text-button"/>
+            </HBox>
+            <HBox alignment="CENTER_LEFT">
+                <Label minHeight="-Infinity" text="Restaurants" styleClass="section-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Label fx:id="statusLabel" text="" wrapText="true" minHeight="-Infinity" styleClass="small-muted"/>
+                <Label minHeight="-Infinity" fx:id="resultsLabel" text="" styleClass="small-muted"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="home-scroll">
+            <content>
+                <VBox spacing="18" styleClass="restaurant-body">
+                    <TilePane fx:id="restaurantTilePane" hgap="18" vgap="18" prefColumns="3" tileAlignment="TOP_LEFT"/>
+                    <VBox fx:id="emptyState" visible="false" managed="false" alignment="CENTER" spacing="12" styleClass="empty-state">
+                        <Label minHeight="-Infinity" fx:id="emptyTitle" text="No restaurants found" styleClass="section-title"/>
+                        <Label minHeight="-Infinity" fx:id="emptyMessage" text="Try another name or location." styleClass="muted"/>
+                        <Button fx:id="resetSearch" onAction="#resetSearchAction" text="Show all restaurants" styleClass="secondary-button"/>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
 </BorderPane>

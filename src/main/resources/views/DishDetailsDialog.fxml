@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.image.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DishDetailsDialogController" prefWidth="540" spacing="18" styleClass="browse-dialog" stylesheets="@../styleSheets/CustomerBrowse.css">
+    <HBox alignment="CENTER_LEFT">
+        <Label minHeight="-Infinity" text="ON THE MENU" styleClass="eyebrow" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <Button fx:id="closeButton" onAction="#closeAction" text="×" styleClass="close-button"/>
+    </HBox>
+    <StackPane minHeight="130" maxHeight="130" styleClass="detail-photo">
+        <ImageView fx:id="dishImage" fitWidth="450" fitHeight="125" preserveRatio="true"/>
+        <SVGPath fx:id="dishPlaceholder" content="M3 20 H31 M6 18 A11 11 0 0 1 28 18 M17 5 V7 M13 4 H21 M6 25 H28" scaleX="2" scaleY="2" styleClass="placeholder-icon"/>
+    </StackPane>
+    <Label fx:id="dishName" text="" styleClass="page-title" wrapText="true" minHeight="-Infinity"/>
+    <Label fx:id="description" text="" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
+    <Label minHeight="-Infinity" fx:id="price" text="" styleClass="subtotal"/>
+    <Region minHeight="1" maxHeight="1" styleClass="rule"/>
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <HBox spacing="12" alignment="CENTER" styleClass="quantity-control">
+            <Button fx:id="removeButton" onAction="#removeAction" text="−" styleClass="quantity-button"/>
+            <Label minHeight="-Infinity" fx:id="quantityLabel" text="1" minWidth="18" alignment="CENTER"/>
+            <Button fx:id="addButton" onAction="#addAction" text="+" styleClass="quantity-button"/>
+        </HBox>
+        <Button fx:id="confirmButton" onAction="#confirmAction" text="Add to basket · $14.50" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="primary-button"/>
+    </HBox>
+</VBox>

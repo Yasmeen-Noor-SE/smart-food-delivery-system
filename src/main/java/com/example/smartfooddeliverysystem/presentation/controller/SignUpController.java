@@ -68,8 +68,6 @@ public class SignUpController {
     @FXML
     private Hyperlink login;
 
-    @FXML
-    private Hyperlink login2;
 
     @FXML
     private PasswordField managerConfirm;
@@ -92,8 +90,8 @@ public class SignUpController {
     @FXML
     private TextField restName;
 
-    @FXML
-    private TextField restPhone;
+    @FXML private TextField restCity,restStreet;
+
 
     @FXML
     private Hyperlink restPolicy;
@@ -130,10 +128,21 @@ public class SignUpController {
 
     private final AuthService authService = new AuthService(new UserRepositoryPostgres());
     private JavaBridge javaBridge;
+    @FXML private javafx.scene.layout.StackPane signUpPage;
+    @FXML private javafx.scene.layout.VBox signupCard;
+    @FXML private Label customerValidationLabel,managerValidationLabel;
 
     @FXML
     public void initialize() {
-        // Check if customer fields are empty
+        signupCard.prefHeightProperty().bind(Bindings.createDoubleBinding(
+                ()->Math.max(300,Math.min(applyTabPane.getSelectionModel().getSelectedIndex()==1?780:620,signUpPage.getHeight()-48)),
+                signUpPage.heightProperty(),applyTabPane.getSelectionModel().selectedIndexProperty()));
+        signupCard.maxHeightProperty().bind(signupCard.prefHeightProperty());
+        applyTabPane.getSelectionModel().selectedIndexProperty().addListener((o,a,b)->{
+            signupCard.setMaxWidth(b.intValue()==1?930:640);
+            if(b.intValue()==1)Platform.runLater(this::resizeMap);
+        });
+
         BooleanBinding fieldsEmpty = Bindings.isEmpty(customerFirstName.textProperty())
                 .or(Bindings.isEmpty(customerLastName.textProperty()))
                 .or(Bindings.isEmpty(customerEmail.textProperty()))
@@ -141,13 +150,13 @@ public class SignUpController {
                 .or(Bindings.isEmpty(customerConfrimPassword.textProperty()))
                 .or(Bindings.isEmpty(customerPhone.textProperty()));
 
-        // Check if passwords match
+
         BooleanBinding passwordsMismatch = Bindings.notEqual(
                 customerPassword.textProperty(),
                 customerConfrimPassword.textProperty()
         );
 
-        // Keep sign-up button disabled until fields are filled, passwords match, and policy is agreed to
+
         signUp.disableProperty().bind(
                 fieldsEmpty
                         .or(passwordsMismatch)
@@ -160,7 +169,10 @@ public class SignUpController {
                 .or(Bindings.isEmpty(managerPassword.textProperty()))
                 .or(Bindings.isEmpty(managerConfirm.textProperty()))
                 .or(Bindings.isEmpty(managerPhone.textProperty()))
-                .or(Bindings.isEmpty(restName.textProperty()));
+                .or(Bindings.isEmpty(restName.textProperty()))
+                .or(Bindings.createBooleanBinding(
+                        ()->restCity.getText().isBlank()||restStreet.getText().isBlank(),
+                        restCity.textProperty(),restStreet.textProperty()));
 
         BooleanBinding managerPasswordsMismatch = Bindings.notEqual(
                 managerPassword.textProperty(),
@@ -181,11 +193,22 @@ public class SignUpController {
                         .or(proofSelected.not())
         );
 
+        customerValidationLabel.textProperty().bind(Bindings.when(passwordsMismatch.and(customerConfrimPassword.textProperty().isNotEmpty())).then("The passwords do not match.").otherwise(""));
+        customerValidationLabel.visibleProperty().bind(customerValidationLabel.textProperty().isNotEmpty());
+        customerValidationLabel.managedProperty().bind(customerValidationLabel.visibleProperty());
+        managerValidationLabel.textProperty().bind(Bindings.when(managerPasswordsMismatch.and(managerConfirm.textProperty().isNotEmpty())).then("The passwords do not match.").otherwise(""));
+        managerValidationLabel.visibleProperty().bind(managerValidationLabel.textProperty().isNotEmpty());
+        managerValidationLabel.managedProperty().bind(managerValidationLabel.visibleProperty());
         setupMap();
 
     }
 
-    private void setupMap() {
+    private void resizeMap() {
+        if(InteractiveMapHolder.getEngine().getLoadWorker().getState()==Worker.State.SUCCEEDED)
+            InteractiveMapHolder.getEngine().executeScript("if (typeof map !== 'undefined') map.invalidateSize();");
+    }
+
+    protected void setupMap() {
         WebEngine webEngine = InteractiveMapHolder.getEngine();
 
         URL mapUrl = getClass().getResource("/com/example/smartfooddeliverysystem/map/map-picker.html");
@@ -232,6 +255,10 @@ public class SignUpController {
 
     @FXML
     void applyAction(ActionEvent event) {
+        if (restCity.getText().isBlank() || restStreet.getText().isBlank()) {
+            showAlert(Alert.AlertType.ERROR, "Address Required", "Please enter the restaurant's city and street address.");
+            return;
+        }
         if (selectedLatitude == null || selectedLongitude == null) {
             showAlert(Alert.AlertType.ERROR, "Location Required", "Please select your restaurant's location on the map.");
             return;
@@ -254,8 +281,8 @@ public class SignUpController {
                     fullName,
                     managerPhone.getText().trim(),
                     restName.getText().trim(),
-                    null,  // street — not collected via text input
-                    null,  // city — same
+                    restStreet.getText().trim(),
+                    restCity.getText().trim(),
                     selectedLatitude,
                     selectedLongitude,
                     proofUrl
@@ -277,10 +304,6 @@ public class SignUpController {
 
     }
 
-    @FXML
-    void login2Action(ActionEvent event) {
-        SceneManager.loadView("Login");
-    }
 
     @FXML
     void loginAction(ActionEvent event) {
@@ -332,11 +355,7 @@ public class SignUpController {
     }
 
     private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
+        com.example.smartfooddeliverysystem.presentation.util.AuthenticationDialogs.show(signUpPage,type,title,content);
     }
 
 }

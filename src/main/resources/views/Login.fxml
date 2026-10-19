@@ -1,63 +1,26 @@
-<?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Hyperlink?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
-
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.LoginController" styleClass="global-style">
-   <center>
-      <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="289.0" prefWidth="375.0" spacing="5.0" style="-fx-background-color: #C8DFDB; -fx-background-radius: 5;" BorderPane.alignment="CENTER">
-         <children>
-            <Label prefHeight="32.0" prefWidth="335.0" text="Welcome back to" textFill="#0b3f73">
-               <font>
-                  <Font name="Cambria Bold" size="25.0" />
-               </font>
-            </Label>
-            <Label alignment="TOP_LEFT" contentDisplay="TOP" layoutX="30.0" layoutY="10.0" prefHeight="49.0" prefWidth="335.0" text="AppName" textFill="#0b3f73">
-               <font>
-                  <Font name="Cambria" size="20.0" />
-               </font>
-            </Label>
-            <TextField fx:id="email" promptText="email address" style="-fx-font-size: 15;">
-               <font>
-                  <Font name="Arial" size="15.0" />
-               </font>
-            </TextField>
-            <PasswordField fx:id="password" promptText="Password" style="-fx-background-radius: 5; -fx-font-size: 15;">
-               <font>
-                  <Font size="15.0" />
-               </font>
-            </PasswordField>
-            <Hyperlink fx:id="forgotPassword" alignment="CENTER" onAction="#forgotPasswordAction" prefHeight="24.0" prefWidth="349.0" text="Forgot password ?" textFill="#0b3f73" underline="true" />
-            <Button fx:id="login" mnemonicParsing="false" onAction="#loginAction" prefHeight="42.0" prefWidth="335.0" style="-fx-font-size: 15;" text="Log in" textFill="#f2efe7">
-               <font>
-                  <Font size="15.0" />
-               </font>
-            </Button>
-            <HBox prefHeight="27.0" prefWidth="335.0">
-               <children>
-                  <Label alignment="CENTER" contentDisplay="TOP" prefHeight="26.0" prefWidth="349.0" text="Don't have an account ?" textFill="#0b3f73">
-                     <font>
-                        <Font name="Cambria" size="13.0" />
-                     </font>
-                  </Label>
-                  <Hyperlink fx:id="signUp" alignment="TOP_LEFT" onAction="#signUpAction" prefHeight="24.0" prefWidth="400.0" text="Sign Up" textFill="#0b3f73" underline="true" />
-               </children>
-            </HBox>
-         </children>
-         <BorderPane.margin>
-            <Insets />
-         </BorderPane.margin>
-         <padding>
-            <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
-         </padding>
-      </VBox>
-   </center>
-</BorderPane>
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.LoginController" prefWidth="1200" prefHeight="750" styleClass="auth-page" stylesheets="@../styleSheets/Authentication.css">
+    <VBox maxWidth="430" maxHeight="-Infinity" spacing="18" styleClass="auth-card">
+        <Label minHeight="-Infinity" text="App name" styleClass="brand-name"/>
+        <VBox spacing="7">
+            <Label minHeight="-Infinity" text="Welcome back" styleClass="page-title"/>
+            <Label minHeight="-Infinity" text="Log in to your account." styleClass="muted"/>
+        </VBox>
+        <VBox spacing="7">
+            <Label minHeight="-Infinity" text="Email address" styleClass="field-label"/>
+            <TextField fx:id="email" promptText="you@example.com"/>
+        </VBox>
+        <VBox spacing="7">
+            <Label minHeight="-Infinity" text="Password" styleClass="field-label"/>
+            <PasswordField fx:id="password" promptText="Enter your password"/>
+        </VBox>
+        <Button fx:id="login" onAction="#loginAction" text="Log in" defaultButton="true" maxWidth="Infinity" styleClass="primary-button"/>
+        <HBox alignment="CENTER" spacing="6">
+            <Label minHeight="-Infinity" text="Don't have an account?" styleClass="small-muted"/>
+            <Hyperlink fx:id="signUp" onAction="#signUpAction" text="Sign up"/>
+        </HBox>
+    </VBox>
+</StackPane>

@@ -1,42 +1,30 @@
-<?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.TilePane?>
-<?import javafx.scene.text.Font?>
-
-<BorderPane style="-fx-background-color: #F2EFE7;" styleClass="root, global-style" stylesheets="@../styleSheets/GlobalStyle.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.MenuController">
-   <top>
-      <HBox alignment="CENTER" prefHeight="40.0" spacing="5.0" BorderPane.alignment="CENTER">
-         <children>
-            <Button fx:id="onSearchClicked" mnemonicParsing="false" prefHeight="25.0" prefWidth="33.0" text="⌕">
-               <font>
-                  <Font size="11.0" />
-               </font>
-            </Button>
-            <TextField fx:id="searchTextField" prefHeight="30.0" prefWidth="320.0" promptText="search" />
-         </children>
-      </HBox>
-   </top>
-   <center>
-      <ScrollPane fitToWidth="true" hbarPolicy="NEVER" stylesheets="@../styleSheets/ScrollPane.css" vbarPolicy="AS_NEEDED" BorderPane.alignment="CENTER">
-         <content>
-            <TilePane fx:id="menuTilePane" hgap="30.0" prefColumns="2" prefTileHeight="200.0" prefTileWidth="470.0" stylesheets="@../styleSheets/TilePane.css" tileAlignment="TOP_CENTER" vgap="25.0">
-               <padding>
-                  <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
-               </padding>
-            </TilePane>
-         </content>
-         <BorderPane.margin>
-            <Insets bottom="5.0" top="5.0" />
-         </BorderPane.margin>
-      </ScrollPane>
-   </center>
-   <padding>
-      <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-   </padding>
+<?xml version="1.0" ?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.image.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.MenuController" minWidth="0" styleClass="menu-pane" fx:id="menuPage">
+    <top>
+        <VBox spacing="13" style="-fx-padding:0 0 16 0;">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label minHeight="-Infinity" text="On the menu" styleClass="section-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Button fx:id="refreshButton" text="Refresh" onAction="#refreshAction" styleClass="text-button"/>
+                <Label minHeight="-Infinity" fx:id="resultsLabel" text="" styleClass="small-muted"/>
+            </HBox>
+            <TextField fx:id="searchTextField" promptText="Search dishes or ingredients"/>
+        </VBox>
+    </top>
+    <center>
+        <ScrollPane fx:id="menuScroll" fitToWidth="true" hbarPolicy="NEVER">
+            <content>
+                <VBox spacing="14" style="-fx-padding:1 5 10 1;">
+                    <TilePane fx:id="menuTilePane" hgap="14" vgap="14" tileAlignment="TOP_LEFT"/>
+                    <VBox fx:id="emptyMenu" spacing="12" alignment="CENTER" visible="false" managed="false" styleClass="empty-state">
+                        <Label minHeight="-Infinity" fx:id="emptyTitle" text="No dishes found" styleClass="section-title"/>
+                        <Label minHeight="-Infinity" fx:id="emptyMessage" text="Try another search." styleClass="muted"/>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
 </BorderPane>

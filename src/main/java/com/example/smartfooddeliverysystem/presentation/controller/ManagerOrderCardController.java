@@ -37,7 +37,7 @@ public class ManagerOrderCardController {
         orderNumberLabel.setText("#" + order.getId());
         boolean express=order.getPricing().deliveryType()==com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS;
         boolean scheduled=order.getType()==com.example.smartfooddeliverysystem.model.order.OrderType.SCHEDULED;
-        expressBadge.setText(scheduled?"SCHEDULED":"EXPRESS");expressBadge.setVisible(express || scheduled);expressBadge.setManaged(express || scheduled);
+        expressBadge.setText(scheduled?"Scheduled":express?"Express":"Standard");expressBadge.setVisible(true);expressBadge.setManaged(true);
         scheduleLabel.setVisible(scheduled);scheduleLabel.setManaged(scheduled);
         scheduleLabel.setText(scheduled?"Requested: "+timeDisplay.orderDate(order.getScheduledFor()):"");
         orderTotalLabel.setText("$" + order.getTotalAmount().toPlainString());
@@ -63,6 +63,9 @@ public class ManagerOrderCardController {
                     timeDisplay.orderDate(pending?order.getConfirmationOpenAt():order.getPreparationReleaseAt()));
         }
     }
+    public String getActionText(){return actionBtn.getText();}
+    public boolean isActionDisabled(){return actionBtn.isDisabled();}
+    public boolean isActionVisible(){return actionBtn.isVisible();}
     @FXML private void orderAction() { onAction.accept(order); }
     @FXML private void detailsAction() { onDetails.accept(order); }
 }
