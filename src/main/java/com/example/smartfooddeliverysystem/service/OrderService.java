@@ -93,7 +93,10 @@ public class OrderService {
         Order newOrder=OrderFactory.restore(null,customerId,restaurantId,OrderStatus.PENDING,
                 deliveryAddress.trim(),deliveryLat,deliveryLng,priced.pricing(),null,priced.items(),null,request.orderType(),request.scheduledFor(),release,null,confirmation);
         try{newOrder.validatePlacement(time.now());}catch(IllegalArgumentException e){throw new OrderValidationException(e.getMessage());}
-        return orderRepository.save(newOrder);
+        try { return orderRepository.save(newOrder); }
+        catch (com.example.smartfooddeliverysystem.repository.exception.OrderPlacementConflictException error) {
+            throw new OrderValidationException(error.getMessage());
+        }
     }
 
     public OrderPriceBreakdown quoteOrder(OrderPlacementRequest request){
@@ -157,6 +160,8 @@ public class OrderService {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new OrderValidationException("Restaurant not found"));
 
+        if (restaurant.getStatus() != com.example.smartfooddeliverysystem.model.restaurant.RestaurantStatus.APPROVED)
+            throw new OrderValidationException("Restaurant is not approved to accept orders");
         if (!restaurant.isOpen()) {
             throw new OrderValidationException("Restaurant is currently closed");
         }
@@ -177,6 +182,7 @@ public class OrderService {
         BigDecimal calculatedTotal = BigDecimal.ZERO;
         List<OrderItem> orderItems = new ArrayList<>();
 
+        long totalUnits = 0;
         for (OrderItemRequest request : itemRequests) {
             if (request == null || request.getMenuItemId() == null) {
                 throw new OrderValidationException("Invalid menu item");
@@ -185,6 +191,9 @@ public class OrderService {
             if (request.getQuantity() <= 0) {
                 throw new OrderValidationException("Item quantity must be greater than zero");
             }
+
+            totalUnits += request.getQuantity();
+            if (totalUnits > Integer.MAX_VALUE) throw new OrderValidationException("The combined item quantity is too large");
 
             MenuItem menuItem = menuItemRepository.findById(request.getMenuItemId())
                     .orElseThrow(() -> new OrderValidationException("Menu item not found with ID: " + request.getMenuItemId()));
@@ -215,12 +224,16 @@ public class OrderService {
             );
         }
 
-        OrderPriceBreakdown bill=orderPricing==null
-                ? new OrderPriceBreakdown(calculatedTotal,deliveryPricing.calculateFee(distance),distance)
-                : orderPricing.price(restaurantId,calculatedTotal,distance,type,code);
-        if(orderPricing==null && (type!=com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD || (code!=null && !code.isBlank())))
-            throw new OrderValidationException("Promotions and Express require configurable pricing");
-        return new PricedOrder(bill,List.copyOf(orderItems));
+        try {
+            OrderPriceBreakdown bill=orderPricing==null
+                    ? new OrderPriceBreakdown(calculatedTotal,deliveryPricing.calculateFee(distance),distance)
+                    : orderPricing.price(restaurantId,calculatedTotal,distance,type,code);
+            if(orderPricing==null && (type!=com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD || (code!=null && !code.isBlank())))
+                throw new OrderValidationException("Promotions and Express require configurable pricing");
+            return new PricedOrder(bill,List.copyOf(orderItems));
+        } catch (IllegalArgumentException error) {
+            throw new OrderValidationException(error.getMessage());
+        }
     }
 
     public void validateMinimumOrderValue(Long restaurantId, BigDecimal total) {
@@ -289,8 +302,11 @@ public class OrderService {
                 || manager.getRole() != com.example.smartfooddeliverysystem.model.user.Role.MANAGER) {
             throw new OrderValidationException("Please log in as a restaurant manager");
         }
-        return restaurantRepository.findByManagerId(manager.getId())
+        Restaurant restaurant = restaurantRepository.findByManagerId(manager.getId())
                 .orElseThrow(() -> new OrderValidationException("No restaurant is linked to your account"));
+        if (restaurant.getStatus() != com.example.smartfooddeliverysystem.model.restaurant.RestaurantStatus.APPROVED)
+            throw new OrderValidationException("Your restaurant must be approved before managing orders.");
+        return restaurant;
     }
 
     public List<Order> getCustomerOrders(Long customerId) {

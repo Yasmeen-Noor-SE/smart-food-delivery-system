@@ -28,6 +28,7 @@ public class PaymentService {
     public List<Payment> getManagerPayments(User manager){
         requireManager(manager);
         var restaurant=restaurants.findByManagerId(manager.getId()).orElseThrow(()->new PaymentValidationException("No restaurant is linked to this manager"));
+        requireApproved(restaurant);
         return payments.findByRestaurantId(restaurant.getId());
     }
     public Payment collectCashAndCompleteDelivery(User manager,Long orderId,CashCollectionRequest request){
@@ -56,6 +57,11 @@ public class PaymentService {
     private void requireOwner(User manager,Order order){
         var restaurant=restaurants.findById(order.getRestaurantId()).orElseThrow(()->new PaymentValidationException("Restaurant not found"));
         if(!manager.getId().equals(restaurant.getManagerId()))throw new PaymentValidationException("You cannot collect payment for another restaurant");
+        requireApproved(restaurant);
+    }
+    private void requireApproved(com.example.smartfooddeliverysystem.model.restaurant.Restaurant restaurant){
+        if(restaurant.getStatus()!=com.example.smartfooddeliverysystem.model.restaurant.RestaurantStatus.APPROVED)
+            throw new PaymentValidationException("Your restaurant must be approved before accessing payments");
     }
     private void requireManager(User actor){requireActive(actor);if(actor.getRole()!=Role.MANAGER)throw new PaymentValidationException("An active restaurant manager is required");}
     private void requireActive(User actor){if(actor==null || actor.getId()==null || actor.getId()<=0 || !actor.isActive())throw new PaymentValidationException("An active account is required");}

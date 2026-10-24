@@ -49,8 +49,7 @@ public class SceneManager {
 
             primaryStage.show();
         } catch (IOException e) {
-            e.printStackTrace();
-            System.err.println("Failed to load view: " + fxmlFileName);
+            throw new java.io.UncheckedIOException("Failed to load view: " + fxmlFileName,e);
         }
     }
 }

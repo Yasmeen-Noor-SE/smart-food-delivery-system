@@ -47,7 +47,7 @@ public final class PaymentRepositoryPostgres implements PaymentRepository {
         if(orderId==null || orderId<=0 || managerId==null || managerId<=0)throw new IllegalArgumentException("Invalid order or manager ID");
         return JdbcTransactions.execute(source(),"Unable to record cash collection and delivery",connection->{
             String lookup="SELECT p.*,o.total_amount AS order_total,o.driver_id,o.delivery_latitude,o.delivery_longitude FROM orders o JOIN payments p ON p.order_id=o.id JOIN restaurants r ON r.id=o.restaurant_id JOIN users u ON u.id=? "
-                +"WHERE o.id=? AND o.status='OUT_FOR_DELIVERY' AND o.driver_id IS NOT NULL AND r.manager_id=u.id AND u.role='MANAGER' AND u.is_active FOR UPDATE OF o,p FOR SHARE OF r,u";
+                +"WHERE o.id=? AND o.status='OUT_FOR_DELIVERY' AND o.driver_id IS NOT NULL AND r.manager_id=u.id AND r.status='APPROVED' AND u.role='MANAGER' AND u.is_active FOR UPDATE OF o,p FOR SHARE OF r,u";
             Payment current;long driverId;double latitude,longitude;
             try(PreparedStatement statement=connection.prepareStatement(lookup)){
                 statement.setLong(1,managerId);statement.setLong(2,orderId);

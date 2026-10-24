@@ -7,7 +7,24 @@ import java.util.Objects;
 public record OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFee, Double distanceKm,
         BigDecimal foodDiscount, BigDecimal freeDeliverySaving, BigDecimal peakSurcharge,
         BigDecimal expressSurcharge, com.example.smartfooddeliverysystem.model.delivery.DeliveryType deliveryType,
-        String promoCode, boolean expressAvailable, BigDecimal freeDeliveryThreshold) {
+        String promoCode, boolean expressAvailable, BigDecimal freeDeliveryThreshold, PricingRevision revision) {
+    public record PricingRevision(long settingsVersion, Long promotionId, Long promotionVersion) {
+        public PricingRevision {
+            if(settingsVersion<0 || (promotionId==null)!=(promotionVersion==null)
+                    || (promotionId!=null && (promotionId<=0 || promotionVersion<0)))
+                throw new IllegalArgumentException("Invalid pricing revision");
+        }
+    }
+    public OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFee, Double distanceKm,
+            BigDecimal foodDiscount, BigDecimal freeDeliverySaving, BigDecimal peakSurcharge,
+            BigDecimal expressSurcharge, com.example.smartfooddeliverysystem.model.delivery.DeliveryType deliveryType,
+            String promoCode, boolean expressAvailable, BigDecimal freeDeliveryThreshold) {
+        this(foodSubtotal,deliveryFee,distanceKm,foodDiscount,freeDeliverySaving,peakSurcharge,
+                expressSurcharge,deliveryType,promoCode,expressAvailable,freeDeliveryThreshold,null);
+    }
+    public static final BigDecimal MAX_ORDER_TOTAL = new BigDecimal("99999999.99");
+    private static final BigDecimal MAX_COMPONENT_AMOUNT = new BigDecimal("9999999999.99");
+
     public OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFee, Double distanceKm) {
         this(foodSubtotal,deliveryFee,distanceKm,BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO,
                 com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD,null,true,null);
@@ -23,6 +40,9 @@ public record OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFe
         if(deliveryType==com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD && expressSurcharge.signum()!=0)
             throw new IllegalArgumentException("Standard delivery cannot have an Express surcharge");
         if(freeDeliveryThreshold!=null) freeDeliveryThreshold=money(freeDeliveryThreshold);
+        BigDecimal total = foodSubtotal.subtract(foodDiscount).add(deliveryFee).subtract(freeDeliverySaving).add(peakSurcharge).add(expressSurcharge);
+        if (total.compareTo(MAX_ORDER_TOTAL) > 0)
+            throw new IllegalArgumentException("Order total is too large. Reduce the quantities before continuing.");
         if (distanceKm != null && (!Double.isFinite(distanceKm) || distanceKm < 0)) {
             throw new IllegalArgumentException("Invalid delivery distance");
         }
@@ -44,6 +64,8 @@ public record OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFe
     private static BigDecimal money(BigDecimal amount) {
         Objects.requireNonNull(amount, "Amount is required");
         if (amount.signum() < 0) throw new IllegalArgumentException("Amount cannot be negative");
+        if (amount.compareTo(MAX_COMPONENT_AMOUNT) > 0)
+            throw new IllegalArgumentException("Order amount is too large. Reduce the quantities before continuing.");
         return amount.setScale(2, RoundingMode.HALF_UP);
     }
 }

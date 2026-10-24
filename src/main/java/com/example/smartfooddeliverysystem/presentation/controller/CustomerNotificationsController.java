@@ -35,7 +35,7 @@ public class CustomerNotificationsController {
     private User customer;
     private LongConsumer onUnreadCountChanged;
     private LongConsumer onViewOrder;
-    private int offset;
+    private Notification cursor;
     private boolean busy, hasMore;
     private long unreadCount;
     private long countVersion;
@@ -71,10 +71,10 @@ public class CustomerNotificationsController {
     private record Page(List<Notification> items, long unread) { }
     private void loadPage(boolean reset) {
         if (busy || service == null || !currentSession()) return;
-        int requestedOffset = reset ? 0 : offset;
+        Notification requestedCursor = reset ? null : cursor;
         setBusy(true);
         setMessage("Loading notifications…", false);
-        UiTasks.run(() -> new Page(service.getNotifications(customer, PAGE_SIZE + 1, requestedOffset), service.countUnread(customer)), page -> {
+        UiTasks.run(() -> new Page(service.getNotificationsBefore(customer, PAGE_SIZE + 1, requestedCursor == null ? null : requestedCursor.createdAt(), requestedCursor == null ? null : requestedCursor.id()), service.countUnread(customer)), page -> {
             if (!currentSession()) return;
             if (reset) {
                 cards.clear(); notificationsContainer.getChildren().clear(); lastDay = null;
@@ -86,7 +86,7 @@ public class CustomerNotificationsController {
                 for (Notification notification : page.items().subList(0, received)) {
                     if (!cards.containsKey(notification.id())) addCard(notification);
                 }
-                offset = requestedOffset + received;
+                cursor = received == 0 ? requestedCursor : page.items().get(received - 1);
                 if (cards.isEmpty()) {
                     Label empty = new Label("No notifications yet.\nOrder updates will appear here.");
                     empty.getStyleClass().add("notifications-empty");

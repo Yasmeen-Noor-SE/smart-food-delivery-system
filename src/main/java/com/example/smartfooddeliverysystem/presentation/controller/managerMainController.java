@@ -33,12 +33,15 @@ public class managerMainController {
         }
     }
 
+    private boolean approved;
+
     private void select(Button active) {
         for(Button b:new Button[]{restaurantMenu,OrdersPage,managerPricingNav}) {
             b.getStyleClass().remove("sidebar-btn-active");if(b==active)b.getStyleClass().add("sidebar-btn-active");
         }
     }
     @FXML private void promotionsAction() {
+        if(!approved)return;
         try {
             FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/ManagerPromotionsPage.fxml"));
             javafx.scene.Parent page=loader.load();
@@ -50,7 +53,27 @@ public class managerMainController {
 
     @FXML
     public void initialize() {
-        loadMenuItems();  
+        checkAccess();
+    }
+
+    private void checkAccess() {
+        var manager=com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser();
+        for(Button button:new Button[]{restaurantMenu,OrdersPage,managerPricingNav})button.setDisable(true);
+        contentPane.setCenter(new javafx.scene.control.Label("Checking restaurant approval…"));
+        com.example.smartfooddeliverysystem.presentation.util.UiTasks.run(
+            ()->new com.example.smartfooddeliverysystem.service.ManagerAccessService(new com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres()).application(manager),restaurant->{
+                try { if(com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser()!=manager || contentPane.getScene()==null || contentPane.getScene().getWindow()==null || !contentPane.getScene().getWindow().isShowing())return; }
+                catch(IllegalStateException error){return;}
+                if(restaurant.getStatus()!=com.example.smartfooddeliverysystem.model.restaurant.RestaurantStatus.APPROVED){
+                    com.example.smartfooddeliverysystem.presentation.SceneManager.loadView("ManagerApplicationStatus");return;
+                }
+                approved=true;for(Button button:new Button[]{restaurantMenu,OrdersPage,managerPricingNav})button.setDisable(false);loadMenuItems();
+            },error->{
+                try { if(com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser()!=manager || contentPane.getScene()==null || contentPane.getScene().getWindow()==null || !contentPane.getScene().getWindow().isShowing())return; }
+                catch(IllegalStateException ignored){return;}
+                javafx.scene.control.Button retry=new javafx.scene.control.Button("Could not check approval. Retry");
+                retry.setOnAction(event->checkAccess());contentPane.setCenter(retry);
+            });
     }
 
     @FXML
@@ -59,6 +82,7 @@ public class managerMainController {
     }
 
     private void loadMenuItems() {
+        if(!approved)return;
         select(restaurantMenu);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/MenuItems.fxml"));
@@ -70,6 +94,7 @@ public class managerMainController {
 
     @FXML
     void OrdersPageAction(ActionEvent event) {
+        if(!approved)return;
         select(OrdersPage);
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/ManagerOrdersPage.fxml"));

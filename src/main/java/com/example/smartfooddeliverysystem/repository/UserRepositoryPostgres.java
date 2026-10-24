@@ -13,18 +13,27 @@ import java.time.Instant;
 import java.util.Optional;
 
 public class UserRepositoryPostgres implements UserRepository {
+    private final javax.sql.DataSource source;
+    public UserRepositoryPostgres() { source = null; }
+    public UserRepositoryPostgres(javax.sql.DataSource source) { this.source = java.util.Objects.requireNonNull(source); }
+    private Connection connection() throws SQLException { return (source == null ? DatabaseConnectionManager.getDataSource() : source).getConnection(); }
+
 
     @Override
     public Optional<User> findByEmail(String email) {
-        String sql = "SELECT * FROM users WHERE email = ?";
+        String sql = "SELECT * FROM users WHERE lower(btrim(email)) = lower(btrim(?)) ORDER BY (email = ?) DESC, id LIMIT 2";
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = connection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, email);
+            stmt.setString(2, email);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapRow(rs));
+                    User matched = mapRow(rs);
+                    if (rs.next() && !matched.getEmail().equals(email))
+                        throw new com.example.smartfooddeliverysystem.repository.exception.AccountLookupException("Multiple accounts match this email. Use its exact spelling or contact an administrator.");
+                    return Optional.of(matched);
                 }
                 return Optional.empty();
             }
@@ -38,7 +47,7 @@ public class UserRepositoryPostgres implements UserRepository {
     public Optional<User> findById(Long id) {
         String sql = "SELECT * FROM users WHERE id = ?";
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = connection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, id);
@@ -59,7 +68,7 @@ public class UserRepositoryPostgres implements UserRepository {
         String sql = "INSERT INTO users (email, password_hash, full_name, phone_number, role, is_active) " +
                 "VALUES (?, ?, ?, ?, ?, ?) RETURNING id, created_at";
 
-        try (Connection conn = DatabaseConnectionManager.getDataSource().getConnection();
+        try (Connection conn = connection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, user.getEmail());

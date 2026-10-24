@@ -16,7 +16,15 @@ public class AuthService {
     }
 
     public User login(String email, String password) {
-        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (password == null || password.isEmpty()) throw new AuthenticationException("Invalid email or password");
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
+            throw new AuthenticationException("Passwords longer than 72 UTF-8 bytes are not supported. If this is an existing password, contact the administrator.");
+        Optional<User> userOpt;
+        try {
+            userOpt = userRepository.findByEmail(email == null ? "" : email.trim());
+        } catch (com.example.smartfooddeliverysystem.repository.exception.AccountLookupException error) {
+            throw new AuthenticationException(error.getMessage());
+        }
 
         if (userOpt.isEmpty()) {
             throw new AuthenticationException("Invalid email or password");
@@ -39,6 +47,10 @@ public class AuthService {
     public User signUpCustomer(String email, String password, String fullName,
                                String phoneNumber, String defaultDeliveryAddress) {
 
+        AccountValidation.account(email, password, fullName, phoneNumber);
+        email = AccountValidation.email(email);
+        fullName = AccountValidation.required(fullName, "Full name");
+        phoneNumber = AccountValidation.phone(phoneNumber);
         if (userRepository.findByEmail(email).isPresent()) {
             throw new AuthenticationException("An account with this email already exists");
         }
@@ -46,13 +58,13 @@ public class AuthService {
         String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
 
         Customer newCustomer = new Customer(
-                null,               // id — not assigned yet, DB generates it
+                null,
                 email,
                 hashedPassword,
                 fullName,
                 phoneNumber,
-                true,               // active by default
-                null,               // createdAt — DB generates it (DEFAULT NOW())
+                true,
+                null,
                 defaultDeliveryAddress
         );
 

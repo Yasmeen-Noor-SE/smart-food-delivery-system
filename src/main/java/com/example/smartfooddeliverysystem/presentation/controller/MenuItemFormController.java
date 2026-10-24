@@ -163,7 +163,7 @@ public class MenuItemFormController {
                 ModalDialogs.close(saveBtn);
                 return;
             }
-            feedback(error instanceof IllegalArgumentException ? error.getMessage()
+            feedback(error instanceof IllegalArgumentException || error instanceof com.example.smartfooddeliverysystem.repository.storage.StorageException ? error.getMessage()
                     : "Could not save the menu item. Your entries and selected photo have been kept. Please try again.", true);
             controls();
         });

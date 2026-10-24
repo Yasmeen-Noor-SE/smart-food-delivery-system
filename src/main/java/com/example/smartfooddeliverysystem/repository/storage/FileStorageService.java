@@ -6,4 +6,6 @@ public interface FileStorageService {
 
     String uploadFile(File file, String destinationPath);
 
+    default boolean deleteFile(String publicUrl) { return false; }
+
 }

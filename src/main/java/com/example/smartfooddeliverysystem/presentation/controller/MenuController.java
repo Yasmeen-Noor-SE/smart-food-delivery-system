@@ -28,6 +28,8 @@ public class MenuController {
     private List<MenuItem> items=List.of();
     private final List<DishCardController> cards=new ArrayList<>();
     private BiConsumer<MenuItem,Integer> changed=(item,quantity)->{};
+    private java.util.function.Consumer<Boolean> availabilityChanged = available -> {};
+    public void setOnAvailabilityChanged(java.util.function.Consumer<Boolean> handler){availabilityChanged=Objects.requireNonNull(handler);}
     private Restaurant restaurant;
     private User user;
     private long revision;
@@ -46,9 +48,17 @@ public class MenuController {
     @FXML private void refreshAction(){
         if(restaurant==null||disposed||loading)return;
         long version=++revision;loading=true;refreshButton.setDisable(true);shown(emptyMenu,false);resultsLabel.setText("Loading menu...");
+        items=List.of();cards.clear();menuTilePane.getChildren().clear();availabilityChanged.accept(false);
         UiTasks.run(()->service.getAvailableMenuForRestaurant(restaurant.getId()),result->{
-            if(!current(version))return;loading=false;loaded=true;refreshButton.setDisable(false);items=List.copyOf(result);render();
-        },error->{if(!current(version))return;loading=false;loaded=false;refreshButton.setDisable(false);items=List.of();cards.clear();menuTilePane.getChildren().clear();resultsLabel.setText("");emptyTitle.setText("Could not load the menu");emptyMessage.setText("Use Refresh to try again. Your basket has been kept.");shown(emptyMenu,true);});
+            if(!current(version))return;loading=false;loaded=true;refreshButton.setDisable(false);items=List.copyOf(result);render();availabilityChanged.accept(true);
+        },error->{
+            if(!current(version))return;
+            loading=false;loaded=false;refreshButton.setDisable(false);items=List.of();cards.clear();menuTilePane.getChildren().clear();resultsLabel.setText("");
+            boolean unavailable=error instanceof com.example.smartfooddeliverysystem.service.exception.RestaurantUnavailableException;
+            emptyTitle.setText(unavailable?"Restaurant unavailable":"Could not load the menu");
+            emptyMessage.setText(unavailable?error.getMessage():"Use Refresh to try again. Your basket has been kept.");
+            shown(emptyMenu,true);availabilityChanged.accept(false);
+        });
     }
     private boolean current(long version){return !disposed&&version==revision&&CustomerBrowseDisplay.sameSession(user);}
     private void render(){

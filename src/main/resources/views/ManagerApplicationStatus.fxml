@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ManagerApplicationStatusController" prefWidth="1200" prefHeight="750" styleClass="auth-page" stylesheets="@../styleSheets/Authentication.css">
+    <VBox maxWidth="560" maxHeight="-Infinity" spacing="18" styleClass="auth-card">
+        <Label text="RESTAURANT APPLICATION" styleClass="eyebrow"/>
+        <Label fx:id="statusTitle" text="Checking your application…" styleClass="page-title" wrapText="true"/>
+        <Label fx:id="restaurantName" text="" styleClass="brand-name" wrapText="true"/>
+        <Label fx:id="submittedLabel" text="" styleClass="small-muted" wrapText="true"/>
+        <Label fx:id="statusMessage" text="Please wait while we check the latest review status." styleClass="muted" wrapText="true"/>
+        <Label fx:id="errorLabel" text="" styleClass="error-message" wrapText="true"/>
+        <HBox spacing="12"><Button fx:id="refreshButton" text="Refresh status" onAction="#refreshAction" styleClass="primary-button"/><Button text="Log out" onAction="#logoutAction" styleClass="secondary-button"/></HBox>
+    </VBox>
+</StackPane>

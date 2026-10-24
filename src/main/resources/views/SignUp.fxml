@@ -145,7 +145,7 @@
                                                         </GridPane>
                                                         <Label text="Enter the written address and select the same location on the map." styleClass="small-muted" wrapText="true" minHeight="-Infinity"/>
                                                         <VBox spacing="6">
-                                                            <Label minHeight="-Infinity" text="Business proof" styleClass="field-label"/>
+                                                            <Label minHeight="-Infinity" text="Business proof · PDF, PNG or JPEG, up to 10 MB" styleClass="field-label"/>
                                                             <HBox alignment="CENTER_LEFT" spacing="10" styleClass="upload-panel">
                                                                 <Label minHeight="-Infinity" fx:id="proofInfo" text="No document selected" styleClass="small-muted" maxWidth="Infinity" HBox.hgrow="ALWAYS" wrapText="true"/>
                                                                 <Button fx:id="uploadProof" onAction="#uploadProofAction" text="Choose file" styleClass="secondary-button"/>
@@ -155,6 +155,7 @@
                                                         <VBox spacing="7">
                                                             <Label minHeight="-Infinity" text="Restaurant location" styleClass="field-label"/>
                                                             <WebView fx:id="InteractiveMapHolder" prefHeight="150" minHeight="150" maxHeight="150"/>
+                                                            <Button fx:id="retryMapButton" text="Retry map" onAction="#retryMapAction" visible="false" managed="false" styleClass="secondary-button"/>
                                                             <Label minHeight="-Infinity" fx:id="locationInfo" text="No location selected" styleClass="small-muted" wrapText="true"/>
                                                         </VBox>
                                                     </VBox>

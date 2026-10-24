@@ -103,13 +103,19 @@ public class CustomerCheckoutController {
         UiTasks.run(service::getSchedulingSettings,s->{if(!active)return;schedulingSettings=s;showSchedule();},e->{if(active)scheduleWindowLabel.setText("Could not load scheduling settings. Click Choose time to retry.");});
         UiTasks.run(service::getPricingSettings,s->{
             if(!active || placing || quote!=null || s==null)return;
-            suppressTypeChange=true;
-            var selected=deliveryTypeChoice.getValue();
-            deliveryTypeChoice.getItems().setAll(s.expressEnabled()?java.util.List.of(OrderType.values()):java.util.List.of(OrderType.STANDARD,OrderType.SCHEDULED));
-            deliveryTypeChoice.setValue(!s.expressEnabled() && selected==OrderType.EXPRESS?OrderType.STANDARD:selected);suppressTypeChange=false;
-            if(selected!=deliveryTypeChoice.getValue())refreshPriceAction();
+            if(updateDeliveryOptions(s.expressEnabled()))refreshPriceAction();
             showOffer(s.freeDeliveryEnabled()?s.freeDeliveryThreshold():null,cartService.getTotalAmount());
         },e->{if(active)offerLabel.setText("Offers will be checked when you select a delivery location.");});
+    }
+
+    private boolean updateDeliveryOptions(boolean expressEnabled) {
+        var selected=deliveryTypeChoice.getValue();
+        suppressTypeChange=true;
+        try {
+            deliveryTypeChoice.getItems().setAll(expressEnabled?java.util.List.of(OrderType.values()):java.util.List.of(OrderType.STANDARD,OrderType.SCHEDULED));
+            deliveryTypeChoice.setValue(!expressEnabled && selected==OrderType.EXPRESS?OrderType.STANDARD:selected);
+        } finally { suppressTypeChange=false; }
+        return selected!=deliveryTypeChoice.getValue();
     }
 
     private void updateProcessButton() {
@@ -203,6 +209,7 @@ public class CustomerCheckoutController {
         String address=deliveryAddress.getText();Instant target=type==OrderType.SCHEDULED?scheduledFor:null;
         UiTasks.run(() -> orderService.quoteOrder(new OrderPlacementRequest(restaurant.getId(),address,lat,lng,requests,type,target,code,null)), result -> {
             if (!active || revision != quoteRevision) return;
+            if(updateDeliveryOptions(result.expressAvailable())){refreshPriceAction();return;}
             quote = result;checkoutPaymentController.setAmount(result.totalAmount());
             summaryCashLabel.setText("Pay $"+result.totalAmount().toPlainString()+" in cash when your order arrives.");
             subtotalLabel.setText("$" + result.foodSubtotal().toPlainString());
@@ -227,6 +234,12 @@ public class CustomerCheckoutController {
             promoStatusLabel.setText(code==null?"":error instanceof OrderValidationException?error.getMessage():"Unable to check this code. Retry or remove it.");
             discountLabel.setText("Unavailable");freeDeliveryLabel.setText("Unavailable");peakSurchargeLabel.setText("Unavailable");expressSurchargeLabel.setText("Unavailable");
             updateProcessButton();
+            if(type==OrderType.EXPRESS && error instanceof OrderValidationException) {
+                UiTasks.run(orderService::getPricingSettings,settings->{
+                    if(!active || placing || revision!=quoteRevision || quote!=null || settings==null)return;
+                    if(updateDeliveryOptions(settings.expressEnabled()))refreshPriceAction();
+                },ignored->{});
+            }
         });
     }
 

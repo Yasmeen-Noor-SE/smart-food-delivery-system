@@ -64,7 +64,7 @@ public final class DeliveryAssignmentRepositoryPostgres implements DeliveryAssig
         List<DispatchOrder> result=new ArrayList<>();
         try(PreparedStatement s=c.prepareStatement(sql);ResultSet r=s.executeQuery()){
             while(r.next()){
-                long units=r.getLong("item_units");if(units<0 || units>Integer.MAX_VALUE)throw new SQLException("Invalid order size");
+                long units=r.getLong("item_units");if(units<0 || units>Integer.MAX_VALUE)continue;
                 result.add(new DispatchOrder(r.getLong("id"),r.getDouble("restaurant_latitude"),r.getDouble("restaurant_longitude"),
                     r.getDouble("delivery_latitude"),r.getDouble("delivery_longitude"),(int)units,OrderType.valueOf(r.getString("order_type")),JdbcTimestamps.readInstant(r,"queue_time"),JdbcTimestamps.readInstant(r,"preparation_release_at")));
             }

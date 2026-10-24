@@ -34,8 +34,16 @@ public class DriverService {
         Driver current = getDriver(admin, id);
         requireVersion(expectedVersion);
         if (current.getStatus() == DriverStatus.BUSY) throw new DriverValidationException("A busy driver cannot be edited");
-        if(request!=null && request.vehicleType()==VehicleType.ELECTRIC_VEHICLE && current.getVehicleType()==VehicleType.ELECTRIC_VEHICLE && request.remainingRangeKm()==null)
-            request=new DriverDetailsRequest(request.fullName(),request.phoneNumber(),request.latitude(),request.longitude(),request.averageSpeedKmh(),request.vehicleType(),request.status(),current.getRemainingRangeKm());
+        if(request!=null) {
+            Double range=request.remainingRangeKm();
+            if(request.vehicleType()==VehicleType.ELECTRIC_VEHICLE && current.getVehicleType()==VehicleType.ELECTRIC_VEHICLE) {
+                if(range!=null && !java.util.Objects.equals(range,current.getRemainingRangeKm()))
+                    throw new DriverValidationException("Use Update range to change an existing EV's remaining range");
+                range=current.getRemainingRangeKm();
+            }
+            DriverStatus status=request.vehicleType()!=current.getVehicleType()?DriverStatus.OFFLINE:request.status();
+            request=new DriverDetailsRequest(request.fullName(),request.phoneNumber(),request.latitude(),request.longitude(),request.averageSpeedKmh(),request.vehicleType(),status,range);
+        }
         Driver driver = validate(id, request, expectedVersion);
         try {
             return repository.update(driver, expectedVersion)

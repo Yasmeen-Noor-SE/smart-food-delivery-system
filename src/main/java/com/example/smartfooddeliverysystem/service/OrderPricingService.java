@@ -25,12 +25,13 @@ public final class OrderPricingService {
         BigDecimal peak=new PeakHourDeliveryPricing(s,normal,time.now().atZone(time.zone()).toLocalTime()).calculateFee(distance);
         BigDecimal express=type==DeliveryType.EXPRESS?new ExpressDeliveryPricing(s.expressSurcharge()).calculateFee(distance):BigDecimal.ZERO;
         BigDecimal free=s.freeDeliveryEnabled() && subtotal.compareTo(s.freeDeliveryThreshold())>=0?fee:BigDecimal.ZERO;
-        BigDecimal discount=BigDecimal.ZERO;String applied=null;
+        BigDecimal discount=BigDecimal.ZERO;String applied=null;Promotion promotion=null;
         if(code!=null && !code.isBlank()) {
             Promotion p=promotions.redeem(code,restaurantId,subtotal);
-            discount=new PercentageDiscountStrategy(p).calculateDiscount(subtotal);applied=p.code();
+            discount=new PercentageDiscountStrategy(p).calculateDiscount(subtotal);applied=p.code();promotion=p;
         }
         return new OrderPriceBreakdown(subtotal,fee,distance,discount,free,peak,express,type,applied,
-                s.expressEnabled(),s.freeDeliveryEnabled()?s.freeDeliveryThreshold():null);
+                s.expressEnabled(),s.freeDeliveryEnabled()?s.freeDeliveryThreshold():null,
+                new OrderPriceBreakdown.PricingRevision(s.version(),promotion==null?null:promotion.id(),promotion==null?null:promotion.version()));
     }
 }

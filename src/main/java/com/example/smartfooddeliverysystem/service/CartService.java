@@ -16,7 +16,6 @@ public class CartService {
         this.cart = new Cart();
     }
 
-    // Singleton instance to share cart state across controllers
     public static synchronized CartService getInstance() {
         if (instance == null) {
             instance = new CartService();
@@ -25,7 +24,6 @@ public class CartService {
     }
 
     public void addItem(MenuItem item, int quantity) {
-        if (item == null || quantity <= 0) return;
         cart.addItem(item, quantity);
     }
 
@@ -52,7 +50,9 @@ public class CartService {
     }
 
     public List<OrderItemRequest> toOrderItemRequests() {
-        return cart.toOrderItemRequests();
+        return cart.getItems().stream()
+                .map(item -> new OrderItemRequest(item.getMenuItem().getId(), item.getQuantity()))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     public Long getRestaurantId() {
