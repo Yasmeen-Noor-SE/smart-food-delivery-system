@@ -85,6 +85,7 @@ public class OrderRepositoryPostgres implements OrderRepository {
         if (order == null || order.getId() != null || order.getStatus() != OrderStatus.PENDING) {
             throw new IllegalArgumentException("Only new Pending orders can be saved");
         }
+        if (order.getItems().isEmpty()) throw new IllegalArgumentException("Order must contain at least one item");
         String insertOrderSql = "INSERT INTO orders " +
                 "(customer_id, restaurant_id, status, delivery_address, delivery_latitude, delivery_longitude, total_amount, food_subtotal, delivery_fee, delivery_distance_km,food_discount,free_delivery_saving,peak_surcharge,express_surcharge,delivery_type,promo_code,order_type,scheduled_for,preparation_release_at,confirmation_open_at) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, created_at";
@@ -94,6 +95,8 @@ public class OrderRepositoryPostgres implements OrderRepository {
                 "VALUES (?, ?, ?, ?, ?) RETURNING id";
 
         return JdbcTransactions.execute(source(), "Failed to save order", conn -> {
+            validatePricingForPlacement(conn, order);
+            validateCatalogForPlacement(conn, order);
             Long orderId;
             Instant createdAt;
 
@@ -150,6 +153,56 @@ public class OrderRepositoryPostgres implements OrderRepository {
                     order.getDeliveryLongitude(), order.getPricing(), createdAt, savedItems, order.getDriverId(),order.getType(),order.getScheduledFor(),order.getPreparationReleaseAt(),null,order.getConfirmationOpenAt());
 
         });
+    }
+
+    private void validatePricingForPlacement(Connection connection, Order order) throws SQLException {
+        var revision=order.getPricing().revision();
+        if(revision==null)return;
+        String message="Pricing or promotion changed while placing your order. Review the updated bill and try again.";
+        try(PreparedStatement statement=connection.prepareStatement("SELECT version FROM pricing_settings WHERE id=1 FOR SHARE")) {
+            try(ResultSet row=statement.executeQuery()) {
+                if(!row.next() || row.getLong("version")!=revision.settingsVersion())
+                    throw new com.example.smartfooddeliverysystem.repository.exception.OrderPlacementConflictException(message);
+            }
+        }
+        if(revision.promotionId()!=null) {
+            try(PreparedStatement statement=connection.prepareStatement("SELECT version FROM promotions WHERE id=? AND restaurant_id=? AND code=? AND active FOR SHARE")) {
+                statement.setLong(1,revision.promotionId());statement.setLong(2,order.getRestaurantId());statement.setString(3,order.getPricing().promoCode());
+                try(ResultSet row=statement.executeQuery()) {
+                    if(!row.next() || row.getLong("version")!=revision.promotionVersion())
+                        throw new com.example.smartfooddeliverysystem.repository.exception.OrderPlacementConflictException(message);
+                }
+            }
+        }
+    }
+
+    private void validateCatalogForPlacement(Connection connection, Order order) throws SQLException {
+        String restaurantSql="SELECT status,is_open,latitude,longitude,delivery_zone_radius_km,minimum_order_value FROM restaurants WHERE id=? FOR SHARE";
+        try (PreparedStatement statement=connection.prepareStatement(restaurantSql)) {
+            statement.setLong(1,order.getRestaurantId());
+            try (ResultSet row=statement.executeQuery()) {
+                if (!row.next() || !"APPROVED".equals(row.getString("status")) || !row.getBoolean("is_open"))
+                    throw new com.example.smartfooddeliverysystem.repository.exception.OrderPlacementConflictException("This restaurant is no longer accepting orders. Your basket has been kept.");
+                double distance=com.example.smartfooddeliverysystem.model.delivery.GeoDistance.kilometers(row.getDouble("latitude"),row.getDouble("longitude"),order.getDeliveryLatitude(),order.getDeliveryLongitude());
+                if (distance>row.getDouble("delivery_zone_radius_km"))
+                    throw new com.example.smartfooddeliverysystem.repository.exception.OrderPlacementConflictException("The delivery zone changed. Please review your delivery location.");
+                if (order.getFoodSubtotal().compareTo(row.getBigDecimal("minimum_order_value"))<0)
+                    throw new com.example.smartfooddeliverysystem.repository.exception.OrderPlacementConflictException("The minimum order value changed. Please review your basket.");
+            }
+        }
+        String itemSql="SELECT price,is_available,is_active FROM menu_items WHERE id=? AND restaurant_id=? FOR SHARE";
+        try (PreparedStatement statement=connection.prepareStatement(itemSql)) {
+            for (OrderItem item:order.getItems().stream().sorted(java.util.Comparator.comparing(OrderItem::getMenuItemId)).collect(java.util.stream.Collectors.toList())) {
+                if (item.getQuantity()<=0) throw new IllegalArgumentException("Item quantity must be greater than zero");
+                statement.setLong(1,item.getMenuItemId());statement.setLong(2,order.getRestaurantId());
+                try (ResultSet row=statement.executeQuery()) {
+                    if (!row.next() || !row.getBoolean("is_available") || !row.getBoolean("is_active"))
+                        throw new com.example.smartfooddeliverysystem.repository.exception.OrderPlacementConflictException("A menu item is no longer available. Refresh the menu and review your basket.");
+                    if (item.getUnitPrice().compareTo(row.getBigDecimal("price"))!=0)
+                        throw new com.example.smartfooddeliverysystem.repository.exception.OrderPlacementConflictException("A menu price changed. Please review the updated total before ordering.");
+                }
+            }
+        }
     }
 
     @Override

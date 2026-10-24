@@ -52,6 +52,29 @@ public class NotificationRepositoryPostgres implements NotificationRepository {
     }
 
     @Override
+    public List<Notification> findBefore(Long recipientUserId, int limit, Instant createdAt, Long id) {
+        String sql = "SELECT * FROM notifications WHERE recipient_user_id=?"
+                + (createdAt == null ? "" : " AND (created_at,id) < (?,?)")
+                + " ORDER BY created_at DESC,id DESC LIMIT ?";
+        try (Connection connection = source().getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, recipientUserId);
+            int index = 2;
+            if (createdAt != null) {
+                statement.setTimestamp(index++, Timestamp.from(createdAt), java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")));
+                statement.setLong(index++, id);
+            }
+            statement.setInt(index, limit);
+            try (ResultSet rows = statement.executeQuery()) {
+                List<Notification> result = new ArrayList<>();
+                while (rows.next()) result.add(new Notification(rows.getLong("id"), rows.getLong("recipient_user_id"),
+                        NotificationType.valueOf(rows.getString("type")), rows.getString("title"), rows.getString("message"),
+                        (Long) rows.getObject("related_order_id"), JdbcTimestamps.readInstant(rows, "created_at"), JdbcTimestamps.readInstant(rows, "read_at")));
+                return List.copyOf(result);
+            }
+        } catch (SQLException e) { throw new RuntimeException("Unable to load notifications", e); }
+    }
+
+    @Override
     public long countUnread(Long recipientUserId) {
         try (Connection connection = source().getConnection(); PreparedStatement statement = connection.prepareStatement(
                 "SELECT count(*) FROM notifications WHERE recipient_user_id=? AND read_at IS NULL")) {

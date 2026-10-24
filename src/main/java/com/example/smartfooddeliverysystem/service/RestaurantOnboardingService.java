@@ -26,15 +26,20 @@ public class RestaurantOnboardingService {
                                      String restaurantName, String street, String city,
                                      double latitude, double longitude, String proofUrl) {
 
-        if (userRepository.findByEmail(email).isPresent()) {
-            throw new AuthenticationException("An account with this email already exists");
-        }
+        validateApplication(email, password, fullName, phoneNumber, restaurantName, street, city, latitude, longitude);
+        email = AccountValidation.email(email);
+        fullName = AccountValidation.required(fullName, "Full name");
+        phoneNumber = AccountValidation.phone(phoneNumber);
+        restaurantName = AccountValidation.required(restaurantName, "Restaurant name");
+        street = AccountValidation.required(street, "Street address");
+        city = AccountValidation.required(city, "City");
+        if (proofUrl == null || proofUrl.isBlank()) throw new IllegalArgumentException("A business proof document is required.");
 
         String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
 
         Manager newManager = new Manager(
                 null, email, hashedPassword, fullName, phoneNumber,
-                true, null, null // restaurantId unknown yet — filled in by the DB transaction
+                true, null, null
         );
 
         Restaurant newRestaurant = new Restaurant(
@@ -46,6 +51,24 @@ public class RestaurantOnboardingService {
         return restaurantRepository.applyAsManager(newManager, newRestaurant);
     }
 
+    public void validateApplication(String email, String password, String fullName, String phoneNumber,
+                                    String restaurantName, String street, String city, double latitude, double longitude) {
+        AccountValidation.account(email, password, fullName, phoneNumber);
+        AccountValidation.required(restaurantName, "Restaurant name");
+        AccountValidation.required(street, "Street address");
+        AccountValidation.required(city, "City");
+        if (!Double.isFinite(latitude) || !Double.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180)
+            throw new IllegalArgumentException("Choose a valid restaurant location.");
+        if (userRepository.findByEmail(AccountValidation.email(email)).isPresent())
+            throw new AuthenticationException("An account with this email already exists");
+    }
+
+    public boolean proofIsInUse(String email, String proofUrl) {
+        return userRepository.findByEmail(AccountValidation.email(email))
+                .flatMap(user -> restaurantRepository.findByManagerId(user.getId()))
+                .map(restaurant -> java.util.Objects.equals(proofUrl, restaurant.getProofUrl())).orElse(false);
+    }
+
     public void approveApplication(Long restaurantId) {
         restaurantRepository.updateStatus(restaurantId, RestaurantStatus.APPROVED);
     }
@@ -54,7 +77,7 @@ public class RestaurantOnboardingService {
         restaurantRepository.updateStatus(restaurantId, RestaurantStatus.REJECTED);
     }
 
-    // add to RestaurantOnboardingService
+
     public List<Restaurant> getPendingApplications() {
         return restaurantRepository.findByStatus(RestaurantStatus.PENDING);
     }

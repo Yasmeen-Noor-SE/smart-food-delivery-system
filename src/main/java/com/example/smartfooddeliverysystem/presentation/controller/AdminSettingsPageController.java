@@ -41,7 +41,13 @@ public class AdminSettingsPageController {
         try {
             int selected=settingsTabs.getSelectionModel().getSelectedIndex();
             if(selected==0){FulfillmentSettings value=schedulingController.value();setBusy(true);UiTasks.run(()->service.save(admin,value),saved->{schedulingController.display(saved);success("Scheduling saved. New orders use these windows.");},this::failed);}
-            else if(selected==1){var values=vehiclesController.value();setBusy(true);UiTasks.run(()->service.saveVehicleRules(admin,values),saved->{vehiclesController.display(saved);success("All vehicle rules saved. Future assignments use these limits.");},this::failed);}
+            else if(selected==1){var values=vehiclesController.value();setBusy(true);UiTasks.run(()->{
+                var saved=service.saveVehicleRules(admin,values);
+                String warning;
+                try { warning=delivery.retryDispatch(admin); }
+                catch(RuntimeException error){warning="Automatic assignment could not finish. Ready orders remain queued; use Refresh to retry.";}
+                return new com.example.smartfooddeliverysystem.service.dto.DeliveryOperationResult<>(saved,warning);
+            },result->{vehiclesController.display(result.value());success(result.warning()==null?"All vehicle rules saved. Waiting orders were checked for eligible drivers.":"All vehicle rules saved. "+result.warning());},this::failed);}
             else {var strategy=assignmentController.value();setBusy(true);UiTasks.run(()->delivery.setStrategy(admin,strategy),saved->{assignmentController.display(saved.value());success(saved.warning()==null?"Assignment strategy saved.":saved.warning());},this::failed);}
         }catch(NumberFormatException e){settingsStatus.setText("Enter valid numbers; lead times and item capacities must be whole numbers.");}
         catch(RuntimeException e){settingsStatus.setText(message(e));}

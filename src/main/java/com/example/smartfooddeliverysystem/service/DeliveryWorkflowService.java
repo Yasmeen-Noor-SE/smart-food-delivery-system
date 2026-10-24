@@ -73,12 +73,17 @@ public class DeliveryWorkflowService {
         }
     }
     public DeliveryOperationResult<com.example.smartfooddeliverysystem.model.payment.Payment> completeCashDelivery(User manager,Long orderId,CashCollectionRequest request) {
+        requireOwnedOrder(manager,orderId);
         var paid=payments.collectCashAndCompleteDelivery(manager,orderId,request);
         return new DeliveryOperationResult<>(paid,processQueueAfterCommit());
     }
     public String retryDispatch(User actor) {
         if(actor==null || actor.getId()==null || !actor.isActive() || (actor.getRole()!=Role.ADMIN && actor.getRole()!=Role.MANAGER))
             throw new OrderValidationException("An active manager or admin is required");
+        if(actor.getRole()==Role.MANAGER) {
+            var restaurant=restaurants.findByManagerId(actor.getId()).orElseThrow(()->new OrderValidationException("Restaurant not found"));
+            requireApproved(restaurant);
+        }
         return tryProcessQueue();
     }
     public String recoverWaitingOrders() { return tryProcessQueue(); }
@@ -100,7 +105,12 @@ public class DeliveryWorkflowService {
         Order order=orderRepository.findById(orderId).orElseThrow(()->new OrderValidationException("Order not found"));
         var restaurant=restaurants.findById(order.getRestaurantId()).orElseThrow(()->new OrderValidationException("Restaurant not found"));
         if(!manager.getId().equals(restaurant.getManagerId())) throw new OrderValidationException("You cannot manage another restaurant's orders");
+        requireApproved(restaurant);
         return order;
+    }
+    private void requireApproved(com.example.smartfooddeliverysystem.model.restaurant.Restaurant restaurant) {
+        if(restaurant.getStatus()!=com.example.smartfooddeliverysystem.model.restaurant.RestaurantStatus.APPROVED)
+            throw new OrderValidationException("Your restaurant must be approved before managing deliveries");
     }
     private OrderValidationException changed() { return new OrderValidationException("Order, driver, or ownership changed. Refresh and try again."); }
     private void requireAdmin(User admin) {

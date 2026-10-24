@@ -8,13 +8,13 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.*;
 
-/** Customer inbox API and transactional observer for order notifications. */
+
 public class NotificationService implements OrderEventObserver {
     private final NotificationRepository repository;
 
     public NotificationService(NotificationRepository repository) { this.repository = Objects.requireNonNull(repository); }
 
-    /** Internal mutation hook, not a UI action; shares the mutation's transaction. */
+    
     @Override
     public void onOrderEvent(Connection transaction, OrderEvent event) throws SQLException {
         if (transaction == null || transaction.getAutoCommit())
@@ -26,6 +26,13 @@ public class NotificationService implements OrderEventObserver {
         Long userId = requireCustomer(customer);
         if (limit < 1 || limit > 100 || offset < 0) throw new IllegalArgumentException("Use a limit from 1 to 100 and a non-negative offset");
         return repository.findByRecipient(userId, limit, offset);
+    }
+
+    public List<Notification> getNotificationsBefore(User customer, int limit, java.time.Instant createdAt, Long id) {
+        Long userId = requireCustomer(customer);
+        if (limit < 1 || limit > 100 || (createdAt == null) != (id == null) || (id != null && id <= 0))
+            throw new IllegalArgumentException("Invalid notification page or cursor");
+        return repository.findBefore(userId, limit, createdAt, id);
     }
 
     public long countUnread(User customer) { return repository.countUnread(requireCustomer(customer)); }

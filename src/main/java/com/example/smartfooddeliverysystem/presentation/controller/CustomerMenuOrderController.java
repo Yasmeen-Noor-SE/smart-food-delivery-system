@@ -39,7 +39,7 @@ public class CustomerMenuOrderController {
     private Consumer<Restaurant> onCheckout;
     private Runnable onBack=()->{};
     private User user;
-    private boolean disposed,checkoutBusy;
+    private boolean disposed,checkoutBusy,menuAvailable;
     private long pricingRevision,checkoutRevision;
     @FXML public void initialize(){
         user=CustomerBrowseDisplay.user();
@@ -54,6 +54,7 @@ public class CustomerMenuOrderController {
         restaurantNameLabel.setText(restaurant.getName());restaurantLocation.setText(CustomerBrowseDisplay.address(restaurant));
         minimumLabel.setText("Minimum order "+CustomerBrowseDisplay.money(minimum()));
         MenuDisplay.image(restaurantImage,restaurantPlaceholder,restaurant.getIconUrl());
+        menuViewController.setOnAvailabilityChanged(available->{menuAvailable=available;refreshOrderSummary();});
         menuViewController.loadMenuForRestaurant(restaurant,(item,quantity)->{shown(statusLabel,false);refreshOrderSummary();});
         refreshOrderSummary();
     }
@@ -67,7 +68,8 @@ public class CustomerMenuOrderController {
         try{
             for(Cart.CartItem item:cart.getItems()){
                 FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/BasketItemCard.fxml"));Parent row=loader.load();
-                loader.<BasketItemCardController>getController().setData(item,this::setQuantity);orderItemsVBox.getChildren().add(row);
+                loader.<BasketItemCardController>getController().setData(item,this::setQuantity);
+                ((Button)row.lookup("#addButton")).setDisable(!menuAvailable || item.getQuantity()==Integer.MAX_VALUE);orderItemsVBox.getChildren().add(row);
             }
         }catch(IOException error){message("Unable to display your basket. Return to the home screen and try again.");}
         long quantity=cart.getItems().stream().mapToLong(Cart.CartItem::getQuantity).sum();
@@ -76,12 +78,16 @@ public class CustomerMenuOrderController {
         basketRestaurant.setText(restaurant==null?"":same?restaurant.getName():"Basket from another restaurant");
         totalAmountLabel.setText(CustomerBrowseDisplay.money(cart.getTotalAmount()));shown(emptyBasket,cart.isEmpty());
         BigDecimal remaining=minimum().subtract(cart.getTotalAmount());
-        minimumHint.setText(!same?"Add a dish to start a basket for this restaurant.":cart.isEmpty()?"Minimum food order: "+CustomerBrowseDisplay.money(minimum()):remaining.signum()>0?"Add "+CustomerBrowseDisplay.money(remaining)+" to reach the minimum order.":"Minimum order reached. You're ready to continue.");
-        orderButton.setDisable(checkoutBusy||!same||cart.isEmpty()||remaining.signum()>0);
+        minimumHint.setText(!menuAvailable?"Check or refresh the menu before continuing. Your basket has been kept.":!same?"Add a dish to start a basket for this restaurant.":cart.isEmpty()?"Minimum food order: "+CustomerBrowseDisplay.money(minimum()):remaining.signum()>0?"Add "+CustomerBrowseDisplay.money(remaining)+" to reach the minimum order.":"Minimum order reached. You're ready to continue.");
+        orderButton.setDisable(checkoutBusy||!menuAvailable||!same||cart.isEmpty()||remaining.signum()>0);
         cancelButton.setDisable(checkoutBusy||cart.isEmpty());
         menuViewController.refreshQuantities();updateOffer();
     }
-    private void setQuantity(MenuItem item,int quantity){if(checkoutBusy||disposed)return;cart.updateQuantity(item.getId(),quantity);shown(statusLabel,false);refreshOrderSummary();}
+    private void setQuantity(MenuItem item,int quantity){
+        if(checkoutBusy||disposed)return;
+        if(!menuAvailable && quantity>cart.getItems().stream().filter(row->row.getMenuItem().getId().equals(item.getId())).mapToInt(Cart.CartItem::getQuantity).sum())return;
+        cart.updateQuantity(item.getId(),quantity);shown(statusLabel,false);refreshOrderSummary();
+    }
     private void updateOffer(){
         if(pricingSettings==null){freeDeliveryOfferLabel.setText("Delivery prices and offers are checked at checkout.");return;}
         if(!pricingSettings.freeDeliveryEnabled()){freeDeliveryOfferLabel.setText("Have a restaurant promo code? Apply it at checkout.");return;}

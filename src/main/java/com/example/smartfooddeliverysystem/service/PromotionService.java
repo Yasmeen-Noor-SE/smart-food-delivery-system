@@ -16,7 +16,7 @@ public final class PromotionService {
     public Long restaurantId(User manager) {
         if(manager==null || manager.getId()==null || !manager.isActive() || manager.getRole()!=Role.MANAGER)
             throw new IllegalArgumentException("An active restaurant manager is required");
-        return restaurants.findByManagerId(manager.getId()).orElseThrow(()->new IllegalArgumentException("No restaurant is linked to your account")).getId();
+        return new ManagerAccessService(restaurants).approved(manager).getId();
     }
     public List<Promotion> list(User manager){return promotions.findByRestaurant(restaurantId(manager));}
     public Promotion save(User manager,Promotion promotion) {
