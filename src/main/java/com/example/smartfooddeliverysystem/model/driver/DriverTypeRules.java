@@ -1,4 +1,5 @@
 package com.example.smartfooddeliverysystem.model.driver;
+import com.example.smartfooddeliverysystem.model.driver.Driver.VehicleType;
 public record DriverTypeRules(VehicleType vehicleType,Double maxDeliveryKm,Double maxTripKm,int maxItemUnits,long version) {
     public DriverTypeRules {
         java.util.Objects.requireNonNull(vehicleType);
