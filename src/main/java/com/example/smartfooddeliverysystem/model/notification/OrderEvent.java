@@ -1,9 +1,10 @@
 package com.example.smartfooddeliverysystem.model.notification;
+import com.example.smartfooddeliverysystem.model.notification.Notification.NotificationType;
 
-import com.example.smartfooddeliverysystem.model.order.OrderStatus;
+import com.example.smartfooddeliverysystem.model.order.Order.OrderStatus;
 import java.util.Objects;
 
-/** One event per lifecycle milestone; retries use the same deduplication key. */
+
 public record OrderEvent(Long orderId, NotificationType type) {
     public OrderEvent {
         if (orderId == null || orderId <= 0) throw new IllegalArgumentException("Invalid order ID");

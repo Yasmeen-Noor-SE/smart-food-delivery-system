@@ -7,6 +7,10 @@ import java.util.Objects;
 public record Payment(Long id, Long orderId, PaymentMethod method, PaymentStatus status,
         BigDecimal amountDue, BigDecimal cashReceived, BigDecimal changeGiven,
         Long collectedByUserId, Instant createdAt, Instant paidAt) {
+    public enum PaymentMethod { CASH }
+
+    public enum PaymentStatus { UNPAID, PAID, CANCELLED }
+
     private static final BigDecimal MAX_AMOUNT=new BigDecimal("9999999999.99");
 
     public Payment {
