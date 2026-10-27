@@ -7,11 +7,20 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-public class DatabaseConnectionManager {
+public final class DatabaseConnectionManager {
 
-    private static HikariDataSource dataSource;
+    private static DatabaseConnectionManager instance;
+    private HikariDataSource dataSource;
 
-    static {
+    private DatabaseConnectionManager() { }
+
+    public static synchronized DatabaseConnectionManager getInstance() {
+        if (instance == null) instance = new DatabaseConnectionManager();
+        return instance;
+    }
+
+    public synchronized HikariDataSource getDataSource() {
+        if (dataSource != null) return dataSource;
         Properties props = loadProperties();
 
         HikariConfig config = new HikariConfig();
@@ -21,6 +30,7 @@ public class DatabaseConnectionManager {
         config.setConnectionInitSql("SET TIME ZONE 'UTC'");
 
         dataSource = new HikariDataSource(config);
+        return dataSource;
     }
 
     private static Properties loadProperties() {
@@ -41,7 +51,4 @@ public class DatabaseConnectionManager {
         return props;
     }
 
-    public static HikariDataSource getDataSource() {
-        return dataSource;
-    }
 }
