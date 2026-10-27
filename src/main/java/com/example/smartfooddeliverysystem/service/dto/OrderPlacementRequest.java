@@ -1,4 +1,5 @@
 package com.example.smartfooddeliverysystem.service.dto;
+import com.example.smartfooddeliverysystem.model.order.Order.OrderType;
 import com.example.smartfooddeliverysystem.model.order.*;
 import java.time.Instant;
 import java.util.List;

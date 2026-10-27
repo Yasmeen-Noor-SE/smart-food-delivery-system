@@ -1,4 +1,5 @@
 package com.example.smartfooddeliverysystem.model.order;
+import com.example.smartfooddeliverysystem.model.order.Order.OrderType;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -6,7 +7,7 @@ import java.util.Objects;
 
 public record OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFee, Double distanceKm,
         BigDecimal foodDiscount, BigDecimal freeDeliverySaving, BigDecimal peakSurcharge,
-        BigDecimal expressSurcharge, com.example.smartfooddeliverysystem.model.delivery.DeliveryType deliveryType,
+        BigDecimal expressSurcharge, com.example.smartfooddeliverysystem.model.order.Order.OrderType deliveryType,
         String promoCode, boolean expressAvailable, BigDecimal freeDeliveryThreshold, PricingRevision revision) {
     public record PricingRevision(long settingsVersion, Long promotionId, Long promotionVersion) {
         public PricingRevision {
@@ -17,7 +18,7 @@ public record OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFe
     }
     public OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFee, Double distanceKm,
             BigDecimal foodDiscount, BigDecimal freeDeliverySaving, BigDecimal peakSurcharge,
-            BigDecimal expressSurcharge, com.example.smartfooddeliverysystem.model.delivery.DeliveryType deliveryType,
+            BigDecimal expressSurcharge, com.example.smartfooddeliverysystem.model.order.Order.OrderType deliveryType,
             String promoCode, boolean expressAvailable, BigDecimal freeDeliveryThreshold) {
         this(foodSubtotal,deliveryFee,distanceKm,foodDiscount,freeDeliverySaving,peakSurcharge,
                 expressSurcharge,deliveryType,promoCode,expressAvailable,freeDeliveryThreshold,null);
@@ -27,7 +28,7 @@ public record OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFe
 
     public OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFee, Double distanceKm) {
         this(foodSubtotal,deliveryFee,distanceKm,BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO,
-                com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD,null,true,null);
+                com.example.smartfooddeliverysystem.model.order.Order.OrderType.STANDARD,null,true,null);
     }
     public OrderPriceBreakdown {
         foodSubtotal = money(foodSubtotal);
@@ -35,9 +36,10 @@ public record OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFe
         foodDiscount=money(foodDiscount); freeDeliverySaving=money(freeDeliverySaving);
         peakSurcharge=money(peakSurcharge); expressSurcharge=money(expressSurcharge);
         Objects.requireNonNull(deliveryType,"Delivery type is required");
+        if(deliveryType==OrderType.SCHEDULED)throw new IllegalArgumentException("Scheduled orders use Standard delivery pricing");
         if(foodDiscount.compareTo(foodSubtotal)>0 || freeDeliverySaving.compareTo(deliveryFee)>0)
             throw new IllegalArgumentException("Discount exceeds its charge");
-        if(deliveryType==com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD && expressSurcharge.signum()!=0)
+        if(deliveryType==com.example.smartfooddeliverysystem.model.order.Order.OrderType.STANDARD && expressSurcharge.signum()!=0)
             throw new IllegalArgumentException("Standard delivery cannot have an Express surcharge");
         if(freeDeliveryThreshold!=null) freeDeliveryThreshold=money(freeDeliveryThreshold);
         BigDecimal total = foodSubtotal.subtract(foodDiscount).add(deliveryFee).subtract(freeDeliverySaving).add(peakSurcharge).add(expressSurcharge);

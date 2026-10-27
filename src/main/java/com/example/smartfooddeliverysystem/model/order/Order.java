@@ -5,6 +5,43 @@ import java.time.Instant;
 import java.util.List;
 
 public abstract class Order {
+    public enum OrderType { STANDARD, EXPRESS, SCHEDULED }
+
+    public enum OrderStatus {
+        PENDING("Pending"), CONFIRMED("Confirmed"), PREPARING("Preparing"), READY("Ready"),
+        OUT_FOR_DELIVERY("Out for Delivery"), DELIVERED("Delivered"), CANCELLED("Cancelled");
+
+        private final String displayName;
+        OrderStatus(String displayName) { this.displayName = displayName; }
+        public String getDisplayName() { return displayName; }
+
+        public OrderStatus nextLifecycleStatus() {
+            switch (this) {
+                case PENDING: return CONFIRMED;
+                case CONFIRMED: return PREPARING;
+                case PREPARING: return READY;
+                case READY: return OUT_FOR_DELIVERY;
+                case OUT_FOR_DELIVERY: return DELIVERED;
+                default: throw new IllegalStateException(displayName + " orders cannot be modified");
+            }
+        }
+
+        public boolean canTransitionTo(OrderStatus next) {
+            if (next == null || isTerminal()) return false;
+            return next == nextLifecycleStatus() || (this == PENDING && next == CANCELLED);
+        }
+
+        public boolean isTerminal() { return this == DELIVERED || this == CANCELLED; }
+
+        public OrderStatus nextManagerStatus() {
+            if (!hasManagerAction()) throw new IllegalStateException("No restaurant action is available for " + displayName);
+            return nextLifecycleStatus();
+        }
+        public boolean hasManagerAction() {
+            return this == PENDING || this == CONFIRMED || this == PREPARING;
+        }
+    }
+
 
     private java.time.Instant confirmationOpenAt;
     private java.time.Instant scheduledFor;
@@ -128,5 +165,34 @@ public abstract class Order {
 
     public List<OrderItem> getItems() {
         return items;
+    }
+    public static Order create(Long id,Long customer,Long restaurant,OrderStatus status,String address,double lat,double lng,
+            BigDecimal total,Instant created,List<OrderItem> items) {
+        return create(id,customer,restaurant,status,address,lat,lng,total,created,items,null);
+    }
+    public static Order create(Long id,Long customer,Long restaurant,OrderStatus status,String address,double lat,double lng,
+            BigDecimal total,Instant created,List<OrderItem> items,Long driver) {
+        return create(id,customer,restaurant,status,address,lat,lng,new OrderPriceBreakdown(total,BigDecimal.ZERO,null),created,items,driver);
+    }
+    public static Order create(Long id,Long customer,Long restaurant,OrderStatus status,String address,double lat,double lng,
+            OrderPriceBreakdown pricing,Instant created,List<OrderItem> items,Long driver) {
+        return restore(id,customer,restaurant,status,address,lat,lng,pricing,created,items,driver,
+            pricing.deliveryType()==OrderType.EXPRESS?OrderType.EXPRESS:OrderType.STANDARD,null,null,null);
+    }
+    public static Order restore(Long id,Long customer,Long restaurant,OrderStatus status,String address,double lat,double lng,
+            OrderPriceBreakdown pricing,Instant created,List<OrderItem> items,Long driver,OrderType type,Instant scheduled,Instant release,Double trip) {
+        return restore(id,customer,restaurant,status,address,lat,lng,pricing,created,items,driver,type,scheduled,release,trip,
+            type == OrderType.SCHEDULED && release != null ? release.minusSeconds(90 * 60) : null);
+    }
+    public static Order restore(Long id,Long customer,Long restaurant,OrderStatus status,String address,double lat,double lng,
+            OrderPriceBreakdown pricing,Instant created,List<OrderItem> items,Long driver,OrderType type,Instant scheduled,Instant release,Double trip,Instant confirmation) {
+        java.util.Objects.requireNonNull(type,"Order type is required");
+        if(type!=OrderType.SCHEDULED && (scheduled!=null || release!=null || confirmation!=null)) throw new IllegalArgumentException("Only Scheduled orders have scheduled times");
+        Order order=switch(type) {
+            case STANDARD -> new StandardOrder(id,customer,restaurant,status,address,lat,lng,pricing,created,items,driver);
+            case EXPRESS -> new ExpressOrder(id,customer,restaurant,status,address,lat,lng,pricing,created,items,driver);
+            case SCHEDULED -> new ScheduledOrder(id,customer,restaurant,status,address,lat,lng,pricing,created,items,driver,scheduled,release,confirmation);
+        };
+        order.restoreTripDistance(trip);return order;
     }
 }
