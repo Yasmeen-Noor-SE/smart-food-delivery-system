@@ -1,12 +1,12 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import java.io.UncheckedIOException;
 
 import com.example.smartfooddeliverysystem.model.order.Order;
-import com.example.smartfooddeliverysystem.model.order.OrderStatus;
+import com.example.smartfooddeliverysystem.model.order.Order.OrderStatus;
 import javafx.util.StringConverter;
 import com.example.smartfooddeliverysystem.model.order.OrderItem;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.service.OrderService;
-import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
@@ -47,7 +47,7 @@ public class ManagerOrdersPageController {
     @FXML private ChoiceBox<OrderStatus> ordersType;
     @FXML private Label ordersTypeLabel;
     @FXML private Label assignedDriverLabel;
-    private com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery;
+    private com.example.smartfooddeliverysystem.service.DeliveryService delivery;
     private long detailsRevision;
     private OrderService orderService;
     private User manager;
@@ -66,13 +66,13 @@ public class ManagerOrdersPageController {
         if(busy || paymentDialogOpen || paymentService==null || order.getStatus()!=OrderStatus.OUT_FOR_DELIVERY)return;
         paymentDialogOpen=true;
         try{
-            var result=com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.collect(orderContainer,order,manager,paymentService,delivery);
+            var result=com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.collectCash(orderContainer,order,manager,paymentService,delivery);
             paymentDialogOpen=false;
             if(!active)return;
             if(result.isPresent()){
                 selectedAfterPayment=order.getId();
                 if(ordersType.getValue()!=OrderStatus.DELIVERED)ordersType.setValue(OrderStatus.DELIVERED);else refreshAction();
-                com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.receipt(orderContainer,result.get().value(),time,result.get().warning());
+                com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.receipt(orderContainer,result.get().value(),time,result.get().warning());
             }else refreshAction();
         }catch(java.io.UncheckedIOException error){showError("Unable to open cash collection. Refresh and retry.");}
         finally{paymentDialogOpen=false;}
@@ -83,7 +83,7 @@ public class ManagerOrdersPageController {
     private final javafx.animation.Timeline refreshTimer=new javafx.animation.Timeline(new javafx.animation.KeyFrame(javafx.util.Duration.seconds(15),e->loadOrders(true)));
     private long loadRevision;
     @FXML private void upcomingAction(){clearDetails();refreshAction();}
-    @FXML private void timelineAction(){if(selectedOrder!=null)com.example.smartfooddeliverysystem.presentation.util.OrderDialogs.timeline(orderContainer,selectedOrder,orderService.getTime());}
+    @FXML private void timelineAction(){if(selectedOrder!=null)com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.timeline(orderContainer,selectedOrder,orderService.getTime());}
 
     @FXML public void initialize() {
         refreshTimer.setCycleCount(javafx.animation.Animation.INDEFINITE);
@@ -106,7 +106,7 @@ public class ManagerOrdersPageController {
             setShown(emptyOrdersLabel, false);
             refreshAction();
         });
-        paymentSummaryController.setOnReceipt(payment->com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.receipt(orderContainer,payment,time,null));
+        paymentSummaryController.setOnReceipt(payment->com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.receipt(orderContainer,payment,time,null));
         clearDetails();
         setShown(emptyOrdersLabel, false);
         addressMapView.getEngine().getLoadWorker().stateProperty().addListener((obs, old, state) -> {
@@ -116,7 +116,7 @@ public class ManagerOrdersPageController {
         addressMapView.getEngine().load(getClass().getResource(
                 "/com/example/smartfooddeliverysystem/map/map-viewer.html").toExternalForm());
     }
-    public void initializeData(OrderService service, User manager, com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery) {
+    public void initializeData(OrderService service, User manager, com.example.smartfooddeliverysystem.service.DeliveryService delivery) {
         this.orderService = service;this.time=service.getTime();
         this.manager = manager;
         this.delivery = delivery;
@@ -180,7 +180,7 @@ public class ManagerOrdersPageController {
         if(card==null || card.isActionDisabled() || !card.isActionVisible())return;
         if(order.getStatus()==OrderStatus.OUT_FOR_DELIVERY){openCashCollection(order);return;}
         if(order.getStatus()==OrderStatus.PENDING && order.getScheduledFor()!=null){
-            com.example.smartfooddeliverysystem.presentation.util.OrderDialogs.confirm(orderContainer,"Confirm scheduled order?",
+            com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.confirm(orderContainer,"Confirm scheduled order?",
                 "Accept order #"+order.getId()+"? Preparation remains locked until "+new com.example.smartfooddeliverysystem.presentation.util.TimeDisplay(orderService.getTime()).orderDate(order.getPreparationReleaseAt())+".",
                 "Confirm order",()->performAdvance(order));return;
         }
@@ -204,7 +204,7 @@ public class ManagerOrdersPageController {
         placedLabel.setText("Placed "+format(order.getCreatedAt()));
         int quantity=order.getItems().stream().mapToInt(OrderItem::getQuantity).sum();
         itemCount.setText(quantity+(quantity==1?" item":" items"));
-        deliveryTypeLabel.setText(order.getPricing().deliveryType()==com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS?"Express":"Standard");
+        deliveryTypeLabel.setText(order.getPricing().deliveryType()==com.example.smartfooddeliverysystem.model.order.Order.OrderType.EXPRESS?"Express":"Standard");
         setShown(schedulePanel,order.getScheduledFor()!=null);
         requestedTime.setText(order.getScheduledFor()==null?"":format(order.getScheduledFor()));
         scheduleDetailsLabel.setText(order.getScheduledFor()==null?"Delivery option: "+order.getType():"Requested: "+format(order.getScheduledFor())+"\nConfirm from: "+format(order.getConfirmationOpenAt())+"\nPrepare from: "+format(order.getPreparationReleaseAt()));
@@ -225,7 +225,7 @@ public class ManagerOrdersPageController {
         orderTotal.setText("$" + order.getTotalAmount().toPlainString());
         foodSubtotalLabel.setText("$" + order.getFoodSubtotal().toPlainString());
         deliveryFeeLabel.setText("$" + order.getDeliveryFee().toPlainString());
-        pricingAdjustmentsLabel.setText(com.example.smartfooddeliverysystem.presentation.util.PricingDisplay.adjustments(order.getPricing()));
+        pricingAdjustmentsLabel.setText(com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.adjustments(order.getPricing()));
         deliveryDistanceLabel.setText(order.getDeliveryDistanceKm() == null ? "Delivery distance: not recorded"
                 : String.format("Delivery distance: %.2f km (straight-line)", order.getDeliveryDistanceKm()));
         readableLocation.setText(order.getDeliveryAddress());
@@ -294,7 +294,7 @@ public class ManagerOrdersPageController {
         com.example.smartfooddeliverysystem.presentation.util.UiTasks.run(work,
                 value->{setBusy(false); success.accept(value);}, error->{
                     setBusy(false);
-                    if(error instanceof OrderValidationException) {
+                    if(error instanceof IllegalArgumentException) {
                         showError(error.getMessage());
                         if(reloadOnValidation) refreshAction();
                     } else showError("Unable to access orders. Please try refreshing.");

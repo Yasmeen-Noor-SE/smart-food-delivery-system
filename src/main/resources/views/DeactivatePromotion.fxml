@@ -3,6 +3,6 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 <?import java.time.LocalDate?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.DeactivatePromotionController" prefWidth="480" spacing="18" styleClass="dialog-card" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css">
-<Label fx:id="titleLabel" text="Pause WELCOME15?" styleClass="page-title" wrapText="true" /><Label text="Customers will no longer be able to redeem this code. Discounts on existing orders stay unchanged." styleClass="muted" wrapText="true" />
-<Label text="You can activate it again from Promotions." styleClass="note" wrapText="true" /><HBox spacing="12" alignment="CENTER_RIGHT"><Button text="Keep active" onAction="#closeAction" styleClass="secondary-button"/><Button text="Deactivate code" onAction="#confirmAction"/></HBox></VBox>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ConfirmationDialogController" prefWidth="480" spacing="18" styleClass="dialog-card" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css">
+<Label fx:id="dialogTitle" id="titleLabel" text="Pause WELCOME15?" styleClass="page-title" wrapText="true" /><Label fx:id="dialogMessage" text="Customers will no longer be able to redeem this code. Discounts on existing orders stay unchanged." styleClass="muted" wrapText="true" />
+<Label text="You can activate it again from Promotions." styleClass="note" wrapText="true" /><HBox spacing="12" alignment="CENTER_RIGHT"><Button text="Keep active" onAction="#closeAction" styleClass="secondary-button"/><Button fx:id="submitButton" text="Deactivate code" onAction="#submitAction"/></HBox></VBox>

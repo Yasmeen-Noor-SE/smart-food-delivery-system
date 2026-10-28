@@ -21,8 +21,8 @@ public class ManagerOrderCardController {
     @FXML private Label paymentStatusLabel;
     public void setPayment(com.example.smartfooddeliverysystem.model.payment.Payment payment,boolean available){
         com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay.badge(paymentStatusLabel,payment,available);
-        if(order!=null && order.getStatus()==com.example.smartfooddeliverysystem.model.order.OrderStatus.OUT_FOR_DELIVERY)
-            actionBtn.setDisable(!order.canRecordDelivery() || !available || payment==null || payment.status()!=com.example.smartfooddeliverysystem.model.payment.PaymentStatus.UNPAID);
+        if(order!=null && order.getStatus()==com.example.smartfooddeliverysystem.model.order.Order.OrderStatus.OUT_FOR_DELIVERY)
+            actionBtn.setDisable(!order.canRecordDelivery() || !available || payment==null || payment.status()!=com.example.smartfooddeliverysystem.model.payment.Payment.PaymentStatus.UNPAID);
     }
     private Order order;
     private Consumer<Order> onAction;
@@ -35,8 +35,8 @@ public class ManagerOrderCardController {
         this.onAction = onAction;
         this.onDetails = onDetails;
         orderNumberLabel.setText("#" + order.getId());
-        boolean express=order.getPricing().deliveryType()==com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS;
-        boolean scheduled=order.getType()==com.example.smartfooddeliverysystem.model.order.OrderType.SCHEDULED;
+        boolean express=order.getPricing().deliveryType()==com.example.smartfooddeliverysystem.model.order.Order.OrderType.EXPRESS;
+        boolean scheduled=order.getType()==com.example.smartfooddeliverysystem.model.order.Order.OrderType.SCHEDULED;
         expressBadge.setText(scheduled?"Scheduled":express?"Express":"Standard");expressBadge.setVisible(true);expressBadge.setManaged(true);
         scheduleLabel.setVisible(scheduled);scheduleLabel.setManaged(scheduled);
         scheduleLabel.setText(scheduled?"Requested: "+timeDisplay.orderDate(order.getScheduledFor()):"");
@@ -57,7 +57,7 @@ public class ManagerOrderCardController {
         actionBtn.setDisable(!(order.isManagerActionOpen(time.now()) || order.canRecordPickup() || order.canRecordDelivery()));
         setPayment(null,false);
         if(order.getStatus().hasManagerAction() && !order.isManagerActionOpen(time.now())) {
-            boolean pending=order.getStatus()==com.example.smartfooddeliverysystem.model.order.OrderStatus.PENDING;
+            boolean pending=order.getStatus()==com.example.smartfooddeliverysystem.model.order.Order.OrderStatus.PENDING;
             actionBtn.setText(pending?"Not open yet":"Preparation locked");
             scheduleLabel.setText(scheduleLabel.getText()+"\n"+(pending?"Confirm from: ":"Prepare from: ")+
                     timeDisplay.orderDate(pending?order.getConfirmationOpenAt():order.getPreparationReleaseAt()));

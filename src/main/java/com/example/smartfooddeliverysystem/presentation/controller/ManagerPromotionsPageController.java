@@ -51,7 +51,7 @@ public class ManagerPromotionsPageController {
         return stage;
     }
     private void form(Promotion p){
-        try {FXMLLoader loader=new FXMLLoader(getClass().getResource(p==null?"/views/CreatePromotion.fxml":"/views/EditPromotion.fxml"));Parent content=loader.load();Stage stage=popup(content);
+        try {FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/PromotionForm.fxml"));Parent content=loader.load();Stage stage=popup(content);
             PromotionFormController controller=loader.getController();controller.initializeData(service,actor,restaurantId,p,stage::close,this::reload);
             stage.setOnCloseRequest(e->{if(controller.isBusy())e.consume();});stage.showAndWait();
         }catch(java.io.IOException e){promotionsStatusLabel.setText("Unable to open the promotion form.");}
@@ -60,7 +60,9 @@ public class ManagerPromotionsPageController {
         if(busy)return;
         if(!p.active()){changeActive(p,true);return;}
         try {FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/DeactivatePromotion.fxml"));Parent content=loader.load();Stage stage=popup(content);
-            loader.<DeactivatePromotionController>getController().initializeData(p.code(),stage::close,()->changeActive(p,false));stage.showAndWait();
+            loader.<ConfirmationDialogController>getController().initializeData("Pause "+p.code()+"?",
+                    "Customers will no longer be able to redeem this code. Discounts on existing orders stay unchanged.",
+                    "Deactivate code",()->changeActive(p,false));stage.showAndWait();
         }catch(java.io.IOException e){promotionsStatusLabel.setText("Unable to open the confirmation.");}
     }
     private void changeActive(Promotion p,boolean active){setBusy(true);UiTasks.run(()->service.setActive(actor,p,active),v->{setBusy(false);reload();},e->{setBusy(false);promotionsStatusLabel.setText(message(e));});}

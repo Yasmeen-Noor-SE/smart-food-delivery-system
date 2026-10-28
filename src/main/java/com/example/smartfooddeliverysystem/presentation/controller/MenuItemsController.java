@@ -4,15 +4,15 @@ import com.example.smartfooddeliverysystem.model.menu.MenuItem;
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.UserSession;
-import com.example.smartfooddeliverysystem.presentation.util.MenuDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.ViewSupport;
 import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
-import com.example.smartfooddeliverysystem.repository.MenuItemRepositoryPostgres;
-import com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres;
-import com.example.smartfooddeliverysystem.repository.UserRepositoryPostgres;
-import com.example.smartfooddeliverysystem.repository.storage.SupabaseFileStorageService;
+import com.example.smartfooddeliverysystem.repository.MenuItemRepository;
+import com.example.smartfooddeliverysystem.repository.RestaurantRepository;
+import com.example.smartfooddeliverysystem.repository.UserRepository;
+import com.example.smartfooddeliverysystem.repository.storage.FileStorageService;
 import com.example.smartfooddeliverysystem.service.MenuService;
-import com.example.smartfooddeliverysystem.service.RestaurantOnboardingService;
+import com.example.smartfooddeliverysystem.service.RestaurantService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -30,9 +30,9 @@ public class MenuItemsController {
     @FXML private ToggleButton openCloseToggle, allFilter, availableFilter, unavailableFilter;
     @FXML private Label restName, restaurantStatusHint, resultsLabel, statusLabel;
     @FXML private TextField searchBar;
-    private RestaurantOnboardingService onboardingService =
-            new RestaurantOnboardingService(new RestaurantRepositoryPostgres(), new UserRepositoryPostgres());
-    private MenuService menuService = new MenuService(new MenuItemRepositoryPostgres(), new SupabaseFileStorageService());
+    private RestaurantService onboardingService =
+            new RestaurantService(new RestaurantRepository(), new UserRepository());
+    private MenuService menuService = new MenuService(new MenuItemRepository(), new FileStorageService());
     private final List<CardEntry> cards = new ArrayList<>();
     private User manager;
     private Restaurant restaurant;
@@ -40,13 +40,13 @@ public class MenuItemsController {
     private long revision;
     private final ToggleGroup filters = new ToggleGroup();
 
-    public void setServices(RestaurantOnboardingService onboarding, MenuService menu) {
+    public void setServices(RestaurantService onboarding, MenuService menu) {
         onboardingService = Objects.requireNonNull(onboarding);
         menuService = Objects.requireNonNull(menu);
     }
 
     @FXML public void initialize() {
-        manager = UserSession.getCurrentUser();
+        manager = UserSession.getInstance().getCurrentUser();
         for (ToggleButton button : new ToggleButton[]{allFilter, availableFilter, unavailableFilter}) button.setToggleGroup(filters);
         allFilter.setSelected(true);
         filters.selectedToggleProperty().addListener((o, previous, selected) -> {
@@ -59,7 +59,7 @@ public class MenuItemsController {
     }
 
     private boolean currentSession() {
-        try { return UserSession.getCurrentUser() == manager; }
+        try { return UserSession.getInstance().getCurrentUser() == manager; }
         catch (IllegalStateException error) { return false; }
     }
 
@@ -74,7 +74,7 @@ public class MenuItemsController {
         UiTasks.run(() -> {
             Restaurant value = onboardingService.getRestaurantForManager(manager.getId())
                     .orElseThrow(() -> new IllegalStateException("No restaurant is linked to this manager account."));
-            return new Snapshot(value, List.copyOf(menuService.getMenuForRestaurant(value.getId())));
+            return new Snapshot(value, List.copyOf(menuService.getMenuForRestaurant(manager, value.getId())));
         }, snapshot -> {
             if (!currentSession() || request != revision) return;
             try {
@@ -192,11 +192,11 @@ public class MenuItemsController {
     }
 
     @FXML private void openCloseToggleAction() {
-        MenuDisplay.restaurant(openCloseToggle, restaurantOpen);
+        ViewSupport.restaurant(openCloseToggle, restaurantOpen);
         if (!loaded || loading || mutating || !currentSession()) return;
         boolean next = !restaurantOpen;
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/RestaurantStatusDialog.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/MenuConfirmationDialog.fxml"));
             Parent content = loader.load();
             ((Label)loader.getNamespace().get("subjectLabel")).setText(restaurant.getName());
             Button confirm = (Button)loader.getNamespace().get("submitButton");
@@ -220,7 +220,7 @@ public class MenuItemsController {
         mutating = true;
         controls();
         statusLabel.setText("Updating restaurant status…");
-        UiTasks.run(() -> { onboardingService.setRestaurantOpen(restaurant.getId(), next); return next; }, value -> {
+        UiTasks.run(() -> { onboardingService.setRestaurantOpen(manager, restaurant.getId(), next); return next; }, value -> {
             if (!currentSession()) return;
             restaurantOpen = value;
             mutating = false;
@@ -237,7 +237,7 @@ public class MenuItemsController {
     }
 
     private void updateRestaurantStatus() {
-        MenuDisplay.restaurant(openCloseToggle, restaurantOpen);
+        ViewSupport.restaurant(openCloseToggle, restaurantOpen);
         restaurantStatusHint.setText(restaurantOpen ? "Customers can place new orders."
                 : "New orders are paused. You can still manage your menu.");
     }
