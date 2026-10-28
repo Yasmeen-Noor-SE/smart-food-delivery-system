@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.OrderPlacedController" prefWidth="560" spacing="18" styleClass="dialog-card">
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" prefWidth="560" spacing="18" styleClass="dialog-card">
     <HBox alignment="CENTER_LEFT">
         <Label text="Order placed" styleClass="page-title" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-        <Button text="×" fx:id="closeButton" onAction="#closeAction" styleClass="close-button" minWidth="-Infinity"/>
+        <Button text="×" fx:id="closeButton" styleClass="close-button" minWidth="-Infinity"/>
     </HBox>
     <Label text="" fx:id="placedOrderLabel" styleClass="muted" wrapText="true"/>
     <Label text="" fx:id="scheduleLabel" styleClass="note" wrapText="true"/>
@@ -16,6 +16,6 @@
     <Label text="Nothing has been collected yet. Follow your delivery and payment status in My Orders." styleClass="hint" wrapText="true"/>
     <Separator/>
     <HBox alignment="CENTER_RIGHT">
-        <Button text="View my orders" fx:id="viewOrdersButton" onAction="#closeAction" styleClass="" minWidth="-Infinity"/>
+        <Button text="View my orders" fx:id="viewOrdersButton" styleClass="" minWidth="-Infinity"/>
     </HBox>
 </VBox>

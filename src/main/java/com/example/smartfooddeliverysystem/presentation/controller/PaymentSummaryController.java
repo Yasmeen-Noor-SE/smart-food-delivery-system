@@ -1,7 +1,8 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import com.example.smartfooddeliverysystem.model.payment.Payment.PaymentStatus;
 
 import com.example.smartfooddeliverysystem.model.order.Order;
-import com.example.smartfooddeliverysystem.model.order.OrderStatus;
+import com.example.smartfooddeliverysystem.model.order.Order.OrderStatus;
 import com.example.smartfooddeliverysystem.model.payment.*;
 import com.example.smartfooddeliverysystem.presentation.util.*;
 import com.example.smartfooddeliverysystem.service.ApplicationTime;

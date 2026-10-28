@@ -1,20 +1,21 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import com.example.smartfooddeliverysystem.model.Cart;
+import com.example.smartfooddeliverysystem.model.order.Order.OrderType;
 
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
-import com.example.smartfooddeliverysystem.model.user.Role;
+import com.example.smartfooddeliverysystem.model.user.User.Role;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.UserSession;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import com.example.smartfooddeliverysystem.model.order.OrderPriceBreakdown;
-import com.example.smartfooddeliverysystem.service.CartService;
+
 import com.example.smartfooddeliverysystem.service.OrderService;
-import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
 import javafx.application.Platform;
-import com.example.smartfooddeliverysystem.model.order.OrderType;
 import com.example.smartfooddeliverysystem.model.order.FulfillmentSettings;
 import com.example.smartfooddeliverysystem.service.dto.OrderPlacementRequest;
 import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
 import com.example.smartfooddeliverysystem.presentation.util.TimeDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.PaymentDisplay;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.layout.VBox;
@@ -47,12 +48,12 @@ public class CustomerCheckoutController {
     @FXML private TextField promoCodeField;
     @FXML private Button applyPromoButton,removePromoButton;
     @FXML private Label discountLabel,freeDeliveryLabel,peakSurchargeLabel,expressSurchargeLabel,offerLabel,promoStatusLabel;
-    @FXML private CheckoutPaymentController checkoutPaymentController;
+    @FXML private Label checkoutPaymentLabel;
     private java.util.function.Consumer<com.example.smartfooddeliverysystem.model.order.Order> onOrderPlaced;
     public void setOnOrderPlaced(java.util.function.Consumer<com.example.smartfooddeliverysystem.model.order.Order> action){onOrderPlaced=action;}
     private String appliedCode;
     private boolean suppressTypeChange;
-    private final CartService cartService = CartService.getInstance();
+    private final Cart cart = UserSession.getInstance().getCart();
     private final JavaBridge javaBridge = new JavaBridge();
     private Double latitude;
     private Double longitude;
@@ -98,13 +99,13 @@ public class CustomerCheckoutController {
         this.orderService = service;
         this.onBack = onBack;
         this.onSuccess = onSuccess;
-        subtotalLabel.setText("$" + cartService.getTotalAmount().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+        subtotalLabel.setText("$" + cart.getTotalAmount().setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
         updateProcessButton();
         UiTasks.run(service::getSchedulingSettings,s->{if(!active)return;schedulingSettings=s;showSchedule();},e->{if(active)scheduleWindowLabel.setText("Could not load scheduling settings. Click Choose time to retry.");});
         UiTasks.run(service::getPricingSettings,s->{
             if(!active || placing || quote!=null || s==null)return;
             if(updateDeliveryOptions(s.expressEnabled()))refreshPriceAction();
-            showOffer(s.freeDeliveryEnabled()?s.freeDeliveryThreshold():null,cartService.getTotalAmount());
+            showOffer(s.freeDeliveryEnabled()?s.freeDeliveryThreshold():null,cart.getTotalAmount());
         },e->{if(active)offerLabel.setText("Offers will be checked when you select a delivery location.");});
     }
 
@@ -129,8 +130,8 @@ public class CustomerCheckoutController {
         processBtn.setText(quote==null?action:action+" · $"+quote.totalAmount().toPlainString());
     }
 
-    private com.example.smartfooddeliverysystem.model.delivery.DeliveryType billingType(){
-        return deliveryTypeChoice.getValue()==OrderType.EXPRESS?com.example.smartfooddeliverysystem.model.delivery.DeliveryType.EXPRESS:com.example.smartfooddeliverysystem.model.delivery.DeliveryType.STANDARD;
+    private com.example.smartfooddeliverysystem.model.order.Order.OrderType billingType(){
+        return deliveryTypeChoice.getValue()==OrderType.EXPRESS?com.example.smartfooddeliverysystem.model.order.Order.OrderType.EXPRESS:com.example.smartfooddeliverysystem.model.order.Order.OrderType.STANDARD;
     }
     private void showSchedule(){
         boolean scheduled=deliveryTypeChoice.getValue()==OrderType.SCHEDULED;
@@ -191,7 +192,7 @@ public class CustomerCheckoutController {
     @FXML private void refreshPriceAction() {
         if (!active || placing) return;
         long revision = ++quoteRevision;
-        quote = null;checkoutPaymentController.setAmount(null);
+        quote = null;setPaymentAmount(null);
         summaryCashLabel.setText("Your cash amount appears after the delivery price is calculated.");
         totalLabel.setText("—");
         deliveryFeeLabel.setText("—");discountLabel.setText("—");freeDeliveryLabel.setText("—");peakSurchargeLabel.setText("—");expressSurchargeLabel.setText("—");
@@ -204,13 +205,13 @@ public class CustomerCheckoutController {
         pricingStatusLabel.setText("Checking current menu prices and delivery location...");
         updateProcessButton();
         double lat = latitude, lng = longitude;
-        var requests = cartService.toOrderItemRequests();
+        var requests = OrderService.orderItems(cart);
         var type=deliveryTypeChoice.getValue();String code=appliedCode;
         String address=deliveryAddress.getText();Instant target=type==OrderType.SCHEDULED?scheduledFor:null;
         UiTasks.run(() -> orderService.quoteOrder(new OrderPlacementRequest(restaurant.getId(),address,lat,lng,requests,type,target,code,null)), result -> {
             if (!active || revision != quoteRevision) return;
             if(updateDeliveryOptions(result.expressAvailable())){refreshPriceAction();return;}
-            quote = result;checkoutPaymentController.setAmount(result.totalAmount());
+            quote = result;setPaymentAmount(result.totalAmount());
             summaryCashLabel.setText("Pay $"+result.totalAmount().toPlainString()+" in cash when your order arrives.");
             subtotalLabel.setText("$" + result.foodSubtotal().toPlainString());
             deliveryFeeLabel.setText("$" + result.deliveryFee().toPlainString());
@@ -229,12 +230,12 @@ public class CustomerCheckoutController {
             deliveryFeeLabel.setText("Unavailable");
             distanceLabel.setText("Delivery distance: unavailable");
             totalLabel.setText("Unavailable");
-            pricingStatusLabel.setText(error instanceof OrderValidationException ? error.getMessage()
+            pricingStatusLabel.setText(error instanceof IllegalArgumentException ? error.getMessage()
                     : "Could not calculate the price. Click Update price to retry.");
-            promoStatusLabel.setText(code==null?"":error instanceof OrderValidationException?error.getMessage():"Unable to check this code. Retry or remove it.");
+            promoStatusLabel.setText(code==null?"":error instanceof IllegalArgumentException?error.getMessage():"Unable to check this code. Retry or remove it.");
             discountLabel.setText("Unavailable");freeDeliveryLabel.setText("Unavailable");peakSurchargeLabel.setText("Unavailable");expressSurchargeLabel.setText("Unavailable");
             updateProcessButton();
-            if(type==OrderType.EXPRESS && error instanceof OrderValidationException) {
+            if(type==OrderType.EXPRESS && error instanceof IllegalArgumentException) {
                 UiTasks.run(orderService::getPricingSettings,settings->{
                     if(!active || placing || revision!=quoteRevision || quote!=null || settings==null)return;
                     if(updateDeliveryOptions(settings.expressEnabled()))refreshPriceAction();
@@ -252,9 +253,9 @@ public class CustomerCheckoutController {
         }
         User user;
         try {
-            user = UserSession.getCurrentUser();
+            user = UserSession.getInstance().getCurrentUser();
             if (user == null || !user.isActive() || user.getRole() != Role.CUSTOMER) {
-                throw new OrderValidationException("Please log in as a customer to place an order.");
+                throw new IllegalArgumentException("Please log in as a customer to place an order.");
             }
         } catch (RuntimeException e) {
             showAlert(Alert.AlertType.WARNING, "Order Validation", "Please log in as a customer to place an order.");
@@ -262,20 +263,20 @@ public class CustomerCheckoutController {
         }
         String address = deliveryAddress.getText().trim();
         double lat = latitude, lng = longitude;
-        var requests = cartService.toOrderItemRequests();
+        var requests = OrderService.orderItems(cart);
         var type=deliveryTypeChoice.getValue();String code=appliedCode;OrderPriceBreakdown confirmed=quote;
         setPlacing(true);
         Instant target=type==OrderType.SCHEDULED?scheduledFor:null;
         UiTasks.run(() -> orderService.placeOrder(user.getId(),new OrderPlacementRequest(restaurant.getId(),address,lat,lng,requests,type,target,code,confirmed)), order -> {
             if (!sameSession(user)) {setPlacing(false);return;}
-            active=false;quoteRevision++;updateProcessButton();cartService.clearCart();
+            active=false;quoteRevision++;updateProcessButton();cart.clear();
             showPlacedOrder(order);setPlacing(false);
             if(!sameSession(user))return;
             if(onOrderPlaced!=null)onOrderPlaced.accept(order);else onSuccess.run();
         }, error -> {
             setPlacing(false);
             if (!active || !sameSession(user)) return;
-            if (error instanceof OrderValidationException) showAlert(Alert.AlertType.WARNING, "Order Validation", error.getMessage());
+            if (error instanceof IllegalArgumentException) showAlert(Alert.AlertType.WARNING, "Order Validation", error.getMessage());
             else showAlert(Alert.AlertType.ERROR, "Order Failed", "Unable to place the order. Your cart has been kept. Please try again.");
             refreshPriceAction();
         });
@@ -289,12 +290,12 @@ public class CustomerCheckoutController {
     }
 
     private boolean sameSession(User user) {
-        try { return UserSession.getCurrentUser() == user; }
+        try { return UserSession.getInstance().getCurrentUser() == user; }
         catch (IllegalStateException e) { return false; }
     }
 
     protected void showPlacedOrder(com.example.smartfooddeliverysystem.model.order.Order order){
-        com.example.smartfooddeliverysystem.presentation.util.PaymentDialogs.placed(processBtn,order,orderService.getTime());
+        com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.orderPlaced(processBtn,order,orderService.getTime());
     }
     protected void showAlert(Alert.AlertType type, String title, String message) {
         Alert alert = new Alert(type);
@@ -302,5 +303,10 @@ public class CustomerCheckoutController {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    private void setPaymentAmount(java.math.BigDecimal amount){
+        checkoutPaymentLabel.setText(amount==null?"Nothing is collected now. The final cash amount appears after your delivery price is calculated."
+            :"Nothing is collected now. Pay "+PaymentDisplay.money(amount)+" to the driver when your order arrives.");
     }
 }

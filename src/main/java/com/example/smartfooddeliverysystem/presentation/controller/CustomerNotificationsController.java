@@ -63,7 +63,7 @@ public class CustomerNotificationsController {
         markAllReadBtn.setDisable(busy || count == 0);
     }
     private boolean currentSession() {
-        try { return customer != null && UserSession.getCurrentUser() == customer; }
+        try { return customer != null && UserSession.getInstance().getCurrentUser() == customer; }
         catch (IllegalStateException e) { return false; }
     }
     @FXML public void refresh() { loadPage(true); }

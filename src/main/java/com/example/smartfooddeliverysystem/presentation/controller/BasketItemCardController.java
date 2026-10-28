@@ -2,7 +2,7 @@ package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.model.Cart;
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
-import com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.ViewSupport;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -14,8 +14,8 @@ public class BasketItemCardController {
     private Cart.CartItem item;
     private BiConsumer<MenuItem,Integer> changed;
     public void setData(Cart.CartItem item,BiConsumer<MenuItem,Integer> changed){
-        this.item=item;this.changed=changed;itemName.setText(item.getMenuItem().getName());itemSubtotal.setText(CustomerBrowseDisplay.money(item.getSubtotal()));
-        unitPrice.setText(CustomerBrowseDisplay.money(item.getMenuItem().getPrice())+" each");quantityLabel.setText(Integer.toString(item.getQuantity()));
+        this.item=item;this.changed=changed;itemName.setText(item.getMenuItem().getName());itemSubtotal.setText(ViewSupport.money(item.getSubtotal()));
+        unitPrice.setText(ViewSupport.money(item.getMenuItem().getPrice())+" each");quantityLabel.setText(Integer.toString(item.getQuantity()));
         addButton.setDisable(item.getQuantity()==Integer.MAX_VALUE);addButton.setAccessibleText("Increase quantity of "+item.getMenuItem().getName());removeButton.setAccessibleText("Decrease quantity of "+item.getMenuItem().getName());
     }
     @FXML private void addAction(){if(!addButton.isDisabled())changed.accept(item.getMenuItem(),item.getQuantity()+1);}

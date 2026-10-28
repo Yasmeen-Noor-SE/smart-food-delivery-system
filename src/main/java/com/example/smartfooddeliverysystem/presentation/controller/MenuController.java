@@ -3,9 +3,10 @@ package com.example.smartfooddeliverysystem.presentation.controller;
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.user.User;
-import com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.ViewSupport;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
-import com.example.smartfooddeliverysystem.repository.MenuItemRepositoryPostgres;
+import com.example.smartfooddeliverysystem.repository.MenuItemRepository;
+import com.example.smartfooddeliverysystem.repository.storage.FileStorageService;
 import com.example.smartfooddeliverysystem.service.MenuService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -15,7 +16,7 @@ import javafx.scene.layout.*;
 import java.io.IOException;
 import java.util.*;
 import java.util.function.BiConsumer;
-import static com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay.shown;
+import static com.example.smartfooddeliverysystem.presentation.util.ViewSupport.shown;
 
 public class MenuController {
     @FXML private BorderPane menuPage;
@@ -24,7 +25,7 @@ public class MenuController {
     @FXML private Button refreshButton;
     @FXML private Label resultsLabel,emptyTitle,emptyMessage;
     @FXML private VBox emptyMenu;
-    private MenuService service=new MenuService(new MenuItemRepositoryPostgres(),null);
+    private MenuService service = new MenuService(new MenuItemRepository(), new FileStorageService());
     private List<MenuItem> items=List.of();
     private final List<DishCardController> cards=new ArrayList<>();
     private BiConsumer<MenuItem,Integer> changed=(item,quantity)->{};
@@ -36,9 +37,9 @@ public class MenuController {
     private boolean loading,loaded,disposed;
     public void setMenuService(MenuService service){this.service=Objects.requireNonNull(service);}
     @FXML public void initialize(){
-        user=CustomerBrowseDisplay.user();
+        user=ViewSupport.user();
         menuPage.sceneProperty().addListener((o,old,scene)->{if(old!=null&&scene==null){disposed=true;revision++;}});
-        CustomerBrowseDisplay.responsive(menuTilePane,320,14);
+        ViewSupport.responsive(menuTilePane,320,14);
         searchTextField.textProperty().addListener((o,a,b)->render());
     }
     public void loadMenuForRestaurant(Restaurant restaurant){loadMenuForRestaurant(restaurant,null);}
@@ -54,13 +55,13 @@ public class MenuController {
         },error->{
             if(!current(version))return;
             loading=false;loaded=false;refreshButton.setDisable(false);items=List.of();cards.clear();menuTilePane.getChildren().clear();resultsLabel.setText("");
-            boolean unavailable=error instanceof com.example.smartfooddeliverysystem.service.exception.RestaurantUnavailableException;
+            boolean unavailable=error instanceof IllegalStateException;
             emptyTitle.setText(unavailable?"Restaurant unavailable":"Could not load the menu");
             emptyMessage.setText(unavailable?error.getMessage():"Use Refresh to try again. Your basket has been kept.");
             shown(emptyMenu,true);availabilityChanged.accept(false);
         });
     }
-    private boolean current(long version){return !disposed&&version==revision&&CustomerBrowseDisplay.sameSession(user);}
+    private boolean current(long version){return !disposed&&version==revision&&ViewSupport.sameSession(user);}
     private void render(){
         if(loading||!loaded)return;
         String query=searchTextField.getText().strip().toLowerCase(Locale.ROOT);
@@ -69,7 +70,7 @@ public class MenuController {
         try{
             for(MenuItem item:filtered){FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/DishCard.fxml"));Parent card=loader.load();DishCardController controller=loader.getController();controller.setData(item,(dish,quantity)->{refreshQuantities();changed.accept(dish,quantity);});cards.add(controller);menuTilePane.getChildren().add(card);}
             resultsLabel.setText(filtered.size()+(filtered.size()==1?" dish":" dishes"));
-            emptyTitle.setText(query.isBlank()?"No dishes available right now":"No dishes found");emptyMessage.setText(query.isBlank()?"Check back soon or refresh the menu.":"Try another dish or ingredient.");shown(emptyMenu,filtered.isEmpty());CustomerBrowseDisplay.resize(menuTilePane,320,14);
+            emptyTitle.setText(query.isBlank()?"No dishes available right now":"No dishes found");emptyMessage.setText(query.isBlank()?"Check back soon or refresh the menu.":"Try another dish or ingredient.");shown(emptyMenu,filtered.isEmpty());ViewSupport.resize(menuTilePane,320,14);
         }catch(IOException error){emptyTitle.setText("Could not display the menu");emptyMessage.setText("Use Refresh to try again.");shown(emptyMenu,true);}
     }
     public void refreshQuantities(){cards.forEach(DishCardController::refreshQuantity);}

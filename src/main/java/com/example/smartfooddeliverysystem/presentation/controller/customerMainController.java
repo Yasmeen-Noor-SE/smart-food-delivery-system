@@ -4,7 +4,7 @@ import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.UserSession;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
-import com.example.smartfooddeliverysystem.repository.NotificationRepositoryPostgres;
+import com.example.smartfooddeliverysystem.repository.NotificationRepository;
 import com.example.smartfooddeliverysystem.service.NotificationService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -25,9 +25,9 @@ public class customerMainController {
 
     private final com.example.smartfooddeliverysystem.service.OrderService orderService =
             new com.example.smartfooddeliverysystem.service.OrderService(
-                    new com.example.smartfooddeliverysystem.repository.OrderRepositoryPostgres(),
-                    new com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres(),
-                    new com.example.smartfooddeliverysystem.repository.MenuItemRepositoryPostgres());
+                    com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().orders(),
+                    new com.example.smartfooddeliverysystem.repository.RestaurantRepository(),
+                    new com.example.smartfooddeliverysystem.repository.MenuItemRepository());
 
     @FXML
     private BorderPane mainBorderPane;
@@ -42,7 +42,7 @@ public class customerMainController {
     @FXML private Label notificationsUnreadBadge;
     private Parent notificationsView;
     private CustomerNotificationsController notificationsController;
-    private NotificationService notificationService = new NotificationService(new NotificationRepositoryPostgres());
+    private NotificationService notificationService = new NotificationService(new NotificationRepository());
     private User notificationsCustomer;
     private boolean badgeBusy;
     private long badgeVersion;
@@ -53,7 +53,7 @@ public class customerMainController {
 
     @FXML private void logoutAction() {
         try {
-            com.example.smartfooddeliverysystem.presentation.SceneManager.logout();
+            com.example.smartfooddeliverysystem.presentation.SceneManager.getInstance().logout();
             notificationPolling.stop();
             badgeVersion++;
             observeWindow(null);
@@ -74,7 +74,7 @@ public class customerMainController {
     }
 
     protected void initializeNotificationPolling() {
-        notificationsCustomer = UserSession.getCurrentUser();
+        notificationsCustomer = UserSession.getInstance().getCurrentUser();
         notificationPolling.setCycleCount(Timeline.INDEFINITE);
         mainBorderPane.sceneProperty().addListener((observable, oldScene, newScene) -> {
             badgeVersion++;
@@ -107,10 +107,10 @@ public class customerMainController {
     private Restaurant basketRestaurant;
 
     private void loadMenuView(Restaurant selectedRestaurant) {
-        var cart=com.example.smartfooddeliverysystem.service.CartService.getInstance();
+        var cart=com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCart();
         if(!cart.isEmpty()&&!selectedRestaurant.getId().equals(cart.getRestaurantId())) {
             String previous=basketRestaurant!=null&&basketRestaurant.getId().equals(cart.getRestaurantId())?basketRestaurant.getName():"another restaurant";
-            com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDialogs.confirm(mainBorderPane,"SwitchRestaurantDialog","Start a new basket?",
+            com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.confirm(mainBorderPane,"BrowseConfirmationDialog","Start a new basket?",
                     "Your basket contains dishes from "+previous+". Starting an order from "+selectedRestaurant.getName()+" will clear the current basket.",
                     "Clear & continue",()->openMenuView(selectedRestaurant,true));
         } else openMenuView(selectedRestaurant,false);
@@ -125,7 +125,7 @@ public class customerMainController {
             controller.setOrderService(orderService);
             controller.setOnCheckout(this::loadCheckoutView);
             controller.setOnBack(this::loadRestaurantsView);
-            if(clearBasket)com.example.smartfooddeliverysystem.service.CartService.getInstance().clearCart();
+            if(clearBasket)com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCart().clear();
             controller.initializeData(selectedRestaurant);
 
             mainBorderPane.setCenter(orderView);
@@ -159,7 +159,7 @@ public class customerMainController {
 
             CustomerOrdersController controller = loader.getController();
             if (controller != null) {
-                controller.setPaymentService(com.example.smartfooddeliverysystem.presentation.PaymentServices.create());
+                controller.setPaymentService(com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().payments());
                 controller.setOrderService(orderService);
                 if (orderId != null) controller.selectOrder(orderId);
             }
@@ -174,7 +174,7 @@ public class customerMainController {
     @FXML
     public void showNotifications(ActionEvent event) {
         try {
-            User current = UserSession.getCurrentUser();
+            User current = UserSession.getInstance().getCurrentUser();
             if (notificationsView == null || notificationsCustomer != current) {
                 badgeVersion++;
                 notificationsCustomer = current;
@@ -207,7 +207,7 @@ public class customerMainController {
     public void setNotificationService(NotificationService service) { notificationService = java.util.Objects.requireNonNull(service); }
 
     private boolean currentNotificationSession() {
-        try { return notificationsCustomer != null && UserSession.getCurrentUser() == notificationsCustomer; }
+        try { return notificationsCustomer != null && UserSession.getInstance().getCurrentUser() == notificationsCustomer; }
         catch (IllegalStateException e) { return false; }
     }
 
