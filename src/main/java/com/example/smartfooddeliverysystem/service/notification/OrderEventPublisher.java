@@ -1,25 +1,39 @@
 package com.example.smartfooddeliverysystem.service.notification;
 
 import com.example.smartfooddeliverysystem.model.notification.OrderEvent;
-import com.example.smartfooddeliverysystem.repository.NotificationRepositoryPostgres;
-import com.example.smartfooddeliverysystem.service.NotificationService;
+import java.util.Observable;
+import java.util.Observer;
+import java.util.Objects;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.List;
 
-/** Synchronous Observer pattern: all observers finish before the mutation commits. */
-public final class OrderEventPublisher {
-    private final List<OrderEventObserver> observers;
+public final class OrderEventPublisher extends Observable {
+    private Connection transaction;
+    private OrderEvent event;
 
-    public OrderEventPublisher(OrderEventObserver... observers) {
-        this.observers = List.of(observers);
+    public OrderEventPublisher(Observer... observers) {
+        for (Observer observer : observers) addObserver(observer);
     }
 
-    public static OrderEventPublisher customerNotifications() {
-        return new OrderEventPublisher(new NotificationService(new NotificationRepositoryPostgres()));
-    }
+    public Connection getTransaction() { return transaction; }
+    public OrderEvent getEvent() { return event; }
 
-    public void publish(Connection transaction, OrderEvent event) throws SQLException {
-        for (OrderEventObserver observer : observers) observer.onOrderEvent(transaction, event);
+    public synchronized void publish(Connection transaction, OrderEvent event) throws SQLException {
+        Objects.requireNonNull(transaction, "An order transaction is required");
+        Objects.requireNonNull(event, "An order event is required");
+        Connection previousTransaction = this.transaction;
+        OrderEvent previousEvent = this.event;
+        this.transaction = transaction;
+        this.event = event;
+        try {
+            setChanged();
+            notifyObservers();
+        } catch (IllegalStateException error) {
+            if (error.getCause() instanceof SQLException sql) throw sql;
+            throw error;
+        } finally {
+            this.transaction = previousTransaction;
+            this.event = previousEvent;
+        }
     }
 }
