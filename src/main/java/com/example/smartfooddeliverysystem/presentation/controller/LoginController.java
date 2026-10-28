@@ -4,7 +4,7 @@ import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.SceneManager;
 import com.example.smartfooddeliverysystem.presentation.UserSession;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
-import com.example.smartfooddeliverysystem.repository.UserRepositoryPostgres;
+import com.example.smartfooddeliverysystem.repository.UserRepository;
 import com.example.smartfooddeliverysystem.service.*;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.*;
@@ -20,7 +20,7 @@ public class LoginController {
     private final AuthService authService;
     private final BooleanProperty busy = new SimpleBooleanProperty();
     private boolean active = true;
-    public LoginController() { this(new AuthService(new UserRepositoryPostgres())); }
+    public LoginController() { this(new AuthService(new UserRepository())); }
     public LoginController(AuthService service) { authService = service; }
     @FXML public void initialize() {
         login.disableProperty().bind(Bindings.createBooleanBinding(() -> email.getText().isBlank() || password.getText().isEmpty(), email.textProperty(), password.textProperty()).or(busy));
@@ -35,7 +35,7 @@ public class LoginController {
         UiTasks.run(() -> authService.login(address, secret), user -> {
             if (!current()) return;
             busy.set(false);
-            UserSession.setCurrentUser(user);
+            UserSession.getInstance().setCurrentUser(user);
             try {
                 navigate(switch (user.getRole()) {
                     case CUSTOMER -> "customerMain";
@@ -43,18 +43,18 @@ public class LoginController {
                     case ADMIN -> "adminMain";
                 });
             } catch (RuntimeException error) {
-                UserSession.clear();showAlert(Alert.AlertType.ERROR, "Login Failed", "Could not open your workspace. Please try again.");
+                UserSession.getInstance().clear();showAlert(Alert.AlertType.ERROR, "Login Failed", "Could not open your workspace. Please try again.");
             }
         }, error -> {
             if (!current()) return;
             busy.set(false);
-            showAlert(Alert.AlertType.ERROR, "Login Failed", error instanceof AuthenticationException ? error.getMessage() : "Could not log in. Check your connection and try again.");
+            showAlert(Alert.AlertType.ERROR, "Login Failed", error instanceof SecurityException ? error.getMessage() : "Could not log in. Check your connection and try again.");
         });
     }
     private boolean current() { return active && login.getScene() != null && login.getScene().getWindow() != null && login.getScene().getWindow().isShowing(); }
     @FXML void signUpAction(ActionEvent event) { if (!busy.get()) { active = false; navigate("SignUp"); } }
-    protected void navigate(String view) { SceneManager.loadView(view); }
+    protected void navigate(String view) { SceneManager.getInstance().loadView(view); }
     protected void showAlert(Alert.AlertType type, String title, String content) {
-        com.example.smartfooddeliverysystem.presentation.util.AuthenticationDialogs.show(login, type, title, content);
+        com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.feedback(login, type, title, content);
     }
 }
