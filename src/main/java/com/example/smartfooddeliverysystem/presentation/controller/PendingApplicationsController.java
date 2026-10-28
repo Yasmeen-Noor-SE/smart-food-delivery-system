@@ -6,10 +6,10 @@ import com.example.smartfooddeliverysystem.presentation.UserSession;
 import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
 import com.example.smartfooddeliverysystem.presentation.util.TimeDisplay;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
-import com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres;
-import com.example.smartfooddeliverysystem.repository.UserRepositoryPostgres;
+import com.example.smartfooddeliverysystem.repository.RestaurantRepository;
+import com.example.smartfooddeliverysystem.repository.UserRepository;
 import com.example.smartfooddeliverysystem.service.ApplicationTime;
-import com.example.smartfooddeliverysystem.service.RestaurantOnboardingService;
+import com.example.smartfooddeliverysystem.service.RestaurantService;
 import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -36,8 +36,8 @@ public class PendingApplicationsController {
     @FXML private Button approveBtn, rejectBtn, refreshButton;
     @FXML private TextField searchField;
     @FXML private ScrollPane detailsScrollPane;
-    private RestaurantOnboardingService onboardingService = new RestaurantOnboardingService(
-            new RestaurantRepositoryPostgres(), new UserRepositoryPostgres());
+    private RestaurantService onboardingService = new RestaurantService(
+            new RestaurantRepository(), new UserRepository());
     private final ApplicationTime time = ApplicationTime.system();
     private final List<Restaurant> applications = new ArrayList<>();
     private final Map<Long,ApplicationCardController> cards = new HashMap<>();
@@ -48,12 +48,12 @@ public class PendingApplicationsController {
     private boolean mapReady, loading, saving, managerReady, confirming, decisionUncertain;
     private long loadRevision, detailRevision;
 
-    public void setOnboardingService(RestaurantOnboardingService service) {
+    public void setOnboardingService(RestaurantService service) {
         onboardingService = Objects.requireNonNull(service);
     }
 
     @FXML public void initialize() {
-        admin = UserSession.getCurrentUser();
+        admin = UserSession.getInstance().getCurrentUser();
         reviewTop = reviewPane.getTop(); reviewCenter = reviewPane.getCenter(); reviewBottom = reviewPane.getBottom();
         searchField.textProperty().addListener((o,a,b) -> renderApplications());
         showPlaceholder("Select an application", "Choose a restaurant from the queue to review its details.");
@@ -62,7 +62,7 @@ public class PendingApplicationsController {
     }
 
     private boolean currentSession() {
-        try { return UserSession.getCurrentUser() == admin; }
+        try { return UserSession.getInstance().getCurrentUser() == admin; }
         catch (IllegalStateException e) { return false; }
     }
 
@@ -189,9 +189,16 @@ public class PendingApplicationsController {
     @FXML private void rejectAction() { decide(false); }
 
     protected boolean confirmDecision(Restaurant restaurant, boolean approve) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource(approve ? "/views/ApproveApplicationDialog.fxml" : "/views/RejectApplicationDialog.fxml"));
-        Parent dialog = loader.load(); ApplicationDecisionController controller = loader.getController();
-        controller.setRestaurantName(restaurant.getName());
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/ApplicationDecisionDialog.fxml"));
+        Parent dialog = loader.load(); ConfirmationDialogController controller = loader.getController();
+        ((Label)loader.getNamespace().get("restaurantLabel")).setText(restaurant.getName());
+        controller.initializeData(approve ? "Approve this restaurant?" : "Reject this application?",
+                approve ? "The restaurant will be approved and removed from the pending queue."
+                        : "The application will be rejected. The restaurant will not be approved.",
+                approve ? "Approve application" : "Reject application", () -> {});
+        Button confirm = (Button)loader.getNamespace().get("submitButton");
+        confirm.getStyleClass().removeAll("primary-button", "reject-solid");
+        confirm.getStyleClass().add(approve ? "primary-button" : "reject-solid");
         ModalDialogs.create(approveBtn,dialog,approve ? "Approve application" : "Reject application",() -> false).showAndWait();
         return controller.isConfirmed();
     }
