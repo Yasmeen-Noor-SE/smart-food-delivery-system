@@ -1,7 +1,7 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.model.order.Order;
-import com.example.smartfooddeliverysystem.model.order.OrderType;
+import com.example.smartfooddeliverysystem.model.order.Order.OrderType;
 import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
 import com.example.smartfooddeliverysystem.presentation.util.TimeDisplay;
 import com.example.smartfooddeliverysystem.service.ApplicationTime;

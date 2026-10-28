@@ -1,4 +1,5 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import com.example.smartfooddeliverysystem.model.payment.Payment.PaymentStatus;
 
 import com.example.smartfooddeliverysystem.model.order.Order;
 import com.example.smartfooddeliverysystem.model.payment.*;
@@ -7,7 +8,6 @@ import com.example.smartfooddeliverysystem.presentation.UserSession;
 import com.example.smartfooddeliverysystem.presentation.util.*;
 import com.example.smartfooddeliverysystem.service.*;
 import com.example.smartfooddeliverysystem.service.dto.*;
-import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import java.math.BigDecimal;
@@ -19,7 +19,7 @@ public class CashCollectionController {
     @FXML private CheckBox collectionConfirmed;
     @FXML private Button closeButton,cancelButton,submitButton,exactAmountButton,reloadPaymentButton;
     private PaymentService payments;
-    private DeliveryWorkflowService delivery;
+    private DeliveryService delivery;
     private User manager;
     private Order order;
     private Payment payment;
@@ -31,14 +31,14 @@ public class CashCollectionController {
         cashReceivedField.textProperty().addListener((o,a,b)->preview(true));
         collectionConfirmed.selectedProperty().addListener((o,a,b)->preview(false));
     }
-    public void initializeData(PaymentService payments,DeliveryWorkflowService delivery,User manager,Order order,Consumer<DeliveryOperationResult<Payment>> saved){
+    public void initializeData(PaymentService payments,DeliveryService delivery,User manager,Order order,Consumer<DeliveryOperationResult<Payment>> saved){
         this.payments=payments;this.delivery=delivery;this.manager=manager;this.order=order;this.onSaved=saved;
         orderReferenceLabel.setText("Order #"+order.getId());amountDueLabel.setText(PaymentDisplay.money(order.getTotalAmount()));reloadPayment();
     }
     public boolean isSaving(){return saving;}
     public void dispose(){closed=true;loadVersion++;}
     private boolean currentSession(){
-        try{return !closed && UserSession.getCurrentUser()==manager;}catch(IllegalStateException e){return false;}
+        try{return !closed && UserSession.getInstance().getCurrentUser()==manager;}catch(IllegalStateException e){return false;}
     }
     @FXML private void reloadPayment(){loadPayment(null);}
     private void loadPayment(String feedback){
@@ -70,18 +70,17 @@ public class CashCollectionController {
     @FXML private void submitAction(){
         if(saving || loading || !currentSession())return;
         if(payment==null || payment.status()!=PaymentStatus.UNPAID){paymentError.setText("Load an Unpaid payment before collecting cash.");return;}
-        CashCollectionRequest request;
+        BigDecimal cash;
         try{
-            BigDecimal cash=enteredCash();payment.changeFor(cash);
+            cash=enteredCash();payment.changeFor(cash);
             if(!collectionConfirmed.isSelected())throw new IllegalArgumentException("Confirm that the driver collected the cash and returned any change.");
-            request=new CashCollectionRequest(cash,true);
         }catch(IllegalArgumentException error){paymentError.setText(error.getMessage());return;}
         saving=true;controls();paymentError.setText("Recording cash collection and delivery...");
-        UiTasks.run(()->delivery.completeCashDelivery(manager,order.getId(),request),result->{
+        UiTasks.run(()->delivery.completeCashDelivery(manager,order.getId(),cash,true),result->{
             saving=false;if(!currentSession()){closeAction();return;}onSaved.accept(result);closeAction();
         },error->{
             saving=false;if(!currentSession()){closeAction();return;}controls();
-            loadPayment(error instanceof OrderValidationException?error.getMessage():"Could not confirm the result. Your entry is kept; current payment status has been reloaded. Retry only if still Unpaid.");
+            loadPayment(error instanceof IllegalArgumentException?error.getMessage():"Could not confirm the result. Your entry is kept; current payment status has been reloaded. Retry only if still Unpaid.");
         });
     }
     @FXML private void closeAction(){if(!saving){dispose();ModalDialogs.close(closeButton);}}

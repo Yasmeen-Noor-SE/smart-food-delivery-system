@@ -1,6 +1,7 @@
 package com.example.smartfooddeliverysystem.presentation.util;
 
 import com.example.smartfooddeliverysystem.model.payment.Payment;
+import com.example.smartfooddeliverysystem.model.order.OrderPriceBreakdown;
 import javafx.scene.control.Label;
 import java.math.BigDecimal;
 import java.util.*;
@@ -31,5 +32,12 @@ public final class PaymentDisplay {
             }
         }
         label.setText(text);label.getStyleClass().add(style);
+    }
+    public static String adjustments(OrderPriceBreakdown p){
+        return "Delivery: "+(p.deliveryType()==com.example.smartfooddeliverysystem.model.order.Order.OrderType.EXPRESS?"Express":"Standard")
+            +"\nFood discount"+(p.promoCode()==null?"":" ("+p.promoCode()+")")+": −$"+p.foodDiscount().toPlainString()
+            +"\nFree delivery saving: −$"+p.freeDeliverySaving().toPlainString()
+            +"\nPeak surcharge: +$"+p.peakSurcharge().toPlainString()
+            +"\nExpress surcharge: +$"+p.expressSurcharge().toPlainString();
     }
 }
