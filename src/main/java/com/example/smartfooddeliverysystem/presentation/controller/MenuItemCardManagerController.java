@@ -3,7 +3,7 @@ package com.example.smartfooddeliverysystem.presentation.controller;
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.UserSession;
-import com.example.smartfooddeliverysystem.presentation.util.MenuDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.ViewSupport;
 import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import com.example.smartfooddeliverysystem.service.MenuService;
@@ -39,36 +39,36 @@ public class MenuItemCardManagerController {
         this.item = item;
         this.menuService = service;
         this.listener = listener;
-        manager = UserSession.getCurrentUser();
+        manager = UserSession.getInstance().getCurrentUser();
         itemName.setText(item.getName());
         itemName.setTooltip(new Tooltip(item.getName()));
         itemDesc.setText(item.getDescription() == null ? "" : item.getDescription());
         itemDesc.setTooltip(new Tooltip(itemDesc.getText()));
         itemPrice.setText("$" + item.getPrice().setScale(2, RoundingMode.HALF_UP).toPlainString());
-        MenuDisplay.availability(availableToggle, item.isAvailable());
-        MenuDisplay.image(itemImage, imagePlaceholder, item.getImageUrl());
+        ViewSupport.availability(availableToggle, item.isAvailable());
+        ViewSupport.image(itemImage, imagePlaceholder, item.getImageUrl());
     }
 
     private boolean currentSession() {
-        try { return UserSession.getCurrentUser() == manager; }
+        try { return UserSession.getInstance().getCurrentUser() == manager; }
         catch (IllegalStateException error) { return false; }
     }
 
     @FXML private void availableToggleAction() {
         if (busy || !currentSession()) return;
         boolean next = !item.isAvailable();
-        MenuDisplay.availability(availableToggle, item.isAvailable());
+        ViewSupport.availability(availableToggle, item.isAvailable());
         setBusy(true);
-        UiTasks.run(() -> { menuService.setItemAvailability(item.getId(), next); return next; }, value -> {
+        UiTasks.run(() -> { menuService.setItemAvailability(manager, item.getId(), next); return next; }, value -> {
             if (!currentSession()) return;
             item = new MenuItem(item.getId(), item.getRestaurantId(), item.getName(), item.getDescription(), item.getPrice(),
                     item.getImageUrl(), value, item.isActive(), item.getCreatedAt());
-            MenuDisplay.availability(availableToggle, value);
+            ViewSupport.availability(availableToggle, value);
             setBusy(false);
             listener.onAvailabilityChanged(item);
         }, error -> {
             if (!currentSession()) return;
-            MenuDisplay.availability(availableToggle, item.isAvailable());
+            ViewSupport.availability(availableToggle, item.isAvailable());
             setBusy(false);
             listener.onFailure("Could not update item availability. Please refresh before trying again.");
         });
@@ -82,7 +82,7 @@ public class MenuItemCardManagerController {
         if (busy || confirming || !currentSession()) return;
         confirming = true;
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/RemoveMenuItemDialog.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/MenuConfirmationDialog.fxml"));
             Parent content = loader.load();
             ((Label)loader.getNamespace().get("subjectLabel")).setText(item.getName());
             loader.<ConfirmationDialogController>getController().initializeData("Remove this menu item?",
@@ -96,7 +96,7 @@ public class MenuItemCardManagerController {
     private void remove() {
         if (busy || !currentSession()) return;
         setBusy(true);
-        UiTasks.run(() -> { menuService.deleteMenuItem(item.getId()); return true; }, saved -> {
+        UiTasks.run(() -> { menuService.deleteMenuItem(manager, item.getId()); return true; }, saved -> {
             if (!currentSession()) return;
             setBusy(false);
             listener.onItemRemoved(item);

@@ -1,4 +1,5 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import java.io.UncheckedIOException;
 
 import com.example.smartfooddeliverysystem.presentation.SceneManager;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
@@ -36,9 +37,9 @@ public class SignUpController {
     private final BooleanProperty locationSelected = new SimpleBooleanProperty(false);
     private final BooleanProperty proofSelected = new SimpleBooleanProperty(false);
     private final BooleanProperty busy = new SimpleBooleanProperty(false);
-    private RestaurantOnboardingService onboardingService = new RestaurantOnboardingService(new RestaurantRepositoryPostgres(),new UserRepositoryPostgres());
-    private FileStorageService fileStorageService = new SupabaseFileStorageService();
-    private AuthService authService = new AuthService(new UserRepositoryPostgres());
+    private RestaurantService onboardingService = new RestaurantService(new RestaurantRepository(),new UserRepository());
+    private FileStorageService fileStorageService = new FileStorageService();
+    private AuthService authService = new AuthService(new UserRepository());
     private JavaBridge javaBridge;
     private boolean active = true;
     private final javafx.animation.PauseTransition mapTimeout = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(12));
@@ -68,9 +69,9 @@ public class SignUpController {
         label.textProperty().bind(Bindings.createStringBinding(() -> {
             if(!confirmation.getText().isEmpty() && mismatch.get()) return "The passwords do not match.";
             try {
-                if(!email.getText().isBlank())AccountValidation.email(email.getText());
-                if(!phone.getText().isBlank())AccountValidation.phone(phone.getText());
-                if(!password.getText().isEmpty())AccountValidation.password(password.getText());
+                if(!email.getText().isBlank())AuthService.validateEmail(email.getText());
+                if(!phone.getText().isBlank())AuthService.validatePhone(phone.getText());
+                if(!password.getText().isEmpty())AuthService.validatePassword(password.getText());
                 return "";
             } catch(IllegalArgumentException error) { return error.getMessage(); }
         },mismatch,confirmation.textProperty(),email.textProperty(),phone.textProperty(),password.textProperty()));
@@ -126,24 +127,24 @@ public class SignUpController {
         String first=managerFirstName.getText(),last=managerLastName.getText();
         String email=managerEmail.getText(),password=managerPassword.getText(),phone=managerPhone.getText();
         String name=restName.getText(),street=restStreet.getText(),city=restCity.getText();
-        try { AccountValidation.required(first,"First name");AccountValidation.required(last,"Last name");AccountValidation.account(email,password,first.trim()+" "+last.trim(),phone); }
+        try { AuthService.validateRequiredText(first,"First name");AuthService.validateRequiredText(last,"Last name");AuthService.validateAccount(email,password,first.trim()+" "+last.trim(),phone); }
         catch(IllegalArgumentException error){showAlert(Alert.AlertType.ERROR,"Application Failed",error.getMessage());return;}
         String fullName=first.trim()+" "+last.trim();double latitude=selectedLatitude,longitude=selectedLongitude;File proof=selectedProofFile;
         busy.set(true);
-        UiTasks.run(() -> new ManagerApplicationService(onboardingService,fileStorageService).apply(AccountValidation.email(email),password,fullName,phone.trim(),name.trim(),street.trim(),city.trim(),latitude,longitude,proof),saved -> {
+        UiTasks.run(() -> onboardingService.apply(AuthService.validateEmail(email),password,fullName,phone.trim(),name.trim(),street.trim(),city.trim(),latitude,longitude,proof,fileStorageService),saved -> {
             if(!current())return;busy.set(false);
             showAlert(Alert.AlertType.INFORMATION,"Application Submitted","Your restaurant application has been submitted and is awaiting admin review.");
             if(current())navigate("Login");
         },error -> {
             if(!current())return;busy.set(false);
-            showAlert(Alert.AlertType.ERROR,error instanceof StorageException?"Upload Failed":"Application Failed",friendly(error,"Could not submit your application. Your entries have been kept; please retry."));
+            showAlert(Alert.AlertType.ERROR,error instanceof UncheckedIOException?"Upload Failed":"Application Failed",friendly(error,"Could not submit your application. Your entries have been kept; please retry."));
         });
     }
     @FXML void signUpAction(ActionEvent event) {
         if(busy.get() || !active || signUp.isDisabled())return;
         String first=customerFirstName.getText(),last=customerLastName.getText();
         String email=customerEmail.getText(),password=customerPassword.getText(),phone=customerPhone.getText();
-        try { AccountValidation.required(first,"First name");AccountValidation.required(last,"Last name");AccountValidation.account(email,password,first.trim()+" "+last.trim(),phone); }
+        try { AuthService.validateRequiredText(first,"First name");AuthService.validateRequiredText(last,"Last name");AuthService.validateAccount(email,password,first.trim()+" "+last.trim(),phone); }
         catch(IllegalArgumentException error){showAlert(Alert.AlertType.ERROR,"Registration Failed",error.getMessage());return;}
         busy.set(true);
         UiTasks.run(() -> authService.signUpCustomer(email,password,first.trim()+" "+last.trim(),phone,""),saved -> {
@@ -152,7 +153,7 @@ public class SignUpController {
             if(current())navigate("Login");
         },error -> {if(!current())return;busy.set(false);showAlert(Alert.AlertType.ERROR,"Registration Failed",friendly(error,"Could not create your account. Your entries have been kept; please retry."));});
     }
-    private String friendly(Throwable error,String fallback) { return error instanceof AuthenticationException || error instanceof IllegalArgumentException || error instanceof StorageException?error.getMessage():fallback; }
+    private String friendly(Throwable error,String fallback) { return error instanceof SecurityException || error instanceof IllegalArgumentException || error instanceof UncheckedIOException?error.getMessage():fallback; }
     private boolean current() { return active && signUpPage.getScene()!=null && signUpPage.getScene().getWindow()!=null && signUpPage.getScene().getWindow().isShowing(); }
     @FXML void loginAction(ActionEvent event) { if(!busy.get()){active=false;navigate("Login");} }
     @FXML void customerPolicyAction(ActionEvent event) { }
@@ -164,12 +165,12 @@ public class SignUpController {
         File file=chooser.showOpenDialog(uploadProof.getScene().getWindow());
         if(file==null)return;
         busy.set(true);proofInfo.setText("Checking document…");
-        UiTasks.run(() -> {ProofFiles.validate(file);return file;},valid -> {
+        UiTasks.run(() -> {RestaurantService.validateProof(file);return file;},valid -> {
             if(!current())return;busy.set(false);selectedProofFile=valid;proofSelected.set(true);proofInfo.setText(valid.getName());
         },error -> {if(!current())return;busy.set(false);proofInfo.setText(selectedProofFile==null?"No document selected":selectedProofFile.getName());showAlert(Alert.AlertType.ERROR,"Invalid Document",friendly(error,"Could not read this document."));});
     }
-    protected void navigate(String view) { SceneManager.loadView(view); }
+    protected void navigate(String view) { SceneManager.getInstance().loadView(view); }
     protected void showAlert(Alert.AlertType type,String title,String content) {
-        com.example.smartfooddeliverysystem.presentation.util.AuthenticationDialogs.show(signUpPage,type,title,content);
+        com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.feedback(signUpPage,type,title,content);
     }
 }

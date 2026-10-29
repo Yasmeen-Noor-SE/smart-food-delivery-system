@@ -1,7 +1,8 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import com.example.smartfooddeliverysystem.model.driver.Driver.VehicleType;
+import com.example.smartfooddeliverysystem.model.driver.Driver.DriverStatus;
 
 import com.example.smartfooddeliverysystem.model.driver.*;
-import com.example.smartfooddeliverysystem.presentation.util.ToggleStyles;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import java.util.function.BiConsumer;
@@ -44,7 +45,7 @@ public class DriverCardController {
         driverLocation.setText(String.format(java.util.Locale.ROOT, "Current: %.6f, %.6f\nBase: %.6f, %.6f", driver.getLatitude(), driver.getLongitude(), driver.getBaseLatitude(), driver.getBaseLongitude()));
         driverVehicle.setText(driver.getVehicleType().getDisplayName());
         driverSpeed.setText(String.format(java.util.Locale.ROOT, "%.1f km/h", driver.getAverageSpeedKmh()));
-        ToggleStyles.applyDriverStatus(statusToggle, driver.getStatus());
+        applyDriverStatus(driver.getStatus());
         boolean busy = driver.getStatus() == DriverStatus.BUSY;
         boolean ev=driver.getVehicleType()==VehicleType.ELECTRIC_VEHICLE;
         rangePanel.setVisible(ev);rangePanel.setManaged(ev);rangeButton.setVisible(ev);rangeButton.setManaged(ev);rangeButton.setDisable(busy);
@@ -57,10 +58,21 @@ public class DriverCardController {
     }
     @FXML private void statusAction() {
         DriverStatus next = driver.getStatus() == DriverStatus.AVAILABLE ? DriverStatus.OFFLINE : DriverStatus.AVAILABLE;
-        ToggleStyles.applyDriverStatus(statusToggle, driver.getStatus());
+        applyDriverStatus(driver.getStatus());
         onStatusChange.accept(driver, next);
     }
     @FXML private void rangeAction(){if(onRange!=null)onRange.accept(driver);}
     @FXML private void editAction() { onEdit.accept(driver); }
     @FXML private void removeAction() { onRemove.accept(driver); }
+    private void applyDriverStatus(DriverStatus status) {
+        if (!statusToggle.getStyleClass().contains("driver-status")) statusToggle.getStyleClass().add("driver-status");
+        statusToggle.setText(status.name());
+        statusToggle.setSelected(status == DriverStatus.AVAILABLE);
+        statusToggle.setDisable(status == DriverStatus.BUSY);
+        for (DriverStatus value
+                : DriverStatus.values()) {
+            statusToggle.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass(
+                    value.name().toLowerCase(java.util.Locale.ROOT)), value == status);
+        }
+    }
 }

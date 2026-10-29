@@ -1,8 +1,9 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import com.example.smartfooddeliverysystem.model.payment.Payment.PaymentStatus;
 
 import com.example.smartfooddeliverysystem.model.order.Order;
 import com.example.smartfooddeliverysystem.model.order.OrderItem;
-import com.example.smartfooddeliverysystem.model.order.OrderStatus;
+import com.example.smartfooddeliverysystem.model.order.Order.OrderStatus;
 import com.example.smartfooddeliverysystem.model.payment.*;
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.user.User;
@@ -10,17 +11,17 @@ import com.example.smartfooddeliverysystem.presentation.util.*;
 import com.example.smartfooddeliverysystem.repository.*;
 import com.example.smartfooddeliverysystem.service.ApplicationTime;
 import com.example.smartfooddeliverysystem.service.OrderService;
-import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
 import javafx.animation.*;
 import javafx.fxml.*;
 import javafx.scene.Parent;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
-import static com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay.shown;
+import static com.example.smartfooddeliverysystem.presentation.util.ViewSupport.shown;
 
 public class CustomerOrdersController {
     private enum Filter {
@@ -42,7 +43,7 @@ public class CustomerOrdersController {
     private final Map<Filter,ToggleButton> filterButtons=new EnumMap<>(Filter.class);
     private final Map<Long,Parent> cards=new HashMap<>();
     private final Timeline refreshTimer=new Timeline(new KeyFrame(Duration.seconds(15),event->{if(ordersPage.getScene()!=null&&ordersPage.getScene().getWindow()!=null&&ordersPage.getScene().getWindow().isShowing())loadOrders(true);}));
-    private RestaurantRepository restaurants=new RestaurantRepositoryPostgres();
+    private RestaurantRepository restaurants=new RestaurantRepository();
     private OrderService orderService;
     private com.example.smartfooddeliverysystem.service.PaymentService paymentService;
     private ApplicationTime time=ApplicationTime.system();
@@ -57,7 +58,7 @@ public class CustomerOrdersController {
     private boolean loading,cancelling,dialogOpen,loaded,loadFailed,active=true;
 
     @FXML public void initialize(){
-        customer=CustomerBrowseDisplay.user();filterButtons.put(Filter.ALL,allFilter);filterButtons.put(Filter.PENDING,pendingFilter);filterButtons.put(Filter.ACTIVE,activeFilter);filterButtons.put(Filter.PAST,pastFilter);
+        customer=ViewSupport.user();filterButtons.put(Filter.ALL,allFilter);filterButtons.put(Filter.PENDING,pendingFilter);filterButtons.put(Filter.ACTIVE,activeFilter);filterButtons.put(Filter.PAST,pastFilter);
         filterButtons.forEach((value,button)->{button.setToggleGroup(filters);button.setUserData(value);});allFilter.setSelected(true);
         paymentSummaryController.setReceiptButtonAllowed(false);
         refreshTimer.setCycleCount(Animation.INDEFINITE);
@@ -66,9 +67,9 @@ public class CustomerOrdersController {
     }
     public void setRestaurantRepository(RestaurantRepository repository){restaurants=Objects.requireNonNull(repository);}
     public void setPaymentService(com.example.smartfooddeliverysystem.service.PaymentService service){paymentService=service;}
-    public void setOrderService(OrderService service){orderService=Objects.requireNonNull(service);time=service.getTime();if(customer==null)customer=CustomerBrowseDisplay.user();loadCustomerOrders();}
+    public void setOrderService(OrderService service){orderService=Objects.requireNonNull(service);time=service.getTime();if(customer==null)customer=ViewSupport.user();loadCustomerOrders();}
     public void selectOrder(Long id){requestedOrderId=id;if(loaded&&!loading&&!cancelling)applyRequestedSelection();}
-    private boolean currentSession(){return customer!=null&&CustomerBrowseDisplay.sameSession(customer);}
+    private boolean currentSession(){return customer!=null&&ViewSupport.sameSession(customer);}
     @FXML private void refreshAction(){loadCustomerOrders();}
     public void loadCustomerOrders(){loadOrders(false);}
     private void loadOrders(boolean preserveNotice){
@@ -115,16 +116,16 @@ public class CustomerOrdersController {
     }
     private void displayOrderDetails(Order order){
         boolean changed=selected==null||!selected.getId().equals(order.getId());selected=order;shown(detailsPanel,true);shown(detailsPlaceholder,false);
-        restaurantNameLabel.setText(restaurantName(order));detailsHeaderLabel.setText("Order #"+order.getId()+" · "+CustomerOrderDisplay.type(order));CustomerOrderDisplay.status(detailsStatusLabel,order.getStatus());
-        placedLabel.setText("Placed "+new TimeDisplay(time).orderDate(order.getCreatedAt()));detailsTotalLabel.setText(CustomerBrowseDisplay.money(order.getTotalAmount()));
-        CustomerOrderDisplay.progress(order,time,progressTitle,progressMessage,progressSteps);
+        restaurantNameLabel.setText(restaurantName(order));detailsHeaderLabel.setText("Order #"+order.getId()+" · "+CustomerOrdersCardController.type(order));CustomerOrdersCardController.status(detailsStatusLabel,order.getStatus());
+        placedLabel.setText("Placed "+new TimeDisplay(time).orderDate(order.getCreatedAt()));detailsTotalLabel.setText(ViewSupport.money(order.getTotalAmount()));
+        showProgress(order);
         shown(schedulePanel,order.getScheduledFor()!=null);requestedTime.setText(new TimeDisplay(time).orderDate(order.getScheduledFor()));scheduleNote.setText("Preparation opens at "+new TimeDisplay(time).orderDate(order.getPreparationReleaseAt())+". Requested time is not a guaranteed arrival deadline.");
         paymentSummaryController.display(order,payments.values().get(order.getId()),payments.available(),time);
         detailsAddressLabel.setText(order.getDeliveryAddress()==null||order.getDeliveryAddress().isBlank()?"Delivery address unavailable":order.getDeliveryAddress());
-        detailsSubtotalLabel.setText(CustomerBrowseDisplay.money(order.getFoodSubtotal()));detailsDeliveryFeeLabel.setText(CustomerBrowseDisplay.money(order.getDeliveryFee()));detailsAdjustmentsLabel.setText(PricingDisplay.adjustments(order.getPricing()));
+        detailsSubtotalLabel.setText(ViewSupport.money(order.getFoodSubtotal()));detailsDeliveryFeeLabel.setText(ViewSupport.money(order.getDeliveryFee()));detailsAdjustmentsLabel.setText(PaymentDisplay.adjustments(order.getPricing()));
         detailsDistanceLabel.setText(order.getDeliveryDistanceKm()==null?"Delivery distance not recorded":String.format(Locale.ROOT,"%.2f km delivery distance · straight-line",order.getDeliveryDistanceKm()));
         long count=order.getItems().stream().mapToLong(OrderItem::getQuantity).sum();itemCount.setText(count+(count==1?" item":" items"));orderItemsGrid.getChildren().clear();row(0,"ITEM","QTY","AMOUNT",true);
-        int index=1;for(OrderItem item:order.getItems())row(index++,item.getItemName(),Integer.toString(item.getQuantity()),CustomerBrowseDisplay.money(item.getSubtotal()),false);
+        int index=1;for(OrderItem item:order.getItems())row(index++,item.getItemName(),Integer.toString(item.getQuantity()),ViewSupport.money(item.getSubtotal()),false);
         if(order.getItems().isEmpty())row(1,"No items recorded","","",false);
         if(changed)detailsScroll.setVvalue(0);highlight();updateActions();
     }
@@ -142,18 +143,42 @@ public class CustomerOrdersController {
         Payment payment=selectedPayment();shown(receiptButton,payment!=null&&payment.status()==PaymentStatus.PAID);receiptButton.setDisable(cancelling||dialogOpen);timelineButton.setDisable(selected==null||cancelling||dialogOpen);
     }
     private void dialog(Runnable show){if(dialogOpen||cancelling||!currentSession())return;dialogOpen=true;updateActions();try{show.run();}finally{dialogOpen=false;updateActions();}}
-    @FXML private void timelineAction(){if(selected!=null)dialog(()->OrderDialogs.timeline(timelineButton,selected,time));}
-    @FXML private void receiptAction(){Payment payment=selectedPayment();if(payment!=null&&payment.status()==PaymentStatus.PAID)dialog(()->PaymentDialogs.receipt(receiptButton,payment,time,null));}
+    @FXML private void timelineAction(){if(selected!=null)dialog(()->ModalDialogs.timeline(timelineButton,selected,time));}
+    @FXML private void receiptAction(){Payment payment=selectedPayment();if(payment!=null&&payment.status()==PaymentStatus.PAID)dialog(()->ModalDialogs.receipt(receiptButton,payment,time,null));}
     @FXML private void cancelAction(){
         if(selected==null||selected.getStatus()!=OrderStatus.PENDING||loading||cancelling)return;Order order=selected;
-        dialog(()->CustomerBrowseDialogs.confirm(cancelButton,"CancelOrderDialog","Cancel this order?","Order #"+order.getId()+" · "+restaurantName(order),"Cancel order",()->cancel(order)));
+        dialog(()->ModalDialogs.confirm(cancelButton,"CancelOrderDialog","Cancel this order?","Order #"+order.getId()+" · "+restaurantName(order),"Cancel order",()->cancel(order)));
     }
     private void cancel(Order order){
         if(cancelling||!currentSession()||order.getStatus()!=OrderStatus.PENDING)return;
         User actor=customer;long version=++revision;cancelling=true;updateActions();
         UiTasks.run(()->{orderService.cancelOrder(order.getId(),actor.getId());return true;},ignored->{
             cancelling=false;if(!valid(version))return;afterCancelId=order.getId();filter=Filter.PAST;pastFilter.setSelected(true);notice("Order cancelled.",false);loadOrders(true);
-        },error->{cancelling=false;if(!valid(version))return;notice(error instanceof OrderValidationException||error instanceof IllegalArgumentException||error instanceof IllegalStateException?error.getMessage():"Unable to cancel your order. Refresh and try again.",true);loadOrders(true);});
+        },error->{cancelling=false;if(!valid(version))return;notice(error instanceof IllegalArgumentException||error instanceof IllegalStateException?error.getMessage():"Unable to cancel your order. Refresh and try again.",true);loadOrders(true);});
     }
     private void notice(String text,boolean error){pageMessage.setText(text==null?"Unable to complete this action. Please refresh.":text);pageMessage.getStyleClass().remove("page-error");if(error)pageMessage.getStyleClass().add("page-error");}
+
+    private void showProgress(Order order){
+        progressTitle.setText(switch(order.getStatus()){
+            case PENDING->"Waiting for confirmation";case CONFIRMED->order.getScheduledFor()!=null?"Your scheduled order is confirmed":"Your order is confirmed";
+            case PREPARING->"Preparing your meal";case READY->"Your meal is ready";case OUT_FOR_DELIVERY->"Your order is on the way";
+            case DELIVERED->"Your order was delivered";case CANCELLED->"This order was cancelled";
+        });
+        progressMessage.setText(switch(order.getStatus()){
+            case PENDING->"The restaurant has not confirmed your order yet.";
+            case CONFIRMED->order.getScheduledFor()!=null&&!order.isReleased(time.now())?"The restaurant has accepted your order. Preparation opens at "+new TimeDisplay(time).orderDate(order.getPreparationReleaseAt())+".":"The restaurant has accepted your order.";
+            case PREPARING->"The restaurant is preparing your order.";case READY->"Your order is ready and waiting for driver pickup.";
+            case OUT_FOR_DELIVERY->"Your order has been handed to the driver for delivery.";case DELIVERED->"Delivery is complete. You can review the saved order details below.";
+            case CANCELLED->"No further preparation or delivery will take place for this order.";
+        });
+        progressSteps.getChildren().clear();ViewSupport.shown(progressSteps,order.getStatus()!=OrderStatus.CANCELLED);
+        if(order.getStatus()==OrderStatus.CANCELLED)return;
+        List<OrderStatus> statuses=List.of(OrderStatus.PENDING,OrderStatus.CONFIRMED,OrderStatus.PREPARING,OrderStatus.READY,OrderStatus.OUT_FOR_DELIVERY,OrderStatus.DELIVERED);
+        String[] captions={"Placed","Confirmed","Preparing","Ready","On the way","Delivered"};int current=statuses.indexOf(order.getStatus());
+        for(int i=0;i<statuses.size();i++){
+            VBox step=new VBox(7);step.setAlignment(Pos.CENTER);step.setMinWidth(0);step.setMaxWidth(Double.MAX_VALUE);step.getStyleClass().add("progress-step");HBox.setHgrow(step,Priority.ALWAYS);
+            Label dot=new Label(i<current?"✓":Integer.toString(i+1));dot.getStyleClass().add("step-circle");if(i<current)dot.getStyleClass().add("complete");if(i==current)dot.getStyleClass().add("current");
+            Label caption=new Label(captions[i]);caption.getStyleClass().add("step-label");step.getChildren().addAll(dot,caption);progressSteps.getChildren().add(step);
+        }
+    }
 }

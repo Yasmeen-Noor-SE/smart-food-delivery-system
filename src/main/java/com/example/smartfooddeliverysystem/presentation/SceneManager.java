@@ -7,20 +7,29 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-public class SceneManager {
+public final class SceneManager {
 
-    private static Stage primaryStage;
+    private static SceneManager instance;
 
-    public static void setStage(Stage stage) {
+    private SceneManager() { }
+
+    public static synchronized SceneManager getInstance() {
+        if (instance == null) instance = new SceneManager();
+        return instance;
+    }
+
+    private Stage primaryStage;
+
+    public void setStage(Stage stage) {
         primaryStage = stage;
     }
 
-    public static void logout() throws IOException {
+    public void logout() throws IOException {
         if (primaryStage == null) {
             throw new IllegalStateException("Primary stage has not been set in SceneManager.");
         }
         Parent login = FXMLLoader.load(SceneManager.class.getResource("/views/Login.fxml"));
-        UserSession.clear();
+        UserSession.getInstance().clear();
         if (primaryStage.getScene() == null) {
             primaryStage.setScene(new Scene(login));
         } else {
@@ -29,7 +38,7 @@ public class SceneManager {
         primaryStage.show();
     }
 
-    public static void loadView(String fxmlFileName) {
+    public void loadView(String fxmlFileName) {
         if (primaryStage == null) {
             throw new IllegalStateException("Primary stage has not been set in SceneManager.");
         }

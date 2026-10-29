@@ -22,7 +22,7 @@ public class managerMainController {
     @FXML private Button managerPricingNav;
     @FXML private void logoutAction() {
         try {
-            com.example.smartfooddeliverysystem.presentation.SceneManager.logout();
+            com.example.smartfooddeliverysystem.presentation.SceneManager.getInstance().logout();
         } catch (IOException error) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
                     javafx.scene.control.Alert.AlertType.ERROR,
@@ -46,7 +46,7 @@ public class managerMainController {
             FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/ManagerPromotionsPage.fxml"));
             javafx.scene.Parent page=loader.load();
             loader.<ManagerPromotionsPageController>getController().initializeData(
-                com.example.smartfooddeliverysystem.presentation.PricingServices.promotions(),com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+                com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().promotions(),com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCurrentUser());
             contentPane.setCenter(page);select(managerPricingNav);
         }catch(IOException e){throw new UncheckedIOException("Unable to open promotions",e);}
     }
@@ -57,19 +57,19 @@ public class managerMainController {
     }
 
     private void checkAccess() {
-        var manager=com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser();
+        var manager=com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCurrentUser();
         for(Button button:new Button[]{restaurantMenu,OrdersPage,managerPricingNav})button.setDisable(true);
         contentPane.setCenter(new javafx.scene.control.Label("Checking restaurant approval…"));
         com.example.smartfooddeliverysystem.presentation.util.UiTasks.run(
-            ()->new com.example.smartfooddeliverysystem.service.ManagerAccessService(new com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres()).application(manager),restaurant->{
-                try { if(com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser()!=manager || contentPane.getScene()==null || contentPane.getScene().getWindow()==null || !contentPane.getScene().getWindow().isShowing())return; }
+            ()->new com.example.smartfooddeliverysystem.service.RestaurantService(new com.example.smartfooddeliverysystem.repository.RestaurantRepository()).application(manager),restaurant->{
+                try { if(com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCurrentUser()!=manager || contentPane.getScene()==null || contentPane.getScene().getWindow()==null || !contentPane.getScene().getWindow().isShowing())return; }
                 catch(IllegalStateException error){return;}
-                if(restaurant.getStatus()!=com.example.smartfooddeliverysystem.model.restaurant.RestaurantStatus.APPROVED){
-                    com.example.smartfooddeliverysystem.presentation.SceneManager.loadView("ManagerApplicationStatus");return;
+                if(restaurant.getStatus()!=com.example.smartfooddeliverysystem.model.restaurant.Restaurant.RestaurantStatus.APPROVED){
+                    com.example.smartfooddeliverysystem.presentation.SceneManager.getInstance().loadView("ManagerApplicationStatus");return;
                 }
                 approved=true;for(Button button:new Button[]{restaurantMenu,OrdersPage,managerPricingNav})button.setDisable(false);loadMenuItems();
             },error->{
-                try { if(com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser()!=manager || contentPane.getScene()==null || contentPane.getScene().getWindow()==null || !contentPane.getScene().getWindow().isShowing())return; }
+                try { if(com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCurrentUser()!=manager || contentPane.getScene()==null || contentPane.getScene().getWindow()==null || !contentPane.getScene().getWindow().isShowing())return; }
                 catch(IllegalStateException ignored){return;}
                 javafx.scene.control.Button retry=new javafx.scene.control.Button("Could not check approval. Retry");
                 retry.setOnAction(event->checkAccess());contentPane.setCenter(retry);
@@ -100,13 +100,13 @@ public class managerMainController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/ManagerOrdersPage.fxml"));
             javafx.scene.Parent view = loader.load();
             ManagerOrdersPageController controller = loader.getController();
-            controller.setPaymentService(com.example.smartfooddeliverysystem.presentation.PaymentServices.create());
+            controller.setPaymentService(com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().payments());
             controller.initializeData(new com.example.smartfooddeliverysystem.service.OrderService(
-                    new com.example.smartfooddeliverysystem.repository.OrderRepositoryPostgres(),
-                    new com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres(),
-                    new com.example.smartfooddeliverysystem.repository.MenuItemRepositoryPostgres()),
-                    com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser(),
-                    com.example.smartfooddeliverysystem.presentation.DeliveryServices.createWorkflow());
+                    com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().orders(),
+                    new com.example.smartfooddeliverysystem.repository.RestaurantRepository(),
+                    new com.example.smartfooddeliverysystem.repository.MenuItemRepository()),
+                    com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCurrentUser(),
+                    com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().delivery());
             contentPane.setCenter(view);
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load orders", e);

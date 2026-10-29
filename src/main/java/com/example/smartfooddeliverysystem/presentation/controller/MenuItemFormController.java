@@ -1,9 +1,10 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import java.io.UncheckedIOException;
 
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.UserSession;
-import com.example.smartfooddeliverysystem.presentation.util.MenuDisplay;
+import com.example.smartfooddeliverysystem.presentation.util.ViewSupport;
 import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import com.example.smartfooddeliverysystem.service.MenuService;
@@ -47,7 +48,7 @@ public class MenuItemFormController {
         this.restaurantId = restaurantId;
         this.original = item;
         this.onSaved = onSaved;
-        manager = UserSession.getCurrentUser();
+        manager = UserSession.getInstance().getCurrentUser();
         formTitle.setText(item == null ? "Add menu item" : "Edit menu item");
         saveBtn.setText(item == null ? "Add item" : "Save changes");
         if (item != null) {
@@ -55,7 +56,7 @@ public class MenuItemFormController {
             itemDesc.setText(item.getDescription() == null ? "" : item.getDescription());
             itemPrice.setText(item.getPrice().toPlainString());
             availableToggle.setSelected(item.isAvailable());
-            MenuDisplay.image(photoPreview, photoPlaceholder, item.getImageUrl());
+            ViewSupport.image(photoPreview, photoPlaceholder, item.getImageUrl());
             if (item.getImageUrl() != null && !item.getImageUrl().isBlank()) {
                 uploadImageBtn.setText("Change photo");
                 photoFilename.setText("Current photo is kept unless replaced.");
@@ -70,14 +71,14 @@ public class MenuItemFormController {
     public void dispose() { closed = true; imageRevision++; }
 
     private boolean currentSession() {
-        try { return !closed && UserSession.getCurrentUser() == manager; }
+        try { return !closed && UserSession.getInstance().getCurrentUser() == manager; }
         catch (IllegalStateException error) { return false; }
     }
 
     @FXML private void availableToggleAction() { updateAvailability(); }
 
     private void updateAvailability() {
-        MenuDisplay.availability(availableToggle, availableToggle.isSelected());
+        ViewSupport.availability(availableToggle, availableToggle.isSelected());
         availabilityMessage.setText(availableToggle.isSelected()
                 ? "Customers can order this item when the restaurant is open."
                 : "This item is shown as unavailable to customers.");
@@ -143,8 +144,8 @@ public class MenuItemFormController {
         controls();
         feedback("Saving menu item…", false);
         UiTasks.run(() -> {
-            if (original == null) menuService.addMenuItem(restaurantId, name, description, price, image, available);
-            else menuService.updateMenuItem(original.getId(), name, description, price, image, available);
+            if (original == null) menuService.addMenuItem(manager, restaurantId, name, description, price, image, available);
+            else menuService.updateMenuItem(manager, original.getId(), name, description, price, image, available);
             return true;
         }, saved -> {
             saving = false;
@@ -163,7 +164,7 @@ public class MenuItemFormController {
                 ModalDialogs.close(saveBtn);
                 return;
             }
-            feedback(error instanceof IllegalArgumentException || error instanceof com.example.smartfooddeliverysystem.repository.storage.StorageException ? error.getMessage()
+            feedback(error instanceof IllegalArgumentException || error instanceof UncheckedIOException ? error.getMessage()
                     : "Could not save the menu item. Your entries and selected photo have been kept. Please try again.", true);
             controls();
         });

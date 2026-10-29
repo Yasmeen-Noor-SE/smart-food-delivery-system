@@ -4,6 +4,12 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 public class Restaurant {
+    public enum RestaurantStatus {
+        PENDING,
+        APPROVED,
+        REJECTED
+    }
+
 
     private Long id;
     private Long managerId;

@@ -9,9 +9,11 @@ public class ConfirmationDialogController {
     @FXML private Label dialogTitle,dialogMessage;
     @FXML private Button submitButton;
     private Runnable confirmed=()->{};
+    private boolean accepted;
     public void initializeData(String title,String message,String action,Runnable confirmed) {
-        dialogTitle.setText(title);dialogMessage.setText(message);submitButton.setText(action);this.confirmed=confirmed;
+        accepted=false;dialogTitle.setText(title);dialogMessage.setText(message);submitButton.setText(action);this.confirmed=confirmed;
     }
+    public boolean isConfirmed() { return accepted; }
     @FXML private void closeAction(){ModalDialogs.close(submitButton);}
-    @FXML private void submitAction(){closeAction();confirmed.run();}
+    @FXML private void submitAction(){accepted=true;closeAction();confirmed.run();}
 }

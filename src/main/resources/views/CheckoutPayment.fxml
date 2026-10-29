@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CheckoutPaymentController" spacing="8" styleClass="payment-panel">
-    <Label text="PAYMENT METHOD" styleClass="eyebrow" wrapText="true"/>
-    <Label text="Cash on delivery" styleClass="section-title" wrapText="true"/>
-    <Label text="Nothing is collected now. The final cash amount appears after your delivery price is calculated." fx:id="checkoutPaymentLabel" styleClass="hint" wrapText="true"/>
-</VBox>

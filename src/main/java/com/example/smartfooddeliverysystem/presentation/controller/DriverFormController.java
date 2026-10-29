@@ -1,9 +1,10 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import com.example.smartfooddeliverysystem.model.driver.Driver.VehicleType;
+import com.example.smartfooddeliverysystem.model.driver.Driver.DriverStatus;
 
 import com.example.smartfooddeliverysystem.model.driver.*;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.service.dto.DriverDetailsRequest;
-import com.example.smartfooddeliverysystem.service.exception.DriverValidationException;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -22,7 +23,7 @@ public class DriverFormController {
     @FXML private TextField averageSpeedField;
     @FXML private ChoiceBox<VehicleType> vehicleTypeChoice;
     @FXML private Label validationLabel;
-    private com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery;
+    private com.example.smartfooddeliverysystem.service.DeliveryService delivery;
     private User admin;
     private Driver original;
     private Runnable onSaved;
@@ -59,7 +60,7 @@ public class DriverFormController {
             com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.create(saveButton,content,"Driver base location",()->false).showAndWait();
         }catch(java.io.IOException e){validationLabel.setText("Unable to open the location picker.");}
     }
-    public void initializeData(com.example.smartfooddeliverysystem.service.DeliveryWorkflowService service, User admin, Driver driver, Runnable onSaved) {
+    public void initializeData(com.example.smartfooddeliverysystem.service.DeliveryService service, User admin, Driver driver, Runnable onSaved) {
         this.delivery = service;
         this.admin = admin;
         this.original = driver;
@@ -105,7 +106,7 @@ public class DriverFormController {
                     onSaved.run();
                 }, error -> {
                     setSaving(false);
-                    validationLabel.setText(error instanceof DriverValidationException ? error.getMessage()
+                    validationLabel.setText(error instanceof IllegalArgumentException ? error.getMessage()
                             : "Unable to save the driver. Your entries have been kept. Please try again.");
                 });
     }

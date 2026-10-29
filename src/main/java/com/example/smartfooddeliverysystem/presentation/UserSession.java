@@ -1,33 +1,44 @@
 package com.example.smartfooddeliverysystem.presentation;
+import com.example.smartfooddeliverysystem.model.Cart;
 
 import com.example.smartfooddeliverysystem.model.user.User;
-import com.example.smartfooddeliverysystem.service.CartService;
+
 
 public final class UserSession {
 
-    private static User currentUser;
+    private static UserSession instance;
+    private volatile User currentUser;
+    private final Cart cart = new Cart();
 
-    private UserSession() {
+    public Cart getCart() {
+        return cart;
     }
 
-    public static void setCurrentUser(User user) {
-        // clear active cart when a new user logs in to prevent cart contamination
+    private UserSession() { }
+
+    public static synchronized UserSession getInstance() {
+        if (instance == null) instance = new UserSession();
+        return instance;
+    }
+
+    public void setCurrentUser(User user) {
+        
         if (currentUser != null && !currentUser.equals(user)) {
-            CartService.getInstance().clearCart();
+            cart.clear();
         }
         currentUser = user;
     }
 
-    public static User getCurrentUser() {
+    public User getCurrentUser() {
         if (currentUser == null) {
             throw new IllegalStateException("No user is logged in");
         }
         return currentUser;
     }
 
-    public static void clear() {
+    public void clear() {
 
         currentUser = null;
-        CartService.getInstance().clearCart();
+        cart.clear();
     }
 }

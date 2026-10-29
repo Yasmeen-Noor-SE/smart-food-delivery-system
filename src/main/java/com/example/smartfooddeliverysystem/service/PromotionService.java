@@ -1,8 +1,8 @@
 package com.example.smartfooddeliverysystem.service;
+import com.example.smartfooddeliverysystem.model.user.User.Role;
 import com.example.smartfooddeliverysystem.model.promotion.Promotion;
 import com.example.smartfooddeliverysystem.model.user.*;
 import com.example.smartfooddeliverysystem.repository.*;
-import com.example.smartfooddeliverysystem.service.exception.OrderValidationException;
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -16,7 +16,7 @@ public final class PromotionService {
     public Long restaurantId(User manager) {
         if(manager==null || manager.getId()==null || !manager.isActive() || manager.getRole()!=Role.MANAGER)
             throw new IllegalArgumentException("An active restaurant manager is required");
-        return new ManagerAccessService(restaurants).approved(manager).getId();
+        return new RestaurantService(restaurants).approved(manager).getId();
     }
     public List<Promotion> list(User manager){return promotions.findByRestaurant(restaurantId(manager));}
     public Promotion save(User manager,Promotion promotion) {
@@ -30,11 +30,11 @@ public final class PromotionService {
         return promotions.save(new Promotion(p.id(),p.restaurantId(),p.code(),p.percentage(),p.minimumSubtotal(),p.maximumDiscount(),p.expiresOn(),active,p.version()),manager.getId());
     }
     public Promotion redeem(String code,Long restaurantId,BigDecimal subtotal) {
-        Promotion p=promotions.findByCode(Promotion.normalize(code)).orElseThrow(()->new OrderValidationException("Promo code was not found"));
-        if(!p.restaurantId().equals(restaurantId))throw new OrderValidationException("This code belongs to another restaurant");
-        if(!p.active())throw new OrderValidationException("This promo code is inactive");
-        if(p.expiresOn().isBefore(time.today()))throw new OrderValidationException("This promo code has expired");
-        if(subtotal.compareTo(p.minimumSubtotal())<0)throw new OrderValidationException("This code requires a food subtotal of $"+p.minimumSubtotal().toPlainString());
+        Promotion p=promotions.findByCode(Promotion.normalize(code)).orElseThrow(()->new IllegalArgumentException("Promo code was not found"));
+        if(!p.restaurantId().equals(restaurantId))throw new IllegalArgumentException("This code belongs to another restaurant");
+        if(!p.active())throw new IllegalArgumentException("This promo code is inactive");
+        if(p.expiresOn().isBefore(time.today()))throw new IllegalArgumentException("This promo code has expired");
+        if(subtotal.compareTo(p.minimumSubtotal())<0)throw new IllegalArgumentException("This code requires a food subtotal of $"+p.minimumSubtotal().toPlainString());
         return p;
     }
     public java.time.LocalDate today(){return time.today();}

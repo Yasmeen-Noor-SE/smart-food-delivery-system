@@ -1,10 +1,10 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
 
-import com.example.smartfooddeliverysystem.model.restaurant.RestaurantStatus;
+import com.example.smartfooddeliverysystem.model.restaurant.Restaurant.RestaurantStatus;
 import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.*;
 import com.example.smartfooddeliverysystem.presentation.util.*;
-import com.example.smartfooddeliverysystem.repository.RestaurantRepositoryPostgres;
+import com.example.smartfooddeliverysystem.repository.RestaurantRepository;
 import com.example.smartfooddeliverysystem.service.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -12,20 +12,20 @@ import javafx.scene.control.*;
 public class ManagerApplicationStatusController {
     @FXML private Label statusTitle,restaurantName,submittedLabel,statusMessage,errorLabel;
     @FXML private Button refreshButton;
-    private final ManagerAccessService access;
+    private final RestaurantService access;
     private User manager;
     private boolean loading,active=true;
     private long revision;
-    public ManagerApplicationStatusController() { this(new ManagerAccessService(new RestaurantRepositoryPostgres())); }
-    public ManagerApplicationStatusController(ManagerAccessService access) { this.access=access; }
+    public ManagerApplicationStatusController() { this(new RestaurantService(new RestaurantRepository())); }
+    public ManagerApplicationStatusController(RestaurantService access) { this.access=access; }
     @FXML public void initialize() {
-        manager=UserSession.getCurrentUser();
+        manager=UserSession.getInstance().getCurrentUser();
         refreshButton.sceneProperty().addListener((o,previous,scene)->{if(previous!=null && scene==null){active=false;revision++;}});
         errorLabel.managedProperty().bind(errorLabel.textProperty().isNotEmpty());errorLabel.visibleProperty().bind(errorLabel.managedProperty());
         refreshAction();
     }
     private boolean current(long request) {
-        try { return active && request==revision && UserSession.getCurrentUser()==manager && refreshButton.getScene()!=null && refreshButton.getScene().getWindow()!=null && refreshButton.getScene().getWindow().isShowing(); }
+        try { return active && request==revision && UserSession.getInstance().getCurrentUser()==manager && refreshButton.getScene()!=null && refreshButton.getScene().getWindow()!=null && refreshButton.getScene().getWindow().isShowing(); }
         catch(IllegalStateException error){return false;}
     }
     @FXML private void refreshAction() {
@@ -49,8 +49,8 @@ public class ManagerApplicationStatusController {
         },error->{if(!current(request))return;loading=false;refreshButton.setDisable(false);statusTitle.setText("Application status unavailable");errorLabel.setText("Could not load your application. Check your connection and use Refresh status to retry.");});
     }
     @FXML private void logoutAction() {
-        try { SceneManager.logout();active=false;revision++; }
+        try { SceneManager.getInstance().logout();active=false;revision++; }
         catch(java.io.IOException error){errorLabel.setText("Could not open the login screen. Please retry logging out.");}
     }
-    protected void navigate(String view) { SceneManager.loadView(view); }
+    protected void navigate(String view) { SceneManager.getInstance().loadView(view); }
 }

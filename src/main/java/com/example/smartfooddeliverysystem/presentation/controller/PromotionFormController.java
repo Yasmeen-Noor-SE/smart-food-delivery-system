@@ -16,7 +16,7 @@ public class PromotionFormController {
     @FXML private DatePicker expiryDatePicker;
     @FXML private CheckBox activeCheckBox;
     @FXML private Button closeButton,cancelButton,submitButton;
-    @FXML private Label formStatusLabel,offerTitleLabel,offerDetailsLabel;
+    @FXML private Label formStatusLabel,offerTitleLabel,offerDetailsLabel,formTitleLabel;
     @FXML private VBox formFields;
     private PromotionService service;private User actor;private Long restaurantId;private Promotion original;
     private Runnable close,onSaved;private boolean busy;
@@ -32,6 +32,8 @@ public class PromotionFormController {
     }
     public void initializeData(PromotionService service,User actor,Long restaurantId,Promotion original,Runnable close,Runnable onSaved){
         this.service=service;this.actor=actor;this.restaurantId=restaurantId;this.original=original;this.close=close;this.onSaved=onSaved;
+        formTitleLabel.setText(original==null?"Create promo code":"Edit promo code");
+        submitButton.setText(original==null?"Create code":"Save changes");
         expiryDatePicker.setDayCellFactory(p->new DateCell(){@Override public void updateItem(LocalDate day,boolean empty){super.updateItem(day,empty);setDisable(empty || day.isBefore(service.today()));}});
         if(original==null){codeField.clear();percentageField.clear();minimumSubtotalField.setText("0.00");maximumDiscountField.clear();expiryDatePicker.setValue(service.today().plusDays(30));activeCheckBox.setSelected(true);}
         else {codeField.setText(original.code());percentageField.setText(original.percentage().toPlainString());minimumSubtotalField.setText(original.minimumSubtotal().toPlainString());maximumDiscountField.setText(original.maximumDiscount()==null?"":original.maximumDiscount().toPlainString());expiryDatePicker.setValue(original.expiresOn());activeCheckBox.setSelected(original.active());}

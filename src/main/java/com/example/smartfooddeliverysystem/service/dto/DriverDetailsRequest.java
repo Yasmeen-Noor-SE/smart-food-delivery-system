@@ -1,4 +1,6 @@
 package com.example.smartfooddeliverysystem.service.dto;
+import com.example.smartfooddeliverysystem.model.driver.Driver.VehicleType;
+import com.example.smartfooddeliverysystem.model.driver.Driver.DriverStatus;
 import com.example.smartfooddeliverysystem.model.driver.*;
 
 public record DriverDetailsRequest(String fullName, String phoneNumber, double latitude,

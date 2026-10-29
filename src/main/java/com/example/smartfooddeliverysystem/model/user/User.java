@@ -3,6 +3,12 @@ package com.example.smartfooddeliverysystem.model.user;
 import java.time.Instant;
 
 public class User {
+    public enum Role {
+        CUSTOMER,
+        MANAGER,
+        ADMIN
+    }
+
 
     private Long id;
     private String email;

@@ -1,9 +1,9 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import com.example.smartfooddeliverysystem.model.driver.Driver.DriverStatus;
 
 import com.example.smartfooddeliverysystem.model.driver.*;
 import com.example.smartfooddeliverysystem.model.user.User;
-import com.example.smartfooddeliverysystem.service.DriverService;
-import com.example.smartfooddeliverysystem.service.exception.DriverValidationException;
+import com.example.smartfooddeliverysystem.service.DeliveryService;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import javafx.animation.PauseTransition;
 import javafx.util.Duration;
@@ -24,9 +24,8 @@ public class DriverAdminPageController {
     @FXML private Label resultsLabel;
     private final PauseTransition searchDelay = new PauseTransition(Duration.millis(300));
     @FXML private Button refreshDriversButton;
-    private com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery;
+    private com.example.smartfooddeliverysystem.service.DeliveryService delivery;
 
-    private DriverService driverService;
     private User admin;
     private long searchRevision;
     private boolean mutating;
@@ -46,19 +45,18 @@ public class DriverAdminPageController {
             searchDelay.playFromStart();
         });
     }
-    public void initializeData(DriverService service, User admin, com.example.smartfooddeliverysystem.service.DeliveryWorkflowService delivery) {
-        this.driverService = service;
+    public void initializeData(DeliveryService delivery, User admin) {
         this.admin = admin;
         this.delivery = delivery;
         loadDrivers();
     }
     private void showWarning(String warning) { if(warning!=null) showError(warning); }
     private void loadDrivers() {
-        if (driverService == null || mutating) return;
+        if (delivery == null || mutating) return;
         long revision = ++searchRevision;
         String query = searchField.getText();
         resultsLabel.setText("Loading drivers...");
-        UiTasks.run(() -> driverService.searchDrivers(admin, query), drivers -> {
+        UiTasks.run(() -> delivery.searchDrivers(admin, query), drivers -> {
             if (revision != searchRevision) return;
             try {
                 List<Parent> cards = new ArrayList<>();
@@ -91,7 +89,7 @@ public class DriverAdminPageController {
             ((Label)loader.getNamespace().get("driverNameLabel")).setText(driver.getFullName());
             loader.<ConfirmationDialogController>getController().initializeData("Deactivate this driver?",
                     "Past deliveries are kept. Busy drivers cannot be deactivated.", "Deactivate driver", () ->
-                    mutate(() -> { driverService.deactivateDriver(admin,driver.getId(),driver.getVersion()); return null; }, ignored -> loadDrivers()));
+                    mutate(() -> { delivery.deactivateDriver(admin,driver.getId(),driver.getVersion()); return null; }, ignored -> loadDrivers()));
             com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.create(searchField,form,"Deactivate driver",() -> false).showAndWait();
         } catch (IOException error) { showError("Unable to open the deactivation confirmation."); }
     }
@@ -99,12 +97,12 @@ public class DriverAdminPageController {
         try{
             FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/DriverRangeDialog.fxml"));Parent form=loader.load();
             DriverRangeController controller=loader.getController();
-            controller.initializeData(driverService,admin,driver,this::loadDrivers);
+            controller.initializeData(delivery,admin,driver,this::loadDrivers);
             com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.create(searchField,form,"Update EV range",controller::isBusy).showAndWait();
         }catch(IOException e){showError("Unable to open the range form.");}
     }
     private void editDriver(Driver driver) {
-        mutate(() -> driverService.getDriver(admin, driver.getId()), current -> {
+        mutate(() -> delivery.getDriver(admin, driver.getId()), current -> {
             if (current.getStatus() == DriverStatus.BUSY) {
                 showError("This driver is now busy and cannot be edited.");
                 loadDrivers();
@@ -139,7 +137,7 @@ public class DriverAdminPageController {
         refreshDriversButton.setDisable(false);
     }
     private String message(Throwable error) {
-        return error instanceof DriverValidationException ? error.getMessage() : "Unable to access drivers. Please try again.";
+        return error instanceof IllegalArgumentException ? error.getMessage() : "Unable to access drivers. Please try again.";
     }
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING, message, ButtonType.OK);

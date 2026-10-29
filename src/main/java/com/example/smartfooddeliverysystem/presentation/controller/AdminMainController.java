@@ -22,7 +22,7 @@ public class AdminMainController {
     @FXML private Button settingsNav;
     @FXML private void logoutAction() {
         try {
-            com.example.smartfooddeliverysystem.presentation.SceneManager.logout();
+            com.example.smartfooddeliverysystem.presentation.SceneManager.getInstance().logout();
         } catch (IOException error) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
                     javafx.scene.control.Alert.AlertType.ERROR,
@@ -43,9 +43,9 @@ public class AdminMainController {
             FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/AdminSettingsPage.fxml"));
             javafx.scene.Parent page=loader.load();
             loader.<AdminSettingsPageController>getController().initializeData(
-                com.example.smartfooddeliverysystem.presentation.PricingServices.fulfillment(),
-                com.example.smartfooddeliverysystem.presentation.DeliveryServices.createWorkflow(),
-                com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+                com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().settings(),
+                com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().delivery(),
+                com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCurrentUser());
             contentPane.setCenter(page);select(settingsNav);
         }catch(IOException e){throw new java.io.UncheckedIOException("Unable to open settings",e);}
     }
@@ -54,14 +54,14 @@ public class AdminMainController {
             FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/AdminPricingPage.fxml"));
             javafx.scene.Parent page=loader.load();
             loader.<AdminPricingPageController>getController().initializeData(
-                com.example.smartfooddeliverysystem.presentation.PricingServices.settings(),com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser());
+                com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().settings(),com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCurrentUser());
             contentPane.setCenter(page);select(adminPricingNav);
         }catch(IOException e){throw new java.io.UncheckedIOException("Unable to open pricing settings",e);}
     }
 
     @FXML
     public void initialize() {
-        loadPendingApplications();  
+        loadPendingApplications();
     }
 
     @FXML
@@ -88,10 +88,8 @@ public class AdminMainController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/DriversAdminPage.fxml"));
             javafx.scene.Parent page = loader.load();
             DriverAdminPageController controller = loader.getController();
-            controller.initializeData(new com.example.smartfooddeliverysystem.service.DriverService(
-                    new com.example.smartfooddeliverysystem.repository.DriverRepositoryPostgres()),
-                    com.example.smartfooddeliverysystem.presentation.UserSession.getCurrentUser(),
-                    com.example.smartfooddeliverysystem.presentation.DeliveryServices.createWorkflow());
+            var delivery=com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().delivery();
+            controller.initializeData(delivery,com.example.smartfooddeliverysystem.presentation.UserSession.getInstance().getCurrentUser());
             contentPane.setCenter(page);
         } catch (IOException error) {
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR,

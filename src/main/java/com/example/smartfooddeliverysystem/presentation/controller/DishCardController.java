@@ -1,10 +1,11 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
+import com.example.smartfooddeliverysystem.presentation.UserSession;
+import com.example.smartfooddeliverysystem.model.Cart;
 
 import com.example.smartfooddeliverysystem.model.menu.MenuItem;
-import com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDialogs;
-import com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay;
-import com.example.smartfooddeliverysystem.presentation.util.MenuDisplay;
-import com.example.smartfooddeliverysystem.service.CartService;
+import com.example.smartfooddeliverysystem.presentation.util.ModalDialogs;
+import com.example.smartfooddeliverysystem.presentation.util.ViewSupport;
+
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -12,7 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import java.util.function.BiConsumer;
-import static com.example.smartfooddeliverysystem.presentation.util.CustomerBrowseDisplay.shown;
+import static com.example.smartfooddeliverysystem.presentation.util.ViewSupport.shown;
 
 public class DishCardController {
     @FXML private Label DishName,DishPrice,dishDescription,quantityLabel;
@@ -20,26 +21,26 @@ public class DishCardController {
     @FXML private Node dishPlaceholder;
     @FXML private Button addItemButton,addButton,removeButton,detailsButton;
     @FXML private HBox quantityControls;
-    private final CartService cart=CartService.getInstance();
+    private final Cart cart=UserSession.getInstance().getCart();
     private MenuItem item;
     private BiConsumer<MenuItem,Integer> changed=(dish,quantity)->{};
     @FXML public void initialize(){
         addItemButton.setOnAction(e->addQuantity(1));addButton.setOnAction(e->addQuantity(1));
         removeButton.setOnAction(e->{if(item!=null){cart.updateQuantity(item.getId(),Math.max(0,quantity()-1));notifyChanged();}});
-        detailsButton.setOnAction(e->{if(item!=null)CustomerBrowseDialogs.dish(detailsButton,item,this::addQuantity);});
+        detailsButton.setOnAction(e->{if(item!=null)ModalDialogs.dish(detailsButton,item,this::addQuantity);});
     }
     public void setData(MenuItem item){setData(item,null);}
     public void setData(MenuItem item,BiConsumer<MenuItem,Integer> changed){
         this.item=item;this.changed=changed==null?(dish,quantity)->{}:changed;
-        DishName.setText(item.getName()==null?"Dish":item.getName());DishPrice.setText(CustomerBrowseDisplay.money(item.getPrice()));
+        DishName.setText(item.getName()==null?"Dish":item.getName());DishPrice.setText(ViewSupport.money(item.getPrice()));
         dishDescription.setText(item.getDescription()==null?"":item.getDescription());
-        MenuDisplay.image(dishImage,dishPlaceholder,item.getImageUrl());refreshQuantity();
+        ViewSupport.image(dishImage,dishPlaceholder,item.getImageUrl());refreshQuantity();
     }
     private int quantity(){return item==null?0:cart.getItems().stream().filter(i->i.getMenuItem().getId().equals(item.getId())).mapToInt(i->i.getQuantity()).findFirst().orElse(0);}
     private void addQuantity(int amount){
         if(item==null||amount<1||!item.isAvailable()||!item.isActive())return;
         if(!cart.isEmpty()&&!item.getRestaurantId().equals(cart.getRestaurantId())){
-            CustomerBrowseDialogs.confirm(addItemButton,"SwitchRestaurantDialog","Start a new basket?","Your basket contains dishes from another restaurant. Adding this dish will clear the current basket.","Clear & continue",()->{cart.clearCart();addQuantity(amount);});return;
+            ModalDialogs.confirm(addItemButton,"BrowseConfirmationDialog","Start a new basket?","Your basket contains dishes from another restaurant. Adding this dish will clear the current basket.","Clear & continue",()->{cart.clear();addQuantity(amount);});return;
         }
         if(amount>Integer.MAX_VALUE-quantity())return;
         cart.addItem(item,amount);notifyChanged();

@@ -1,5 +1,23 @@
 package com.example.smartfooddeliverysystem.presentation.util;
 
+import com.example.smartfooddeliverysystem.model.menu.MenuItem;
+import com.example.smartfooddeliverysystem.model.order.Order;
+import com.example.smartfooddeliverysystem.model.payment.Payment;
+import com.example.smartfooddeliverysystem.model.user.User;
+import com.example.smartfooddeliverysystem.presentation.controller.*;
+import com.example.smartfooddeliverysystem.service.ApplicationTime;
+import com.example.smartfooddeliverysystem.service.PaymentService;
+import com.example.smartfooddeliverysystem.service.DeliveryService;
+import com.example.smartfooddeliverysystem.service.dto.DeliveryOperationResult;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
+import javafx.scene.control.Button;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.IntConsumer;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -84,4 +102,90 @@ public final class ModalDialogs {
         return stage;
     }
     public static void close(Node content) { content.getScene().getWindow().hide(); }
+    public static void confirm(Node owner,String view,String title,String message,String action,Runnable confirmed){
+        try{
+            FXMLLoader loader=new FXMLLoader(ModalDialogs.class.getResource("/views/"+view+".fxml"));Parent root=loader.load();
+            loader.<ConfirmationDialogController>getController().initializeData(title,message,action,confirmed);
+            ModalDialogs.createAdaptive(owner,root,title,()->false).showAndWait();
+        }catch(IOException error){failure(owner);}
+    }
+    public static void dish(Node owner,MenuItem item,IntConsumer add){
+        try{
+            FXMLLoader loader=new FXMLLoader(ModalDialogs.class.getResource("/views/DishDetailsDialog.fxml"));Parent root=loader.load();
+            loader.<DishDetailsDialogController>getController().initializeData(item,add);
+            ModalDialogs.createAdaptive(owner,root,"Dish details",()->false).showAndWait();
+        }catch(IOException error){failure(owner);}
+    }
+    private static void failure(Node owner){
+        Alert alert=new Alert(Alert.AlertType.ERROR,"Unable to open this dialog. Please try again.");alert.setHeaderText(null);
+        if(owner.getScene()!=null)alert.initOwner(owner.getScene().getWindow());alert.showAndWait();
+    }
+    public static void feedback(Node owner,Alert.AlertType type,String title,String message){
+        try{
+            FXMLLoader loader=new FXMLLoader(ModalDialogs.class.getResource("/views/AuthenticationDialog.fxml"));
+            Parent root=loader.load();
+            loader.<ConfirmationDialogController>getController().initializeData(title,message,
+                    type==Alert.AlertType.INFORMATION?"Back to login":"OK",()->{});
+            if(type==Alert.AlertType.ERROR)
+                ((javafx.scene.control.Label)loader.getNamespace().get("dialogTitle")).getStyleClass().add("feedback-error");
+            ModalDialogs.createAdaptive(owner,root,title,()->false).showAndWait();
+        }catch(IOException error){
+            Alert alert=new Alert(type,message);alert.setTitle(title);alert.setHeaderText(null);
+            if(owner.getScene()!=null)alert.initOwner(owner.getScene().getWindow());alert.showAndWait();
+        }
+    }
+    public static void timeline(Node owner,Order order,ApplicationTime time){
+        try {
+            FXMLLoader loader=new FXMLLoader(ModalDialogs.class.getResource("/views/OrderTimelineDialog.fxml"));Parent root=loader.load();
+            loader.<OrderTimelineController>getController().initializeData(order,time);
+            ModalDialogs.createAdaptive(owner,root,"Order timeline",()->false).showAndWait();
+        }catch(IOException e){new Alert(Alert.AlertType.ERROR,"Unable to open the order timeline.").showAndWait();}
+    }
+    public static void confirm(Node owner,String title,String message,String action,Runnable confirmed){
+        try {
+            FXMLLoader loader=new FXMLLoader(ModalDialogs.class.getResource("/views/ConfirmationDialog.fxml"));Parent root=loader.load();
+            loader.<ConfirmationDialogController>getController().initializeData(title,message,action,confirmed);
+            ModalDialogs.createAdaptive(owner,root,title,()->false).showAndWait();
+        }catch(IOException e){new Alert(Alert.AlertType.ERROR,"Unable to open the confirmation. Please retry.").showAndWait();}
+    }
+    public static Optional<DeliveryOperationResult<Payment>> collectCash(Node owner,Order order,User manager,PaymentService payments,DeliveryService delivery){
+        try{
+            FXMLLoader loader=new FXMLLoader(ModalDialogs.class.getResource("/views/CashCollectionDialog.fxml"));Parent root=loader.load();
+            CashCollectionController controller=loader.getController();var stage=ModalDialogs.create(owner,root,"Collect cash",controller::isSaving);
+            AtomicReference<DeliveryOperationResult<Payment>> result=new AtomicReference<>();controller.initializeData(payments,delivery,manager,order,result::set);
+            try{stage.showAndWait();}finally{controller.dispose();}return Optional.ofNullable(result.get());
+        }catch(IOException error){throw new UncheckedIOException("Unable to open cash collection",error);}
+    }
+    public static void receipt(Node owner,Payment payment,ApplicationTime time,String warning){
+        try{
+            FXMLLoader loader=new FXMLLoader(ModalDialogs.class.getResource("/views/CashReceiptDialog.fxml"));Parent root=loader.load();
+            ((Label)loader.getNamespace().get("receiptOrderLabel")).setText("Order #" + payment.orderId());
+            ((PaymentSummaryController)loader.getNamespace().get("summaryController")).receipt(payment, time);
+            Label notice = (Label)loader.getNamespace().get("receiptWarning");
+            notice.setText(warning == null ? "" : warning);
+            notice.setVisible(warning != null); notice.setManaged(warning != null);
+            closeButtons(loader, "closeButton", "doneButton");
+            ModalDialogs.createAdaptive(owner,root,"Cash receipt",()->false).showAndWait();
+        }catch(IOException error){new Alert(Alert.AlertType.WARNING,"Cash collection is recorded, but the receipt could not open. Refresh orders to view its details.").showAndWait();}
+    }
+    public static void orderPlaced(Node owner,Order order,ApplicationTime time){
+        try{
+            FXMLLoader loader=new FXMLLoader(ModalDialogs.class.getResource("/views/OrderPlacedDialog.fxml"));Parent root=loader.load();
+            ((Label)loader.getNamespace().get("placedOrderLabel")).setText("Order #" + order.getId() + " · Pending confirmation");
+            ((Label)loader.getNamespace().get("amountDueLabel")).setText(PaymentDisplay.money(order.getTotalAmount()));
+            Label schedule = (Label)loader.getNamespace().get("scheduleLabel");
+            boolean scheduled = order.getScheduledFor() != null;
+            schedule.setText(scheduled ? "Requested delivery: " + new TimeDisplay(time).orderDate(order.getScheduledFor()) + " · " + time.zone() : "");
+            schedule.setVisible(scheduled); schedule.setManaged(scheduled);
+            closeButtons(loader, "closeButton", "viewOrdersButton");
+            ModalDialogs.create(owner,root,"Order placed",()->false).showAndWait();
+        }catch(IOException error){new Alert(Alert.AlertType.INFORMATION,"Order #"+order.getId()+" placed. Pay "+PaymentDisplay.money(order.getTotalAmount())+" in cash when it arrives.").showAndWait();}
+    }
+
+    private static void closeButtons(FXMLLoader loader, String... ids) {
+        for (String id : ids) {
+            Button button = (Button)loader.getNamespace().get(id);
+            button.setOnAction(event -> close(button));
+        }
+    }
 }
