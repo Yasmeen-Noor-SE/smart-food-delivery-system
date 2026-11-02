@@ -19,7 +19,8 @@ import javafx.stage.FileChooser;
 import netscape.javascript.JSObject;
 import java.io.File;
 
-public class SignUpController {
+public class
+SignUpController {
     @FXML private WebView InteractiveMapHolder;
     @FXML private Button apply, signUp, uploadProof, retryMapButton;
     @FXML private TextField customerEmail,customerFirstName,customerLastName,customerPhone;

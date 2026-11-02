@@ -72,12 +72,11 @@ public class MenuItemRepository {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, id);
+            Optional<MenuItem> result;
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
-                }
-                return Optional.empty();
+                result = rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
             }
+            return result;
 
         } catch (SQLException e) {
             throw new RuntimeException("Failed to find menu item by id", e);

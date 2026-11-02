@@ -28,15 +28,18 @@ public class UserRepository {
 
             stmt.setString(1, email);
             stmt.setString(2, email);
+            Optional<User> result;
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     User matched = mapRow(rs);
                     if (rs.next() && !matched.getEmail().equals(email))
                         throw new IllegalStateException("Multiple accounts match this email. Use its exact spelling or contact an administrator.");
-                    return Optional.of(matched);
+                    result = Optional.of(matched);
+                } else {
+                    result = Optional.empty();
                 }
-                return Optional.empty();
             }
+            return result;
 
         } catch (SQLException e) {
             throw new RuntimeException("Failed to find user by email", e);
@@ -50,12 +53,11 @@ public class UserRepository {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, id);
+            Optional<User> result;
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
-                }
-                return Optional.empty();
+                result = rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
             }
+            return result;
 
         } catch (SQLException e) {
             throw new RuntimeException("Failed to find user by id", e);

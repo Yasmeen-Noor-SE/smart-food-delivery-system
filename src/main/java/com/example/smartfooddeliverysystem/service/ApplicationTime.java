@@ -24,8 +24,12 @@ public final class ApplicationTime {
     public LocalDate today() { return now().atZone(zone).toLocalDate(); }
 
     private static ApplicationTime configured() {
+        return configured(ApplicationTime.class.getResourceAsStream("/time.properties"));
+    }
+
+    static ApplicationTime configured(java.io.InputStream configuration) {
         Properties settings = new Properties();
-        try (var input = ApplicationTime.class.getResourceAsStream("/time.properties")) {
+        try (var input = configuration) {
             if (input == null) throw new IllegalStateException("time.properties not found");
             settings.load(input);
             return new ApplicationTime(Clock.systemUTC(), ZoneId.of(settings.getProperty("app.time-zone")));
