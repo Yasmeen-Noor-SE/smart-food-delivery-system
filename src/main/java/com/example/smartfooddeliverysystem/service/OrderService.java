@@ -1,7 +1,6 @@
 package com.example.smartfooddeliverysystem.service;
 import com.example.smartfooddeliverysystem.model.Cart;
 import com.example.smartfooddeliverysystem.model.delivery.*;
-import com.example.smartfooddeliverysystem.model.menu.MenuItem;
 import com.example.smartfooddeliverysystem.model.order.*;
 import com.example.smartfooddeliverysystem.model.order.Order.OrderStatus;
 import com.example.smartfooddeliverysystem.model.order.Order.OrderType;
@@ -17,7 +16,6 @@ import com.example.smartfooddeliverysystem.service.dto.OrderPlacementRequest;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.ConcurrentModificationException;
 import java.util.List;
@@ -28,10 +26,8 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final RestaurantRepository restaurantRepository;
-    private final MenuItemRepository menuItemRepository;
-    private DeliveryPricingStrategy deliveryPricing;
-    private DiscountStrategy discountStrategy;
-    private final PromotionService promotions;
+    private final OrderPlacementService placement;
+
     private final ApplicationTime time;
     private final SettingsRepository fulfillment;
 
@@ -57,120 +53,53 @@ public class OrderService {
                          PromotionService promotions, ApplicationTime time) {
         this.orderRepository = orders;
         this.restaurantRepository = restaurants;
-        this.menuItemRepository = menu;
-        this.deliveryPricing = pricing;
-        this.promotions = promotions;
+        this.placement = pricing == null ? new OrderPlacementService(orders,restaurants,menu,settings,promotions,time) : new OrderPlacementService(orders,restaurants,menu,pricing);
         this.fulfillment = Objects.requireNonNull(settings);
         this.time = Objects.requireNonNull(time);
     }
 
     public static List<OrderItemRequest> orderItems(Cart cart) {
-        return cart.getItems().stream()
-                .map(item -> new OrderItemRequest(item.getMenuItem().getId(), item.getQuantity()))
-                .toList();
+        return OrderPlacementService.orderItems(cart);
     }
 
     public synchronized void setDeliveryPricingStrategy(DeliveryPricingStrategy strategy) {
-        deliveryPricing = Objects.requireNonNull(strategy, "Delivery pricing strategy is required");
+        placement.setDeliveryPricingStrategy(strategy);
     }
 
     public synchronized BigDecimal calculateDeliveryFee(double distance) {
-        if (deliveryPricing == null) {
-            throw new IllegalStateException("Delivery pricing strategy is not configured");
-        }
-        return deliveryPricing.calculateFee(distance);
+        return placement.calculateDeliveryFee(distance);
     }
 
     public synchronized void setDiscountStrategy(DiscountStrategy strategy) {
-        discountStrategy = Objects.requireNonNull(strategy, "Discount strategy is required");
+        placement.setDiscountStrategy(strategy);
     }
 
     public synchronized BigDecimal calculateDiscount(BigDecimal subtotal, BigDecimal deliveryFee) {
-        if (discountStrategy == null) {
-            throw new IllegalStateException("Discount strategy is not configured");
-        }
-        return discountStrategy.calculateDiscount(subtotal, deliveryFee);
+        return placement.calculateDiscount(subtotal,deliveryFee);
     }
 
     public PricingSettings getPricingSettings() {
-        if (promotions == null) {
-            throw new IllegalStateException("Configurable pricing is not configured");
-        }
-        return fulfillment.getPricing();
+        return placement.getPricingSettings();
     }
 
     public Order placeOrder(Long customerId, Long restaurantId, String deliveryAddress,
                             double deliveryLat, double deliveryLng, List<OrderItemRequest> itemRequests) {
-        return placeOrder(customerId, restaurantId, deliveryAddress, deliveryLat, deliveryLng, itemRequests,
-                OrderType.STANDARD, null, null);
+        return placement.placeOrder(customerId,restaurantId,deliveryAddress,deliveryLat,deliveryLng,itemRequests);
     }
 
     public Order placeOrder(Long customerId, Long restaurantId, String deliveryAddress,
                             double deliveryLat, double deliveryLng, List<OrderItemRequest> itemRequests,
                             OrderType type, String code,
                             OrderPriceBreakdown confirmedQuote) {
-        Objects.requireNonNull(type, "Choose a delivery type");
-        return placeOrder(customerId, new OrderPlacementRequest(
-                restaurantId, deliveryAddress, deliveryLat, deliveryLng, itemRequests,
-                deliveryType(type), null, code, confirmedQuote));
+        return placement.placeOrder(customerId,restaurantId,deliveryAddress,deliveryLat,deliveryLng,itemRequests,type,code,confirmedQuote);
     }
 
     public Order placeOrder(Long customerId, OrderPlacementRequest request) {
-        Objects.requireNonNull(request, "Order details are required");
-        Long restaurantId = request.restaurantId();
-        String deliveryAddress = request.deliveryAddress();
-        double deliveryLat = request.latitude();
-        double deliveryLng = request.longitude();
-        List<OrderItemRequest> itemRequests = request.items();
-        OrderType type = deliveryType(request.orderType());
-        String promoCode = request.promoCode();
-        OrderPriceBreakdown confirmedQuote = request.confirmedQuote();
-
-        if (customerId == null || customerId <= 0 || restaurantId == null || restaurantId <= 0) {
-            throw new IllegalArgumentException("A customer and restaurant are required");
-        }
-        if (deliveryAddress == null || deliveryAddress.isBlank() || deliveryAddress.trim().length() > 255) {
-            throw new IllegalArgumentException("Invalid delivery address");
-        }
-        PricedOrder priced = priceOrder(restaurantId, deliveryLat, deliveryLng, itemRequests, type, promoCode);
-        if (confirmedQuote != null && !priced.pricing().sameBill(confirmedQuote)) {
-            throw new IllegalArgumentException("The price breakdown changed. Review the updated bill and place the order again.");
-        }
-
-        FulfillmentSettings scheduling = null;
-        if (request.orderType() == OrderType.SCHEDULED) {
-            scheduling = fulfillment.getFulfillment();
-        }
-        Instant release = releaseTime(request, scheduling);
-        Instant confirmation = null;
-        if (scheduling != null) {
-            confirmation = request.scheduledFor().minusSeconds(scheduling.confirmationLeadMinutes() * 60L);
-        }
-
-        Order newOrder = Order.restore(null, customerId, restaurantId, OrderStatus.PENDING,
-                deliveryAddress.trim(), deliveryLat, deliveryLng, priced.pricing(), null, priced.items(),
-                null, request.orderType(), request.scheduledFor(), release, null, confirmation);
-        newOrder.validatePlacement(time.now());
-        try {
-            return orderRepository.save(newOrder);
-        } catch (ConcurrentModificationException error) {
-            throw new IllegalArgumentException(error.getMessage(), error);
-        }
+        return placement.placeOrder(customerId,request);
     }
 
     public OrderPriceBreakdown quoteOrder(OrderPlacementRequest request) {
-        FulfillmentSettings scheduling = null;
-        if (request.orderType() == OrderType.SCHEDULED) {
-            scheduling = fulfillment.getFulfillment();
-        }
-        releaseTime(request, scheduling);
-        return priceOrder(request.restaurantId(), request.latitude(), request.longitude(), request.items(),
-                deliveryType(request.orderType()), request.promoCode()).pricing();
-    }
-
-    private OrderType deliveryType(OrderType type) {
-        Objects.requireNonNull(type, "Order type is required");
-        return type == OrderType.EXPRESS ? OrderType.EXPRESS : OrderType.STANDARD;
+        return placement.quoteOrder(request);
     }
 
     public FulfillmentSettings getSchedulingSettings() {
@@ -181,25 +110,8 @@ public class OrderService {
         return time;
     }
 
-    private Instant releaseTime(OrderPlacementRequest request, FulfillmentSettings settings) {
-        if (request.orderType() != OrderType.SCHEDULED) {
-            return null;
-        }
-        Instant now = time.now();
-        Instant release = request.scheduledFor().minusSeconds(settings.preparationLeadMinutes() * 60L);
-        if (!request.scheduledFor().isAfter(now) || release.isBefore(now)) {
-            throw new IllegalArgumentException("Choose a future delivery time with enough preparation notice");
-        }
-        return release;
-    }
-
     public Instant resolveScheduledTime(LocalDateTime local) {
-        Objects.requireNonNull(local, "Scheduled delivery time is required");
-        var offsets = time.zone().getRules().getValidOffsets(local);
-        if (offsets.size() != 1) {
-            throw new IllegalArgumentException("This local time is ambiguous or unavailable because of a clock change. Choose another time.");
-        }
-        return local.toInstant(offsets.get(0));
+        return placement.resolveScheduledTime(local);
     }
 
     public List<Order> getUpcomingManagerOrders(User manager) {
@@ -215,108 +127,12 @@ public class OrderService {
 
     public OrderPriceBreakdown quoteOrder(Long restaurantId, double deliveryLat, double deliveryLng,
                                          List<OrderItemRequest> itemRequests) {
-        return quoteOrder(restaurantId, deliveryLat, deliveryLng, itemRequests, OrderType.STANDARD, null);
+        return placement.quoteOrder(restaurantId,deliveryLat,deliveryLng,itemRequests);
     }
 
     public OrderPriceBreakdown quoteOrder(Long restaurantId, double latitude, double longitude,
                                          List<OrderItemRequest> items, OrderType type, String code) {
-        return priceOrder(restaurantId, latitude, longitude, items, type, code).pricing();
-    }
-
-    private record PricedOrder(OrderPriceBreakdown pricing, List<OrderItem> items) { }
-
-    private PricedOrder priceOrder(Long restaurantId, double deliveryLat, double deliveryLng,
-                                  List<OrderItemRequest> itemRequests,
-                                  OrderType type, String code) {
-        if (restaurantId == null || restaurantId <= 0) {
-            throw new IllegalArgumentException("A restaurant is required");
-        }
-        if (!Double.isFinite(deliveryLat) || !Double.isFinite(deliveryLng)
-                || Math.abs(deliveryLat) > 90 || Math.abs(deliveryLng) > 180) {
-            throw new IllegalArgumentException("Invalid delivery location");
-        }
-
-        if (itemRequests == null || itemRequests.isEmpty()) {
-            throw new IllegalArgumentException("Order must contain at least one item");
-        }
-
-        Restaurant restaurant = restaurantRepository.findById(restaurantId)
-                .orElseThrow(() -> new IllegalArgumentException("Restaurant not found"));
-
-        if (restaurant.getStatus() != RestaurantStatus.APPROVED) {
-            throw new IllegalArgumentException("Restaurant is not approved to accept orders");
-        }
-        if (!restaurant.isOpen()) {
-            throw new IllegalArgumentException("Restaurant is currently closed");
-        }
-
-        double distance = calculateDistanceKm(
-                restaurant.getLatitude(), restaurant.getLongitude(),
-                deliveryLat, deliveryLng
-        );
-
-        if (distance > restaurant.getDeliveryZoneRadiusKm()) {
-            throw new IllegalArgumentException(
-                    String.format("Delivery address is outside the delivery zone (Distance: %.2f km, Radius: %.2f km)",
-                            distance, restaurant.getDeliveryZoneRadiusKm())
-            );
-        }
-
-        BigDecimal calculatedTotal = BigDecimal.ZERO;
-        List<OrderItem> orderItems = new ArrayList<>();
-
-        long totalUnits = 0;
-        for (OrderItemRequest request : itemRequests) {
-            if (request == null || request.getMenuItemId() == null) {
-                throw new IllegalArgumentException("Invalid menu item");
-            }
-
-            if (request.getQuantity() <= 0) {
-                throw new IllegalArgumentException("Item quantity must be greater than zero");
-            }
-
-            totalUnits += request.getQuantity();
-            if (totalUnits > Integer.MAX_VALUE) {
-                throw new IllegalArgumentException("The combined item quantity is too large");
-            }
-
-            MenuItem menuItem = menuItemRepository.findById(request.getMenuItemId())
-                    .orElseThrow(() -> new IllegalArgumentException("Menu item not found with ID: " + request.getMenuItemId()));
-
-            if (!menuItem.getRestaurantId().equals(restaurantId)) {
-                throw new IllegalArgumentException("All items in an order must belong to the specified restaurant");
-            }
-
-            if (!menuItem.isAvailable() || !menuItem.isActive()) {
-                throw new IllegalArgumentException("Item '" + menuItem.getName() + "' is currently unavailable");
-            }
-
-            BigDecimal itemSubtotal = menuItem.getPrice().multiply(BigDecimal.valueOf(request.getQuantity()));
-            calculatedTotal = calculatedTotal.add(itemSubtotal);
-
-            orderItems.add(new OrderItem(
-                    menuItem.getId(),
-                    menuItem.getName(),
-                    menuItem.getPrice(),
-                    request.getQuantity()
-            ));
-        }
-
-        if (calculatedTotal.compareTo(restaurant.getMinimumOrderValue()) < 0) {
-            throw new IllegalArgumentException(
-                    String.format("Order total ($%s) is below the minimum order value ($%s)",
-                            calculatedTotal.toPlainString(), restaurant.getMinimumOrderValue().toPlainString())
-            );
-        }
-
-        OrderPriceBreakdown bill = promotions == null
-                ? new OrderPriceBreakdown(calculatedTotal, calculateDeliveryFee(distance), distance)
-                : price(restaurantId, calculatedTotal, distance, type, code);
-        boolean hasPromoCode = code != null && !code.isBlank();
-        if (promotions == null && (type != OrderType.STANDARD || hasPromoCode)) {
-            throw new IllegalArgumentException("Promotions and Express require configurable pricing");
-        }
-        return new PricedOrder(bill, List.copyOf(orderItems));
+        return placement.quoteOrder(restaurantId,latitude,longitude,items,type,code);
     }
 
     public void validateMinimumOrderValue(Long restaurantId, BigDecimal total) {
@@ -419,64 +235,8 @@ public class OrderService {
         return orderRepository.findByRestaurantId(restaurantId);
     }
 
-    private double calculateDistanceKm(double lat1, double lon1, double lat2, double lon2) {
-        return GeoDistance.kilometers(lat1, lon1, lat2, lon2);
-    }
-
     public synchronized OrderPriceBreakdown price(Long restaurantId, BigDecimal subtotal, double distance,
                                                   OrderType type, String promoCode) {
-        DeliveryPricingStrategy previousPricing = deliveryPricing;
-        DiscountStrategy previousDiscount = discountStrategy;
-        try {
-            PricingSettings settings = getPricingSettings();
-            Objects.requireNonNull(type, "Choose a delivery type");
-            if (type == OrderType.EXPRESS && !settings.expressEnabled()) {
-                throw new IllegalArgumentException("Express delivery is currently disabled. Choose Standard.");
-            }
-
-            DeliveryPricingStrategy distancePricing = new DistanceBasedDeliveryPricing(
-                    settings.baseFee(), settings.ratePerKm());
-            setDeliveryPricingStrategy(distancePricing);
-            BigDecimal baseDeliveryFee = calculateDeliveryFee(distance);
-
-            DeliveryPricingStrategy peakPricing = new PeakHourDeliveryPricing(
-                    settings, distancePricing, time.now().atZone(time.zone()).toLocalTime());
-            setDeliveryPricingStrategy(peakPricing);
-            BigDecimal standardDeliveryFee = calculateDeliveryFee(distance);
-
-            if (type == OrderType.EXPRESS) {
-                setDeliveryPricingStrategy(new ExpressDeliveryPricing(peakPricing, settings.expressSurcharge()));
-            }
-            BigDecimal finalDeliveryFee = calculateDeliveryFee(distance);
-            BigDecimal peakSurcharge = standardDeliveryFee.subtract(baseDeliveryFee);
-            BigDecimal expressSurcharge = finalDeliveryFee.subtract(standardDeliveryFee);
-
-            setDiscountStrategy(new FreeDeliveryDiscountStrategy(settings));
-            BigDecimal freeDeliverySaving = calculateDiscount(subtotal, baseDeliveryFee);
-
-            BigDecimal foodDiscount = BigDecimal.ZERO;
-            String appliedCode = null;
-            Promotion promotion = null;
-            if (promoCode != null && !promoCode.isBlank()) {
-                promotion = promotions.redeem(promoCode, restaurantId, subtotal);
-                setDiscountStrategy(new PercentageDiscountStrategy(promotion));
-                foodDiscount = calculateDiscount(subtotal, baseDeliveryFee);
-                appliedCode = promotion.code();
-            }
-
-            BigDecimal freeDeliveryThreshold = settings.freeDeliveryEnabled()
-                    ? settings.freeDeliveryThreshold() : null;
-            OrderPriceBreakdown.PricingRevision revision = new OrderPriceBreakdown.PricingRevision(
-                    settings.version(),
-                    promotion == null ? null : promotion.id(),
-                    promotion == null ? null : promotion.version());
-
-            return new OrderPriceBreakdown(subtotal, baseDeliveryFee, distance, foodDiscount,
-                    freeDeliverySaving, peakSurcharge, expressSurcharge, type, appliedCode,
-                    settings.expressEnabled(), freeDeliveryThreshold, revision);
-        } finally {
-            deliveryPricing = previousPricing;
-            discountStrategy = previousDiscount;
-        }
+        return placement.price(restaurantId,subtotal,distance,type,promoCode);
     }
 }
