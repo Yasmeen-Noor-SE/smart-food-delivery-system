@@ -34,10 +34,13 @@ public final class DatabaseConnectionManager {
     }
 
     private static Properties loadProperties() {
+        return loadProperties(DatabaseConnectionManager.class.getClassLoader()
+                .getResourceAsStream("application.properties"));
+    }
+
+    static Properties loadProperties(InputStream configuration) {
         Properties props = new Properties();
-        try (InputStream input = DatabaseConnectionManager.class
-                .getClassLoader()
-                .getResourceAsStream("application.properties")) {
+        try (InputStream input = configuration) {
 
             if (input == null) {
                 throw new RuntimeException("application.properties not found. " +

@@ -82,12 +82,11 @@ public class RestaurantRepository {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, id);
+            Optional<Restaurant> result;
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
-                }
-                return Optional.empty();
+                result = rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
             }
+            return result;
 
         } catch (SQLException e) {
             throw new RuntimeException("Failed to find restaurant by id", e);
@@ -100,12 +99,11 @@ public class RestaurantRepository {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setLong(1, managerId);
+            Optional<Restaurant> result;
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
-                }
-                return Optional.empty();
+                result = rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
             }
+            return result;
 
         } catch (SQLException e) {
             throw new RuntimeException("Failed to find restaurant by manager id", e);
