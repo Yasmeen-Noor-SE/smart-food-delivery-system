@@ -1,5 +1,4 @@
 package com.example.smartfooddeliverysystem.repository;
-import java.util.ConcurrentModificationException;
 
 import com.example.smartfooddeliverysystem.repository.connection.JdbcSupport;
 
@@ -24,6 +23,8 @@ import java.util.Optional;
 
 public class OrderRepository {
     private final DataSource source;
+    private final OrderRowMapper mapper = new OrderRowMapper();
+    private final OrderPlacementChecks placementChecks = new OrderPlacementChecks();
     private final OrderEventPublisher events;
 
     public OrderRepository(OrderEventPublisher events) {
@@ -94,8 +95,7 @@ public class OrderRepository {
                 "VALUES (?, ?, ?, ?, ?) RETURNING id";
 
         return JdbcSupport.execute(source(), "Failed to save order", conn -> {
-            validatePricingForPlacement(conn, order);
-            validateCatalogForPlacement(conn, order);
+            placementChecks.validate(conn, order);
             Long orderId;
             Instant createdAt;
 
@@ -154,56 +154,6 @@ public class OrderRepository {
         });
     }
 
-    private void validatePricingForPlacement(Connection connection, Order order) throws SQLException {
-        var revision=order.getPricing().revision();
-        if(revision==null)return;
-        String message="Pricing or promotion changed while placing your order. Review the updated bill and try again.";
-        try(PreparedStatement statement=connection.prepareStatement("SELECT version FROM pricing_settings WHERE id=1 FOR SHARE")) {
-            try(ResultSet row=statement.executeQuery()) {
-                if(!row.next() || row.getLong("version")!=revision.settingsVersion())
-                    throw new ConcurrentModificationException(message);
-            }
-        }
-        if(revision.promotionId()!=null) {
-            try(PreparedStatement statement=connection.prepareStatement("SELECT version FROM promotions WHERE id=? AND restaurant_id=? AND code=? AND active FOR SHARE")) {
-                statement.setLong(1,revision.promotionId());statement.setLong(2,order.getRestaurantId());statement.setString(3,order.getPricing().promoCode());
-                try(ResultSet row=statement.executeQuery()) {
-                    if(!row.next() || row.getLong("version")!=revision.promotionVersion())
-                        throw new ConcurrentModificationException(message);
-                }
-            }
-        }
-    }
-
-    private void validateCatalogForPlacement(Connection connection, Order order) throws SQLException {
-        String restaurantSql="SELECT status,is_open,latitude,longitude,delivery_zone_radius_km,minimum_order_value FROM restaurants WHERE id=? FOR SHARE";
-        try (PreparedStatement statement=connection.prepareStatement(restaurantSql)) {
-            statement.setLong(1,order.getRestaurantId());
-            try (ResultSet row=statement.executeQuery()) {
-                if (!row.next() || !"APPROVED".equals(row.getString("status")) || !row.getBoolean("is_open"))
-                    throw new ConcurrentModificationException("This restaurant is no longer accepting orders. Your basket has been kept.");
-                double distance=com.example.smartfooddeliverysystem.model.delivery.GeoDistance.kilometers(row.getDouble("latitude"),row.getDouble("longitude"),order.getDeliveryLatitude(),order.getDeliveryLongitude());
-                if (distance>row.getDouble("delivery_zone_radius_km"))
-                    throw new ConcurrentModificationException("The delivery zone changed. Please review your delivery location.");
-                if (order.getFoodSubtotal().compareTo(row.getBigDecimal("minimum_order_value"))<0)
-                    throw new ConcurrentModificationException("The minimum order value changed. Please review your basket.");
-            }
-        }
-        String itemSql="SELECT price,is_available,is_active FROM menu_items WHERE id=? AND restaurant_id=? FOR SHARE";
-        try (PreparedStatement statement=connection.prepareStatement(itemSql)) {
-            for (OrderItem item:order.getItems().stream().sorted(java.util.Comparator.comparing(OrderItem::getMenuItemId)).collect(java.util.stream.Collectors.toList())) {
-                if (item.getQuantity()<=0) throw new IllegalArgumentException("Item quantity must be greater than zero");
-                statement.setLong(1,item.getMenuItemId());statement.setLong(2,order.getRestaurantId());
-                try (ResultSet row=statement.executeQuery()) {
-                    if (!row.next() || !row.getBoolean("is_available") || !row.getBoolean("is_active"))
-                        throw new ConcurrentModificationException("A menu item is no longer available. Refresh the menu and review your basket.");
-                    if (item.getUnitPrice().compareTo(row.getBigDecimal("price"))!=0)
-                        throw new ConcurrentModificationException("A menu price changed. Please review the updated total before ordering.");
-                }
-            }
-        }
-    }
-
     public Optional<Order> findById(Long id) {
         String sql = "SELECT * FROM orders WHERE id = ?";
         try (Connection conn = source().getConnection();
@@ -213,7 +163,7 @@ public class OrderRepository {
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     List<OrderItem> items = findItemsByOrderId(id, conn);
-                    return Optional.of(mapRow(rs, items));
+                    return Optional.of(mapper.mapOrder(rs, items));
                 }
                 return Optional.empty();
             }
@@ -238,7 +188,7 @@ public class OrderRepository {
             statement.setLong(1, ownerId);
             List<Order> orders = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
-                while (rows.next()) orders.add(mapRow(rows, List.of()));
+                while (rows.next()) orders.add(mapper.mapOrder(rows, List.of()));
             }
             if (orders.isEmpty()) return List.of();
             String placeholders = String.join(",", java.util.Collections.nCopies(orders.size(), "?"));
@@ -248,7 +198,7 @@ public class OrderRepository {
                 for (int i = 0; i < orders.size(); i++) itemStatement.setLong(i + 1, orders.get(i).getId());
                 try (ResultSet rows = itemStatement.executeQuery()) {
                     while (rows.next()) {
-                        OrderItem item = mapItem(rows);
+                        OrderItem item = mapper.mapItem(rows);
                         items.computeIfAbsent(item.getOrderId(), id -> new ArrayList<>()).add(item);
                     }
                 }
@@ -279,43 +229,11 @@ public class OrderRepository {
             stmt.setLong(1, orderId);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    items.add(mapItem(rs));
+                    items.add(mapper.mapItem(rs));
                 }
             }
         }
         return items;
     }
 
-    private OrderItem mapItem(ResultSet rows) throws SQLException {
-        return new OrderItem(rows.getLong("id"), rows.getLong("order_id"), rows.getLong("menu_item_id"),
-                rows.getString("item_name"), rows.getBigDecimal("unit_price"), rows.getInt("quantity"));
-    }
-
-    private Order mapRow(ResultSet rs, List<OrderItem> items) throws SQLException {
-        OrderPriceBreakdown pricing = new OrderPriceBreakdown(rs.getBigDecimal("food_subtotal"),
-                rs.getBigDecimal("delivery_fee"), (Double) rs.getObject("delivery_distance_km"),
-                rs.getBigDecimal("food_discount"),rs.getBigDecimal("free_delivery_saving"),
-                rs.getBigDecimal("peak_surcharge"),rs.getBigDecimal("express_surcharge"),
-                com.example.smartfooddeliverysystem.model.order.Order.OrderType.valueOf(rs.getString("delivery_type")),
-                rs.getString("promo_code"),true,null);
-        if (pricing.totalAmount().compareTo(rs.getBigDecimal("total_amount")) != 0) {
-            throw new SQLException("Stored order total does not match its price breakdown");
-        }
-        return com.example.smartfooddeliverysystem.model.order.Order.restore(
-                rs.getLong("id"),
-                rs.getLong("customer_id"),
-                rs.getLong("restaurant_id"),
-                OrderStatus.valueOf(rs.getString("status")),
-                rs.getString("delivery_address"),
-                rs.getDouble("delivery_latitude"),
-                rs.getDouble("delivery_longitude"),
-                pricing,
-                JdbcSupport.readInstant(rs, "created_at"),
-                items,
-                (Long) rs.getObject("driver_id"),
-                com.example.smartfooddeliverysystem.model.order.Order.OrderType.valueOf(rs.getString("order_type")),
-                JdbcSupport.readInstant(rs,"scheduled_for"),JdbcSupport.readInstant(rs,"preparation_release_at"),
-                (Double)rs.getObject("assigned_trip_distance_km"),JdbcSupport.readInstant(rs,"confirmation_open_at")
-        );
-    }
 }

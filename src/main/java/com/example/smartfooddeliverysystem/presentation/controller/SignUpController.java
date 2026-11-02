@@ -38,7 +38,7 @@ SignUpController {
     private final BooleanProperty locationSelected = new SimpleBooleanProperty(false);
     private final BooleanProperty proofSelected = new SimpleBooleanProperty(false);
     private final BooleanProperty busy = new SimpleBooleanProperty(false);
-    private RestaurantService onboardingService = new RestaurantService(new RestaurantRepository(),new UserRepository());
+    private RestaurantApplicationService onboardingService = new RestaurantApplicationService(new RestaurantRepository(),new UserRepository());
     private FileStorageService fileStorageService = new FileStorageService();
     private AuthService authService = new AuthService(new UserRepository());
     private JavaBridge javaBridge;
