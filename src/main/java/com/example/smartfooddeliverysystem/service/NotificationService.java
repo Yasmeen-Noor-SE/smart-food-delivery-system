@@ -6,7 +6,13 @@ import com.example.smartfooddeliverysystem.model.user.*;
 import com.example.smartfooddeliverysystem.repository.NotificationRepository;
 import java.util.Observer;
 import java.util.Observable;
+
+import com.example.smartfooddeliverysystem.repository.OrderRepository;
+import com.example.smartfooddeliverysystem.repository.UserRepository;
 import com.example.smartfooddeliverysystem.service.notification.OrderEventPublisher;
+import com.example.smartfooddeliverysystem.service.notification.OrderNotificationListener;
+import io.github.cdimascio.dotenv.Dotenv;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.*;
@@ -15,9 +21,23 @@ import java.util.*;
 public class NotificationService implements Observer {
     private final NotificationRepository repository;
 
-    public static OrderEventPublisher orderEvents() {
+    public static OrderEventPublisher orderEvents(
+
+    ) {
         OrderEventPublisher subject = new OrderEventPublisher();
         subject.addObserver(new NotificationService(new NotificationRepository()));
+
+        Dotenv dotenv = Dotenv.load();
+       String username = dotenv.get("EMAIL_USERNAME");
+       String password = dotenv.get("EMAIL_PASSWORD");
+
+        subject.addObserver(new OrderNotificationListener(
+                new EmailService(username,password),
+                new OrderRepository(subject),
+                new UserRepository()
+        ));
+
+
         return subject;
     }
 
