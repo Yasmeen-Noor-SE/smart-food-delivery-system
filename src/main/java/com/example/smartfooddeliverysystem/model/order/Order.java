@@ -4,6 +4,10 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * A customer's order with its items, delivery details, pricing, and current status.
+ * Scheduled orders also have separate times for confirmation and preparation.
+ */
 public abstract class Order {
     public enum OrderType { STANDARD, EXPRESS, SCHEDULED }
 
@@ -26,6 +30,13 @@ public abstract class Order {
             }
         }
 
+        /**
+         * Checks whether the order can move to the requested status.
+         * Orders move one step at a time, and only pending orders can be cancelled.
+         *
+         * @param next the requested status
+         * @return whether the transition is allowed
+         */
         public boolean canTransitionTo(OrderStatus next) {
             if (next == null || isTerminal()) return false;
             return next == nextLifecycleStatus() || (this == PENDING && next == CANCELLED);
@@ -50,6 +61,14 @@ public abstract class Order {
     public abstract OrderType getType();
     public java.time.Instant getConfirmationOpenAt() { return confirmationOpenAt; }
     public boolean isConfirmationOpen(Instant now) { java.util.Objects.requireNonNull(now); return true; }
+    /**
+     * Checks whether the restaurant can take its next action at the given time.
+     * Pending orders wait for confirmation to open. Later restaurant actions
+     * wait until the order is released for preparation.
+     *
+     * @param now the time to check
+     * @return whether the restaurant can act now
+     */
     public boolean isManagerActionOpen(Instant now) {
         return status.hasManagerAction() && (status == OrderStatus.PENDING ? isConfirmationOpen(now) : isReleased(now));
     }
@@ -61,6 +80,10 @@ public abstract class Order {
     public void validatePlacement(java.time.Instant now) { java.util.Objects.requireNonNull(now); }
     public java.time.Instant getScheduledFor() { return scheduledFor; }
     public java.time.Instant getPreparationReleaseAt() { return preparationReleaseAt; }
+    /**
+     * @return the recorded distance for the assigned trip in kilometers, or
+     *         {@code null} if no trip distance has been recorded
+     */
     public Double getAssignedTripDistanceKm() { return assignedTripDistanceKm; }
     protected void setSchedule(java.time.Instant target,java.time.Instant release) {
         if(target==null || release==null || !release.isBefore(target)) throw new IllegalArgumentException("Invalid scheduled times");
@@ -118,6 +141,10 @@ public abstract class Order {
     public OrderPriceBreakdown getPricing() { return pricing; }
     public BigDecimal getFoodSubtotal() { return pricing.foodSubtotal(); }
     public BigDecimal getDeliveryFee() { return pricing.deliveryFee(); }
+    /**
+     * @return the delivery distance used for pricing in kilometers, or
+     *         {@code null} if no pricing distance has been recorded
+     */
     public Double getDeliveryDistanceKm() { return pricing.distanceKm(); }
 
     public Long getId() {
@@ -163,6 +190,9 @@ public abstract class Order {
         return createdAt;
     }
 
+    /**
+     * @return an unmodifiable list of the items in the order
+     */
     public List<OrderItem> getItems() {
         return items;
     }
