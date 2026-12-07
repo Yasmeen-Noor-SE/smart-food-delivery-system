@@ -14,7 +14,7 @@
         <junit.version>5.12.1</junit.version>
         <mockito.version>5.23.0</mockito.version>
         <argLine></argLine>
-        <sonar.organization>Yasmeen-Noor-SE</sonar.organization>
+        <sonar.organization>yasmeen-noor-se</sonar.organization>
         <sonar.projectKey>Yasmeen-Noor-SE_smart-food-delivery-system</sonar.projectKey>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
     </properties>
