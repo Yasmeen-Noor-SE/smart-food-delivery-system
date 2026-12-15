@@ -50,7 +50,6 @@ public class EmailService {
             System.out.println("Email sent successfully to " + to);
 
         } catch (MessagingException e) {
-            e.printStackTrace();
             throw new RuntimeException(" Failed to send email", e);
         }
     }
@@ -59,7 +58,7 @@ public class EmailService {
 
 
     /*Generate and Use an App Password
-    1�Turn on 2-Step Verification
+    1. Turn on 2-Step Verification
 
     You must enable 2-step verification (2FA) for your Google account before you can create an app password.
 

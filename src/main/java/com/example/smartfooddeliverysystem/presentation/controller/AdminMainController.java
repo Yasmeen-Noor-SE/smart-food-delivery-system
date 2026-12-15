@@ -5,10 +5,15 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 import java.io.IOException;
 
 public class AdminMainController {
+
+    private static final Logger LOGGER =
+            Logger.getLogger(AdminMainController.class.getName());
 
     @FXML
     private Button driversBtn;
@@ -77,7 +82,7 @@ public class AdminMainController {
             );
             contentPane.setCenter(loader.load());
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Unable to load pending applications.");
         }
     }
 
