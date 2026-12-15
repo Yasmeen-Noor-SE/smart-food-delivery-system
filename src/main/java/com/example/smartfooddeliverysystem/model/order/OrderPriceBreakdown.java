@@ -56,11 +56,16 @@ public record OrderPriceBreakdown(BigDecimal foodSubtotal, BigDecimal deliveryFe
     }
     public BigDecimal finalDeliveryFee() { return deliveryFee.subtract(freeDeliverySaving).add(peakSurcharge).add(expressSurcharge); }
     public boolean sameBill(OrderPriceBreakdown other) {
-        return other!=null && foodSubtotal.equals(other.foodSubtotal) && deliveryFee.equals(other.deliveryFee)
-                && Objects.equals(distanceKm,other.distanceKm) && foodDiscount.equals(other.foodDiscount)
-                && freeDeliverySaving.equals(other.freeDeliverySaving) && peakSurcharge.equals(other.peakSurcharge)
-                && expressSurcharge.equals(other.expressSurcharge) && deliveryType==other.deliveryType
-                && Objects.equals(promoCode,other.promoCode);
+        return other != null
+                && foodSubtotal.compareTo(other.foodSubtotal) == 0
+                && deliveryFee.compareTo(other.deliveryFee) == 0
+                && Objects.equals(distanceKm, other.distanceKm)
+                && foodDiscount.compareTo(other.foodDiscount) == 0
+                && freeDeliverySaving.compareTo(other.freeDeliverySaving) == 0
+                && peakSurcharge.compareTo(other.peakSurcharge) == 0
+                && expressSurcharge.compareTo(other.expressSurcharge) == 0
+                && deliveryType == other.deliveryType
+                && Objects.equals(promoCode, other.promoCode);
     }
 
     private static BigDecimal money(BigDecimal amount) {
