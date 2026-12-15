@@ -18,9 +18,10 @@ public final class ViewSupport {
     private ViewSupport() { }
     public static String money(BigDecimal amount) {
         if (amount == null) {
-            amount = BigDecimal.ZERO;
+            return "$0.00";
         }
-        return "$" + amount.setScale(2, RoundingMode.HALF_UP).toPlainString();
+        return "$" + amount.setScale(2, RoundingMode.HALF_UP)
+                .toPlainString();
     }
     public static String address(Restaurant restaurant) {
         String address=Stream.of(restaurant.getStreet(),restaurant.getCity()).filter(s->s!=null&&!s.isBlank()).collect(Collectors.joining(", "));
