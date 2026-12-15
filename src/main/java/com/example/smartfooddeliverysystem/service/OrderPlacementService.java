@@ -168,12 +168,18 @@ public class OrderPlacementService {
         return time;
     }
 
-    private Instant releaseTime(OrderPlacementRequest request, FulfillmentSettings settings) {
+    private Instant releaseTime(OrderPlacementRequest request,
+                                FulfillmentSettings settings) {
         if (request.orderType() != OrderType.SCHEDULED) {
             return null;
         }
+
+        Objects.requireNonNull(settings, "Scheduling settings are required");
+
         Instant now = time.now();
-        Instant release = request.scheduledFor().minusSeconds(settings.preparationLeadMinutes() * 60L);
+        Instant release = request.scheduledFor()
+                .minusSeconds(settings.preparationLeadMinutes() * 60L);
+
         if (!request.scheduledFor().isAfter(now) || release.isBefore(now)) {
             throw new IllegalArgumentException("Choose a future delivery time with enough preparation notice");
         }
