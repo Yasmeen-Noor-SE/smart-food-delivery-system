@@ -18,10 +18,15 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 import java.io.IOException;
 
 public class customerMainController {
+
+    private static final Logger LOGGER =
+            Logger.getLogger(customerMainController.class.getName());
 
     private final com.example.smartfooddeliverysystem.service.OrderService orderService =
             new com.example.smartfooddeliverysystem.service.OrderService(
@@ -100,7 +105,7 @@ public class customerMainController {
             selectNavigation(HomeScreenCustomer);
             refreshNotificationsBadge();
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Unable to load restaurants.");
         }
     }
 
@@ -131,7 +136,7 @@ public class customerMainController {
             mainBorderPane.setCenter(orderView);
             basketRestaurant=selectedRestaurant;
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Unable to load menu.");
         }
     }
 
@@ -168,7 +173,7 @@ public class customerMainController {
             selectNavigation(myOrdersBtn);
             refreshNotificationsBadge();
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Unable to load orders.");
         }
     }
     @FXML
