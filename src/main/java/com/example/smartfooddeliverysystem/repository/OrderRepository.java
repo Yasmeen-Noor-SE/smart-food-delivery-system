@@ -174,15 +174,19 @@ public class OrderRepository {
     }
 
     public List<Order> findByCustomerId(Long customerId) {
-        return findOrders("customer_id", customerId);
+        return findOrders(
+                "SELECT * FROM orders WHERE customer_id = ? ORDER BY created_at DESC,id DESC",
+                customerId);
     }
 
     public List<Order> findByRestaurantId(Long restaurantId) {
-        return findOrders("restaurant_id", restaurantId);
+        return findOrders(
+                "SELECT * FROM orders WHERE restaurant_id = ? ORDER BY created_at DESC,id DESC",
+                restaurantId);
     }
 
-    private List<Order> findOrders(String ownerColumn, Long ownerId) {
-        String sql = "SELECT * FROM orders WHERE " + ownerColumn + " = ? ORDER BY created_at DESC,id DESC";
+    private List<Order> findOrders(String sql, Long ownerId) {
+
         try (Connection connection = source().getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, ownerId);
