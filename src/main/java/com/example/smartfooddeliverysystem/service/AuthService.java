@@ -7,12 +7,10 @@ import com.example.smartfooddeliverysystem.repository.UserRepository;
 
 import java.util.Optional;
 import java.util.Locale;
-import java.util.regex.Pattern;
 import java.nio.charset.StandardCharsets;
 
 public class AuthService {
 
-    private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
     private final UserRepository userRepository;
 
     public AuthService(UserRepository userRepository) {
@@ -76,10 +74,29 @@ public class AuthService {
     }
     public static String validateEmail(String value) {
         String email = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
-        if (email.length() > 255 || !EMAIL.matcher(email).matches())
+        if (email.length() > 255 || !hasEmailFormat(email))
             throw new IllegalArgumentException("Enter a valid email address.");
         return email;
     }
+
+    private static boolean hasEmailFormat(String email) {
+        int at = email.indexOf('@');
+
+        int dot = email.lastIndexOf('.', email.length() - 2);
+        if (at <= 0 || dot <= at + 1 || email.indexOf('@', at + 1) >= 0) {
+            return false;
+        }
+
+        for (int i = 0; i < email.length(); i++) {
+            char character = email.charAt(i);
+
+            if (character == ' ' || (character >= '\t' && character <= '\r')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static String validateRequiredText(String value, String name) {
         if (value == null || value.isBlank() || value.trim().length() > 255)
             throw new IllegalArgumentException(name + " is required and must be at most 255 characters.");
