@@ -44,6 +44,11 @@ SignUpController {
     private JavaBridge javaBridge;
     private boolean active = true;
     private final javafx.animation.PauseTransition mapTimeout = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(12));
+    private final SceneManager sceneManager;
+
+    public SignUpController(SceneManager sceneManager) {
+        this.sceneManager = sceneManager;
+    }
 
     @FXML public void initialize() {
         signupCard.prefHeightProperty().bind(Bindings.createDoubleBinding(() -> Math.max(300,Math.min(applyTabPane.getSelectionModel().getSelectedIndex()==1?780:620,signUpPage.getHeight()-48)),signUpPage.heightProperty(),applyTabPane.getSelectionModel().selectedIndexProperty()));
@@ -170,7 +175,7 @@ SignUpController {
             if(!current())return;busy.set(false);selectedProofFile=valid;proofSelected.set(true);proofInfo.setText(valid.getName());
         },error -> {if(!current())return;busy.set(false);proofInfo.setText(selectedProofFile==null?"No document selected":selectedProofFile.getName());showAlert(Alert.AlertType.ERROR,"Invalid Document",friendly(error,"Could not read this document."));});
     }
-    protected void navigate(String view) { SceneManager.getInstance().loadView(view); }
+    protected void navigate(String view) { sceneManager.loadView(view); }
     protected void showAlert(Alert.AlertType type,String title,String content) {
         com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.feedback(signUpPage,type,title,content);
     }

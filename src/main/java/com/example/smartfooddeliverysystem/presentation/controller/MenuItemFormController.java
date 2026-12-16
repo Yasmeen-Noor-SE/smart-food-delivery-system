@@ -43,12 +43,12 @@ public class MenuItemFormController {
         controls();
     }
 
-    public void init(MenuService service, Long restaurantId, MenuItem item, Runnable onSaved) {
+    public void init(MenuService service, User manager, Long restaurantId, MenuItem item, Runnable onSaved) {
         this.menuService = service;
         this.restaurantId = restaurantId;
         this.original = item;
         this.onSaved = onSaved;
-        manager = UserSession.getInstance().getCurrentUser();
+        this.manager = manager;
         formTitle.setText(item == null ? "Add menu item" : "Edit menu item");
         saveBtn.setText(item == null ? "Add item" : "Save changes");
         if (item != null) {
@@ -71,8 +71,7 @@ public class MenuItemFormController {
     public void dispose() { closed = true; imageRevision++; }
 
     private boolean currentSession() {
-        try { return !closed && UserSession.getInstance().getCurrentUser() == manager; }
-        catch (IllegalStateException error) { return false; }
+        return !closed && UserSession.getInstance().isCurrentUser(manager);
     }
 
     @FXML private void availableToggleAction() { updateAvailability(); }

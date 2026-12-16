@@ -1,6 +1,5 @@
 package com.example.smartfooddeliverysystem.presentation.controller;
 
-import com.example.smartfooddeliverysystem.model.user.User;
 import com.example.smartfooddeliverysystem.presentation.SceneManager;
 import com.example.smartfooddeliverysystem.presentation.UserSession;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
@@ -18,10 +17,17 @@ public class LoginController {
     @FXML private Button login;
     @FXML private Hyperlink signUp;
     private final AuthService authService;
+    private final SceneManager sceneManager;
     private final BooleanProperty busy = new SimpleBooleanProperty();
     private boolean active = true;
-    public LoginController() { this(new AuthService(new UserRepository())); }
-    public LoginController(AuthService service) { authService = service; }
+    public LoginController(SceneManager sceneManager) {
+        this(sceneManager, new AuthService(new UserRepository()));
+    }
+
+    public LoginController(SceneManager sceneManager, AuthService service) {
+        this.sceneManager = sceneManager;
+        this.authService = service;
+    }
     @FXML public void initialize() {
         login.disableProperty().bind(Bindings.createBooleanBinding(() -> email.getText().isBlank() || password.getText().isEmpty(), email.textProperty(), password.textProperty()).or(busy));
         email.disableProperty().bind(busy);password.disableProperty().bind(busy);signUp.disableProperty().bind(busy);
@@ -53,7 +59,7 @@ public class LoginController {
     }
     private boolean current() { return active && login.getScene() != null && login.getScene().getWindow() != null && login.getScene().getWindow().isShowing(); }
     @FXML void signUpAction(ActionEvent event) { if (!busy.get()) { active = false; navigate("SignUp"); } }
-    protected void navigate(String view) { SceneManager.getInstance().loadView(view); }
+    protected void navigate(String view) { sceneManager.loadView(view); }
     protected void showAlert(Alert.AlertType type, String title, String content) {
         com.example.smartfooddeliverysystem.presentation.util.ModalDialogs.feedback(login, type, title, content);
     }

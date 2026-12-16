@@ -28,7 +28,7 @@ public final class ViewSupport {
         return address.isBlank()?"Location details unavailable":address;
     }
     public static void shown(Node node,boolean value) { node.setVisible(value);node.setManaged(value); }
-    public static User user() { try{return UserSession.getInstance().getCurrentUser();}catch(IllegalStateException error){return null;} }
+    public static User user() { return UserSession.getInstance().findCurrentUser().orElse(null); }
     public static boolean sameSession(User user) { return user()==user; }
     public static void responsive(TilePane tiles,double minimum,double gap) {
         tiles.widthProperty().addListener((o,a,b)->resize(tiles,minimum,gap));

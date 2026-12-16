@@ -42,7 +42,7 @@ public class PendingApplicationsController {
     private final List<Restaurant> applications = new ArrayList<>();
     private final Map<Long,ApplicationCardController> cards = new HashMap<>();
     private Restaurant selectedRestaurant;
-    private User admin;
+    private final User admin;
     private WebEngine mapEngine;
     private Node reviewTop, reviewCenter, reviewBottom;
     private boolean mapReady, loading, saving, managerReady, confirming, decisionUncertain;
@@ -52,8 +52,11 @@ public class PendingApplicationsController {
         onboardingService = Objects.requireNonNull(service);
     }
 
+    public PendingApplicationsController(User admin) {
+        this.admin = admin;
+    }
+
     @FXML public void initialize() {
-        admin = UserSession.getInstance().getCurrentUser();
         reviewTop = reviewPane.getTop(); reviewCenter = reviewPane.getCenter(); reviewBottom = reviewPane.getBottom();
         searchField.textProperty().addListener((o,a,b) -> renderApplications());
         showPlaceholder("Select an application", "Choose a restaurant from the queue to review its details.");
@@ -62,8 +65,7 @@ public class PendingApplicationsController {
     }
 
     private boolean currentSession() {
-        try { return UserSession.getInstance().getCurrentUser() == admin; }
-        catch (IllegalStateException e) { return false; }
+        return UserSession.getInstance().isCurrentUser(admin);
     }
 
     protected void setupMapViewer() {

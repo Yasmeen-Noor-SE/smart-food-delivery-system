@@ -9,8 +9,7 @@ import java.io.IOException;
 public class HelloApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
-        SceneManager.getInstance().setStage(stage);
-        SceneManager.getInstance().loadView("Login");
+        new SceneManager(stage).loadView("Login");
         com.example.smartfooddeliverysystem.presentation.util.UiTasks.run(
                 () -> com.example.smartfooddeliverysystem.presentation.AppServices.getInstance().delivery().recoverWaitingOrders(),
                 warning -> {

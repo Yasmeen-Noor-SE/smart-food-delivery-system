@@ -1,64 +1,77 @@
 package com.example.smartfooddeliverysystem.presentation;
 
+import com.example.smartfooddeliverysystem.model.user.User;
+import com.example.smartfooddeliverysystem.presentation.controller.AdminMainController;
+import com.example.smartfooddeliverysystem.presentation.controller.LoginController;
+import com.example.smartfooddeliverysystem.presentation.controller.ManagerApplicationStatusController;
+import com.example.smartfooddeliverysystem.presentation.controller.SignUpController;
+import com.example.smartfooddeliverysystem.presentation.controller.customerMainController;
+import com.example.smartfooddeliverysystem.presentation.controller.managerMainController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.Objects;
+import java.util.function.Function;
 
 public final class SceneManager {
 
-    private static SceneManager instance;
+    private final Stage primaryStage;
 
-    private SceneManager() { }
-
-    public static synchronized SceneManager getInstance() {
-        if (instance == null) instance = new SceneManager();
-        return instance;
-    }
-
-    private Stage primaryStage;
-
-    public void setStage(Stage stage) {
-        primaryStage = stage;
+    public SceneManager(Stage stage) {
+        primaryStage = Objects.requireNonNull(stage, "stage");
     }
 
     public void logout() throws IOException {
-        if (primaryStage == null) {
-            throw new IllegalStateException("Primary stage has not been set in SceneManager.");
-        }
-        Parent login = FXMLLoader.load(SceneManager.class.getResource("/views/Login.fxml"));
+        Parent login = loadRoot("Login", new LoginController(this));
         UserSession.getInstance().clear();
-        if (primaryStage.getScene() == null) {
-            primaryStage.setScene(new Scene(login));
-        } else {
-            primaryStage.getScene().setRoot(login);
-        }
-        primaryStage.show();
+        show(login);
     }
 
     public void loadView(String fxmlFileName) {
-        if (primaryStage == null) {
-            throw new IllegalStateException("Primary stage has not been set in SceneManager.");
-        }
-
         try {
-
-            String fxmlPath = "/views/" + fxmlFileName + ".fxml";
-
-            FXMLLoader loader = new FXMLLoader(SceneManager.class.getResource(fxmlPath));
-            Parent root = loader.load();
-
-            if (primaryStage.getScene() == null) {
-                primaryStage.setScene(new Scene(root));
-            } else {
-                primaryStage.getScene().setRoot(root);
-            }
-
-            primaryStage.show();
+            Parent root = switch (fxmlFileName) {
+                case "Login" -> loadRoot("Login", new LoginController(this));
+                case "SignUp" -> loadRoot("SignUp", new SignUpController(this));
+                case "customerMain" -> loadSignedInView(fxmlFileName, user -> new customerMainController(this, user));
+                case "adminMain" -> loadSignedInView(fxmlFileName, user -> new AdminMainController(this, user));
+                case "ManagerApplicationStatus" ->
+                        loadSignedInView(fxmlFileName, user -> new ManagerApplicationStatusController(this, user));
+                case "managerMain" -> loadSignedInView(fxmlFileName, user -> new managerMainController(this, user));
+                default -> loadRoot(fxmlFileName, null);
+            };
+            show(root);
         } catch (IOException e) {
-            throw new java.io.UncheckedIOException("Failed to load view: " + fxmlFileName,e);
+            throw new UncheckedIOException("Failed to load view: " + fxmlFileName, e);
         }
+    }
+
+    private Parent loadSignedInView(String view, Function<User, Object> controllerFactory) throws IOException {
+        User user = UserSession.getInstance().findCurrentUser().orElse(null);
+        if (user == null) {
+            return loadRoot("Login", new LoginController(this));
+        }
+        return loadRoot(view, controllerFactory.apply(user));
+    }
+
+    private Parent loadRoot(String view, Object controller) throws IOException {
+        FXMLLoader loader = new FXMLLoader(SceneManager.class.getResource("/views/" + view + ".fxml"));
+        if (controller != null) {
+            loader.setControllerFactory(type -> type.cast(controller));
+        }
+        return loader.load();
+    }
+
+    private void show(Parent root) {
+        Scene scene = primaryStage.getScene();
+        if (scene == null) {
+            primaryStage.setScene(new Scene(root));
+        } else {
+            scene.setRoot(root);
+        }
+        primaryStage.show();
     }
 }
