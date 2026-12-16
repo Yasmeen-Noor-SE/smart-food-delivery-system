@@ -43,6 +43,16 @@ class FileStorageServiceTest {
     }
 
     @Test
+    void testStripTrailingSlashesPreservesInteriorSlashes() {
+        String base = "https://storage.example.test/base//path";
+        assertEquals(base, FileStorageService.stripTrailingSlashes(base));
+        assertEquals(base, FileStorageService.stripTrailingSlashes(base + "/"));
+        assertEquals(base, FileStorageService.stripTrailingSlashes(base + "///"));
+        assertEquals("", FileStorageService.stripTrailingSlashes(""));
+        assertEquals("", FileStorageService.stripTrailingSlashes("///"));
+    }
+
+    @Test
     void testUploadBuildsAuthenticatedPostAndReturnsPublicUrl() throws Exception {
         assertEquals(PUBLIC,service.uploadFile(file,"photo.png"));
         HttpRequest request=sentRequest();

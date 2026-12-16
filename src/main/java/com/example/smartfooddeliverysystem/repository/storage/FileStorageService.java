@@ -19,10 +19,19 @@ public class FileStorageService {
         this(loadProperties(), HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
     }
     public FileStorageService(Properties properties, HttpClient client) {
-        this.supabaseUrl = properties.getProperty("supabase.url", "").replaceAll("/+$", "");
+        this.supabaseUrl = stripTrailingSlashes(properties.getProperty("supabase.url", ""));
         this.apiKey = properties.getProperty("supabase.apikey", "");
         this.httpClient = client;
     }
+
+    static String stripTrailingSlashes(String url) {
+        int end = url.length();
+        while (end > 0 && url.charAt(end - 1) == '/') {
+            end--;
+        }
+        return url.substring(0, end);
+    }
+
     private String encodedPath(String path) {
         if (path == null || path.isBlank() || path.startsWith("/") || java.util.Arrays.asList(path.split("/")).contains(".."))
             throw new UncheckedIOException("Invalid upload destination.", new java.io.IOException("Invalid upload destination."));

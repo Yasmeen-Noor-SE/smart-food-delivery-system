@@ -124,6 +124,26 @@ class AuthServiceTest {
     }
 
     @Test
+    void testValidateEmailPreservesPreviouslyAcceptedFormats() {
+        assertEquals("sam+tag@sub.example.test", AuthService.validateEmail(" SAM+TAG@SUB.EXAMPLE.TEST "));
+        assertEquals("a@b..", AuthService.validateEmail("a@b.."));
+        assertEquals("a@.b.c", AuthService.validateEmail("a@.b.c"));
+        assertEquals("a\u00A0b@c.d", AuthService.validateEmail("a\u00A0b@c.d"));
+        assertEquals("a\001b@c.d", AuthService.validateEmail("a\001b@c.d"));
+    }
+
+    @Test
+    void testValidateEmailRejectsMissingPartsExtraSeparatorsAndAsciiWhitespace() {
+        String[] invalidEmails = {"@b.c", "a@b", "a@b.", "a@.c", "a@b.c@d",
+                "a b@c.d", "a\tb@c.d", "a\nb@c.d", "a\013b@c.d", "a\fb@c.d", "a\rb@c.d"};
+        for (String email : invalidEmails) {
+            IllegalArgumentException error =
+                    assertThrows(IllegalArgumentException.class, () -> AuthService.validateEmail(email));
+            assertEquals("Enter a valid email address.", error.getMessage());
+        }
+    }
+
+    @Test
     void testValidateEmailRejectsLong() {
         assertThrows(IllegalArgumentException.class,()->AuthService.validateEmail("x".repeat(250)+"@a.test"));
     }
