@@ -34,7 +34,7 @@ public class MenuItemsController {
             new RestaurantService(new RestaurantRepository(), new UserRepository());
     private MenuService menuService = new MenuService(new MenuItemRepository(), new FileStorageService());
     private final List<CardEntry> cards = new ArrayList<>();
-    private User manager;
+    private final User manager;
     private Restaurant restaurant;
     private boolean loading, mutating, loaded, formOpen, restaurantOpen;
     private long revision;
@@ -45,8 +45,11 @@ public class MenuItemsController {
         menuService = Objects.requireNonNull(menu);
     }
 
+    public MenuItemsController(User manager) {
+        this.manager = manager;
+    }
+
     @FXML public void initialize() {
-        manager = UserSession.getInstance().getCurrentUser();
         for (ToggleButton button : new ToggleButton[]{allFilter, availableFilter, unavailableFilter}) button.setToggleGroup(filters);
         allFilter.setSelected(true);
         filters.selectedToggleProperty().addListener((o, previous, selected) -> {
@@ -59,8 +62,7 @@ public class MenuItemsController {
     }
 
     private boolean currentSession() {
-        try { return UserSession.getInstance().getCurrentUser() == manager; }
-        catch (IllegalStateException error) { return false; }
+        return UserSession.getInstance().isCurrentUser(manager);
     }
 
     @FXML private void refreshAction() { if (!loading && !mutating && !formOpen) loadMenu(); }
@@ -114,7 +116,7 @@ public class MenuItemsController {
     private CardEntry buildCard(MenuItem item) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/MenuItemCardManager.fxml"));
         Parent card = loader.load();
-        loader.<MenuItemCardManagerController>getController().init(item, menuService, new MenuItemCardManagerController.Listener() {
+        loader.<MenuItemCardManagerController>getController().init(item, menuService, manager, new MenuItemCardManagerController.Listener() {
             @Override public void onEditRequested(MenuItem value) { openForm(value); }
             @Override public void onItemRemoved(MenuItem value) {
                 cards.removeIf(entry -> Objects.equals(entry.item().getId(), value.getId()));
@@ -182,7 +184,7 @@ public class MenuItemsController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/MenuItemForm.fxml"));
             Parent content = loader.load();
             MenuItemFormController controller = loader.getController();
-            controller.init(menuService, restaurant.getId(), original, this::loadMenu);
+            controller.init(menuService, manager, restaurant.getId(), original, this::loadMenu);
             ModalDialogs.createAdaptive(newItemBtn, content, original == null ? "Add menu item" : "Edit menu item",
                     controller::isSaving).showAndWait();
             controller.dispose();

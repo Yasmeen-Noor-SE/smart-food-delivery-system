@@ -251,13 +251,8 @@ public class CustomerCheckoutController {
             showAlert(Alert.AlertType.WARNING, "Delivery Address", "Enter your address and select a location on the map.");
             return;
         }
-        User user;
-        try {
-            user = UserSession.getInstance().getCurrentUser();
-            if (user == null || !user.isActive() || user.getRole() != Role.CUSTOMER) {
-                throw new IllegalArgumentException("Please log in as a customer to place an order.");
-            }
-        } catch (RuntimeException e) {
+        User user = UserSession.getInstance().findCurrentUser().orElse(null);
+        if (user == null || !user.isActive() || user.getRole() != Role.CUSTOMER) {
             showAlert(Alert.AlertType.WARNING, "Order Validation", "Please log in as a customer to place an order.");
             return;
         }
@@ -290,8 +285,7 @@ public class CustomerCheckoutController {
     }
 
     private boolean sameSession(User user) {
-        try { return UserSession.getInstance().getCurrentUser() == user; }
-        catch (IllegalStateException e) { return false; }
+        return UserSession.getInstance().isCurrentUser(user);
     }
 
     protected void showPlacedOrder(com.example.smartfooddeliverysystem.model.order.Order order){

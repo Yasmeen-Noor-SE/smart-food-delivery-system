@@ -38,7 +38,7 @@ public class CashCollectionController {
     public boolean isSaving(){return saving;}
     public void dispose(){closed=true;loadVersion++;}
     private boolean currentSession(){
-        try{return !closed && UserSession.getInstance().getCurrentUser()==manager;}catch(IllegalStateException e){return false;}
+        return !closed && UserSession.getInstance().isCurrentUser(manager);
     }
     @FXML private void reloadPayment(){loadPayment(null);}
     private void loadPayment(String feedback){

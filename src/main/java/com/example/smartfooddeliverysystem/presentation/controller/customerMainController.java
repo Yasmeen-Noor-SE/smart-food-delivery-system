@@ -2,6 +2,7 @@ package com.example.smartfooddeliverysystem.presentation.controller;
 
 import com.example.smartfooddeliverysystem.model.restaurant.Restaurant;
 import com.example.smartfooddeliverysystem.model.user.User;
+import com.example.smartfooddeliverysystem.presentation.SceneManager;
 import com.example.smartfooddeliverysystem.presentation.UserSession;
 import com.example.smartfooddeliverysystem.presentation.util.UiTasks;
 import com.example.smartfooddeliverysystem.repository.NotificationRepository;
@@ -27,6 +28,12 @@ public class customerMainController {
 
     private static final Logger LOGGER =
             Logger.getLogger(customerMainController.class.getName());
+    private final SceneManager sceneManager;
+
+    public customerMainController(SceneManager sceneManager, User customer) {
+        this.sceneManager = sceneManager;
+        this.notificationsCustomer = customer;
+    }
 
     private final com.example.smartfooddeliverysystem.service.OrderService orderService =
             new com.example.smartfooddeliverysystem.service.OrderService(
@@ -58,7 +65,7 @@ public class customerMainController {
 
     @FXML private void logoutAction() {
         try {
-            com.example.smartfooddeliverysystem.presentation.SceneManager.getInstance().logout();
+            sceneManager.logout();
             notificationPolling.stop();
             badgeVersion++;
             observeWindow(null);
@@ -79,7 +86,6 @@ public class customerMainController {
     }
 
     protected void initializeNotificationPolling() {
-        notificationsCustomer = UserSession.getInstance().getCurrentUser();
         notificationPolling.setCycleCount(Timeline.INDEFINITE);
         mainBorderPane.sceneProperty().addListener((observable, oldScene, newScene) -> {
             badgeVersion++;
@@ -178,8 +184,9 @@ public class customerMainController {
     }
     @FXML
     public void showNotifications(ActionEvent event) {
+        User current = UserSession.getInstance().findCurrentUser().orElse(null);
+        if (current == null) return;
         try {
-            User current = UserSession.getInstance().getCurrentUser();
             if (notificationsView == null || notificationsCustomer != current) {
                 badgeVersion++;
                 notificationsCustomer = current;
@@ -212,8 +219,7 @@ public class customerMainController {
     public void setNotificationService(NotificationService service) { notificationService = java.util.Objects.requireNonNull(service); }
 
     private boolean currentNotificationSession() {
-        try { return notificationsCustomer != null && UserSession.getInstance().getCurrentUser() == notificationsCustomer; }
-        catch (IllegalStateException e) { return false; }
+        return UserSession.getInstance().isCurrentUser(notificationsCustomer);
     }
 
     private void refreshNotificationsBadge() {

@@ -35,11 +35,11 @@ public class MenuItemCardManagerController {
     private User manager;
     private boolean busy, confirming;
 
-    public void init(MenuItem item, MenuService service, Listener listener) {
+    public void init(MenuItem item, MenuService service, User manager, Listener listener) {
         this.item = item;
         this.menuService = service;
         this.listener = listener;
-        manager = UserSession.getInstance().getCurrentUser();
+        this.manager = manager;
         itemName.setText(item.getName());
         itemName.setTooltip(new Tooltip(item.getName()));
         itemDesc.setText(item.getDescription() == null ? "" : item.getDescription());
@@ -50,8 +50,7 @@ public class MenuItemCardManagerController {
     }
 
     private boolean currentSession() {
-        try { return UserSession.getInstance().getCurrentUser() == manager; }
-        catch (IllegalStateException error) { return false; }
+        return UserSession.getInstance().isCurrentUser(manager);
     }
 
     @FXML private void availableToggleAction() {

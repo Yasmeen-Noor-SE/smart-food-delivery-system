@@ -3,6 +3,8 @@ import com.example.smartfooddeliverysystem.model.Cart;
 
 import com.example.smartfooddeliverysystem.model.user.User;
 
+import java.util.Optional;
+
 
 public final class UserSession {
 
@@ -29,11 +31,12 @@ public final class UserSession {
         currentUser = user;
     }
 
-    public User getCurrentUser() {
-        if (currentUser == null) {
-            throw new IllegalStateException("No user is logged in");
-        }
-        return currentUser;
+    public Optional<User> findCurrentUser() {
+        return Optional.ofNullable(currentUser);
+    }
+
+    public boolean isCurrentUser(User user) {
+        return user != null && currentUser == user;
     }
 
     public void clear() {
