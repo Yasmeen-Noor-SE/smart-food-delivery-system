@@ -2,7 +2,6 @@
 .notifications-page { -fx-background-color: #F2EFE7; -fx-padding: 28 30 20 30; }
 .notifications-header { -fx-padding: 0 0 18 0; }
 .notifications-title { -fx-font-size: 30px; -fx-font-weight: bold; }
-.notifications-subtitle { -fx-text-fill: #587080; -fx-font-size: 16px; }
 .notifications-summary { -fx-text-fill: #3368A0; -fx-font-size: 15px; -fx-font-weight: bold; }
 .notifications-muted { -fx-text-fill: #587080; -fx-font-size: 14px; }
 .notifications-scroll { -fx-background-insets: 0; -fx-padding: 0; }

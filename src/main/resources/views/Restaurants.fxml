@@ -6,12 +6,8 @@
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentsController" fx:id="homePage" styleClass="browse-page" stylesheets="@../styleSheets/CustomerBrowse.css">
     <top>
         <VBox spacing="18" styleClass="home-heading">
-            <Label minHeight="-Infinity" text="EXPLORE RESTAURANTS" styleClass="eyebrow"/>
             <HBox alignment="CENTER_LEFT" spacing="20">
-                <VBox spacing="8" HBox.hgrow="ALWAYS">
-                    <Label minHeight="-Infinity" text="Find your next meal." styleClass="page-title"/>
-                    <Label minHeight="-Infinity" text="Browse a restaurant, pick your favourites, and make it a good meal." styleClass="muted" wrapText="true"/>
-                </VBox>
+                <Label minHeight="-Infinity" text="Restaurants" styleClass="page-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                 <Button fx:id="basketButton" onAction="#resumeBasketAction" text="Your basket" styleClass="primary-button" visible="false" managed="false"/>
                 <Button fx:id="refreshButton" onAction="#refreshAction" text="Refresh" styleClass="secondary-button"/>
             </HBox>
@@ -22,8 +18,7 @@
                 <TextField fx:id="searchTextField" promptText="Search restaurants by name or location" HBox.hgrow="ALWAYS"/>
                 <Button fx:id="clearSearch" onAction="#clearSearchAction" text="Clear" styleClass="text-button"/>
             </HBox>
-            <HBox alignment="CENTER_LEFT">
-                <Label minHeight="-Infinity" text="Restaurants" styleClass="section-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <HBox alignment="CENTER_RIGHT" spacing="10">
                 <Label fx:id="statusLabel" text="" wrapText="true" minHeight="-Infinity" styleClass="small-muted"/>
                 <Label minHeight="-Infinity" fx:id="resultsLabel" text="" styleClass="small-muted"/>
             </HBox>

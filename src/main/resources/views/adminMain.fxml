@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.AdminMainController" prefWidth="1200" prefHeight="750" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/AdminSideBar.css">
 <left>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" minWidth="280" prefWidth="280" maxWidth="280" spacing="0" styleClass="admin-sidebar">
-<HBox alignment="CENTER_LEFT" spacing="13" styleClass="brand-block">
-<StackPane minWidth="42" prefWidth="42" maxWidth="42" minHeight="42" prefHeight="42" styleClass="brand-mark"><SVGPath content="M2 4 H10 V12 H2 Z M14 4 H22 V12 H14 Z M2 16 H10 V24 H2 Z M14 16 H22 V24 H14 Z" styleClass="brand-symbol"/></StackPane>
-<VBox spacing="4"><Label text="App name" styleClass="brand-name"/><Label text="ADMIN WORKSPACE" styleClass="brand-caption"/></VBox>
-</HBox>
+<VBox alignment="CENTER_LEFT" spacing="1" styleClass="brand-block">
+    <ImageView fitHeight="34" preserveRatio="true" smooth="true" accessibleRole="IMAGE_VIEW" accessibleText="FoodAO">
+        <image><Image url="@../Images/FoodAO-logo.png" requestedHeight="96" preserveRatio="true" smooth="true"/></image>
+    </ImageView>
+    <Label text="ADMIN WORKSPACE" styleClass="brand-caption"/>
+</VBox>
 <Region minHeight="1" maxHeight="1" styleClass="sidebar-divider"/>
 <VBox spacing="5" styleClass="nav-section"><Label text="MANAGEMENT" styleClass="nav-heading"/>
 <Button fx:id="pendingApplications" onAction="#pendingApplicationsAction" text="Pending applications" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="Pending applications"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M4 3 H15 L20 8 V21 H4 Z M14 3 V9 H20 M8 13 H16 M8 17 H13" styleClass="nav-icon"/></StackPane></graphic></Button><Button fx:id="driversBtn" onAction="#loadDrivers" text="Drivers" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="Drivers"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M3 15 V11 L5.5 5 H18.5 L21 11 V19 H18 V16 H6 V19 H3 Z M3 11 H21 M7 13.5 H8 M16 13.5 H17" styleClass="nav-icon"/></StackPane></graphic></Button>

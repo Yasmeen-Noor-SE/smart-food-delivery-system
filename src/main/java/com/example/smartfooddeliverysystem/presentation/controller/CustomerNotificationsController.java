@@ -57,7 +57,7 @@ public class CustomerNotificationsController {
     public boolean isBusy() { return busy; }
     public void updateUnreadCount(long count) {
         unreadCount = count;
-        unreadSummaryLabel.setText(count == 0 ? "You're all caught up" : count + " unread notification" + (count == 1 ? "" : "s"));
+        unreadSummaryLabel.setText(count == 0 ? "No unread notifications" : count + " unread notification" + (count == 1 ? "" : "s"));
         unreadSummaryDot.setVisible(count > 0);
         unreadSummaryDot.setManaged(count > 0);
         markAllReadBtn.setDisable(busy || count == 0);

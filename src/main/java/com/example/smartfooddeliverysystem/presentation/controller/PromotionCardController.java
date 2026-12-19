@@ -16,7 +16,7 @@ public class PromotionCardController {
         statusLabel.getStyleClass().removeAll("badge-active","badge-neutral","badge-expired");statusLabel.getStyleClass().add(expired?"badge-expired":p.active()?"badge-active":"badge-neutral");
         discountLabel.setText(p.percentage().stripTrailingZeros().toPlainString()+"% off food");
         minimumLabel.setText("$"+p.minimumSubtotal().toPlainString());maximumLabel.setText(p.maximumDiscount()==null?"No cap":"$"+p.maximumDiscount().toPlainString());expiryLabel.setText(p.expiresOn().format(DateTimeFormatter.ofPattern("d MMM uuuu")));
-        toggleButton.setText(p.active()?"Deactivate":"Activate");toggleButton.setDisable(expired);
+        toggleButton.setText(p.active()?"Pause":"Activate");toggleButton.setDisable(expired);
     }
     @FXML private void editAction(){edit.accept(promotion);}
     @FXML private void toggleAction(){toggle.accept(promotion);}

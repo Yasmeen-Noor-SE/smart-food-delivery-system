@@ -1,12 +1,10 @@
 <?xml version="1.0" ?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.*?>
 <?import javafx.scene.image.*?>
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentCardController" spacing="0" styleClass="restaurant-card" fx:id="cardContainer" stylesheets="@../styleSheets/CustomerBrowse.css" prefWidth="350" minHeight="285" maxHeight="285">
-    <StackPane minHeight="122" prefHeight="122" maxHeight="122" styleClass="restaurant-photo">
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.RestuarentCardController" spacing="0" styleClass="restaurant-card" fx:id="cardContainer" stylesheets="@../styleSheets/CustomerBrowse.css" prefWidth="350" minHeight="155">
+    <StackPane fx:id="restaurantPhoto" minHeight="122" prefHeight="122" maxHeight="122" styleClass="restaurant-photo" visible="false" managed="false">
         <ImageView fx:id="PhotoOfTheRestaurant" preserveRatio="true" fitWidth="310" fitHeight="110"/>
-        <SVGPath fx:id="restaurantPlaceholder" content="M4 12 H28 V29 H4 Z M2 12 L6 3 H26 L30 12 M2 12 Q5 18 9 12 Q13 18 17 12 Q21 18 25 12 Q28 18 30 12 M10 29 V21 H19 V29 M21 20 H25" scaleX="1.8" scaleY="1.8" styleClass="placeholder-icon"/>
     </StackPane>
     <VBox spacing="10" styleClass="restaurant-card-body" VBox.vgrow="ALWAYS">
         <Label fx:id="nameLabel" text="" styleClass="card-title" wrapText="true" minHeight="0" maxHeight="58" textOverrun="ELLIPSIS"/>

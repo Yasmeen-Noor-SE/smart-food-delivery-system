@@ -5,7 +5,7 @@
 <?import javafx.scene.web.WebView?>
 <StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.SignUpController" fx:id="signUpPage" prefWidth="1200" prefHeight="750" styleClass="auth-page" stylesheets="@../styleSheets/Authentication.css">
     <VBox fx:id="signupCard" maxWidth="640" prefHeight="590" maxHeight="700" minHeight="0" spacing="16" styleClass="auth-card">
-        <Label minHeight="-Infinity" text="App name" styleClass="brand-name"/>
+        <fx:include source="FoodAOLogo.fxml"/>
         <TabPane fx:id="applyTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS" minHeight="0" styleClass="auth-tabs">
             <tabs>
                 <Tab text="Customer sign up">
@@ -17,7 +17,6 @@
                                         <VBox spacing="15" styleClass="form-content">
                                             <VBox spacing="6">
                                                 <Label minHeight="-Infinity" text="Create an account" styleClass="page-title"/>
-                                                <Label minHeight="-Infinity" text="Your next meal starts here." styleClass="muted"/>
                                             </VBox>
                                             <GridPane hgap="14" vgap="14">
                                                 <columnConstraints>

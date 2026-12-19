@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:id="mainBorderPane" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.customerMainController" prefWidth="1200" prefHeight="650" style="-fx-background-color: #F2EFE7;" styleClass="global-style" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/CustomerSideBar.css">
 <left>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" minWidth="280" prefWidth="280" maxWidth="280" spacing="0" styleClass="customer-sidebar">
-<HBox alignment="CENTER_LEFT" spacing="13" styleClass="brand-block">
-<StackPane minWidth="42" prefWidth="42" maxWidth="42" minHeight="42" prefHeight="42" styleClass="brand-mark"><SVGPath content="M2 4 H10 V12 H2 Z M14 4 H22 V12 H14 Z M2 16 H10 V24 H2 Z M14 16 H22 V24 H14 Z" styleClass="brand-symbol"/></StackPane>
-<VBox spacing="4"><Label text="App name" styleClass="brand-name"/><Label text="CUSTOMER WORKSPACE" styleClass="brand-caption"/></VBox>
-</HBox>
+<VBox alignment="CENTER_LEFT" spacing="1" styleClass="brand-block">
+    <ImageView fitHeight="34" preserveRatio="true" smooth="true" accessibleRole="IMAGE_VIEW" accessibleText="FoodAO">
+        <image><Image url="@../Images/FoodAO-logo.png" requestedHeight="96" preserveRatio="true" smooth="true"/></image>
+    </ImageView>
+    <Label text="CUSTOMER WORKSPACE" styleClass="brand-caption"/>
+</VBox>
 <Region minHeight="1" maxHeight="1" styleClass="sidebar-divider"/>
 <VBox spacing="5" styleClass="nav-section"><Label text="EXPLORE" styleClass="nav-heading"/><Button fx:id="HomeScreenCustomer" onAction="#handleHomeScreenAction" text="Home Screen" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="Home Screen"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M3 11 L12 3 L21 11 M5 10 V21 H19 V10 M10 21 V15 H14 V21" styleClass="nav-icon"/></StackPane></graphic></Button><Label text="YOUR ACTIVITY" styleClass="nav-heading,second-heading"/><Button fx:id="myOrdersBtn" onAction="#showMyOrders" text="My Orders" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="My Orders"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M4 5 H20 V21 L17 19 L14 21 L11 19 L8 21 L4 19 Z M8 9 H16 M8 13 H16" styleClass="nav-icon"/></StackPane></graphic></Button><Button fx:id="notificationsBtn" onAction="#showNotifications" contentDisplay="GRAPHIC_ONLY" maxWidth="Infinity" minHeight="52" styleClass="admin-nav" accessibleText="Notifications"><graphic><HBox alignment="CENTER_LEFT" spacing="14"><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M5 17 H19 L17 14 V10 C17 3 7 3 7 10 V14 Z M10 20 Q12 23 14 20 M12 2 V4" styleClass="nav-icon"/></StackPane><Label text="Notifications" styleClass="nav-label"/><Region HBox.hgrow="ALWAYS"/><Label fx:id="notificationsUnreadBadge" text="0" visible="false" managed="false" alignment="CENTER" minWidth="23" minHeight="23" styleClass="unread-badge"/></HBox></graphic></Button></VBox>
 <Region VBox.vgrow="ALWAYS" minHeight="28"/>

@@ -18,6 +18,8 @@ public class AdminPricingPageController {
     private SettingsService service;private User actor;private PricingSettings saved;private boolean busy;
     public void initializeData(SettingsService service,User actor){this.service=service;this.actor=actor;reload();}
     @FXML private void initialize(){
+        settingsStatusLabel.visibleProperty().bind(settingsStatusLabel.textProperty().isNotEmpty());
+        settingsStatusLabel.managedProperty().bind(settingsStatusLabel.visibleProperty());
         freeDeliveryThresholdField.textProperty().addListener((o,a,b)->freeDeliveryPreviewLabel.setText("Free standard delivery on food orders of $"+b+" or more."));
         peakMultiplierField.textProperty().addListener((o,a,b)-> {
             try { peakExampleLabel.setText("Example: a $4.00 standard charge becomes $"+new BigDecimal("4").multiply(new BigDecimal(b)).setScale(2,java.math.RoundingMode.HALF_UP)+" during peak hours."); }
@@ -28,7 +30,7 @@ public class AdminPricingPageController {
     @FXML private void resetAction(){if(!busy)reload();}
     private void reload(){
         setBusy(true);settingsStatusLabel.setText("Loading pricing settings...");
-        UiTasks.run(()->service.getPricing(actor),v->{saved=v;display(v);setBusy(false);settingsStatusLabel.setText("Current app-wide settings loaded.");},e->{setBusy(false);saveButton.setDisable(true);settingsStatusLabel.setText(message(e));});
+        UiTasks.run(()->service.getPricing(actor),v->{saved=v;display(v);setBusy(false);settingsStatusLabel.setText("");},e->{setBusy(false);saveButton.setDisable(true);settingsStatusLabel.setText(message(e));});
     }
     @FXML private void saveAction(){
         if(busy || saved==null)return;

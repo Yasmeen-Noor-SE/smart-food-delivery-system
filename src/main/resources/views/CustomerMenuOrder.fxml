@@ -8,12 +8,10 @@
         <VBox spacing="16" styleClass="menu-heading">
             <Button fx:id="backButton" onAction="#backAction" text="←  Restaurants" styleClass="text-button"/>
             <HBox alignment="CENTER_LEFT" spacing="18">
-                <StackPane minWidth="82" maxWidth="82" minHeight="82" maxHeight="82" styleClass="restaurant-avatar">
+                <StackPane fx:id="restaurantPhoto" minWidth="82" maxWidth="82" minHeight="82" maxHeight="82" styleClass="restaurant-avatar" visible="false" managed="false">
                     <ImageView fx:id="restaurantImage" fitHeight="74" fitWidth="74" preserveRatio="true"/>
-                    <SVGPath fx:id="restaurantPlaceholder" content="M4 12 H28 V29 H4 Z M2 12 L6 3 H26 L30 12 M2 12 Q5 18 9 12 Q13 18 17 12 Q21 18 25 12 Q28 18 30 12 M10 29 V21 H19 V29 M21 20 H25" styleClass="placeholder-icon" scaleX="1.4" scaleY="1.4"/>
                 </StackPane>
                 <VBox spacing="7" HBox.hgrow="ALWAYS">
-                    <Label minHeight="-Infinity" text="RESTAURANT MENU" styleClass="eyebrow"/>
                     <Label fx:id="restaurantNameLabel" text="" styleClass="page-title" wrapText="true" minHeight="-Infinity"/>
                     <Label minHeight="-Infinity" fx:id="restaurantLocation" text="" styleClass="muted"/>
                 </VBox>
@@ -40,8 +38,8 @@
                             <VBox spacing="12" styleClass="basket-body">
                                 <VBox fx:id="emptyBasket" alignment="CENTER" spacing="14" styleClass="empty-basket">
                                     <SVGPath content="M3 10 H29 L25 29 H7 Z M10 12 L16 2 L22 12 M12 17 V24 M20 17 V24" styleClass="line-icon"/>
-                                    <Label minHeight="-Infinity" text="Make room for something good." styleClass="basket-empty-title" wrapText="true" textAlignment="CENTER"/>
-                                    <Label minHeight="-Infinity" text="Add a dish from the menu to get started." styleClass="muted" wrapText="true" textAlignment="CENTER"/>
+                                    <Label minHeight="-Infinity" text="Your basket is empty" styleClass="basket-empty-title" wrapText="true" textAlignment="CENTER"/>
+                                    <Label minHeight="-Infinity" text="Add a dish from the menu." styleClass="muted" wrapText="true" textAlignment="CENTER"/>
                                 </VBox>
                                 <VBox fx:id="orderItemsVBox" spacing="14"/>
                             </VBox>

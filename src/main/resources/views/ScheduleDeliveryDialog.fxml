@@ -3,13 +3,9 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/ScheduleDelivery.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ScheduleDeliveryController" prefWidth="640" maxWidth="640" spacing="19" styleClass="schedule-dialog">
   <HBox alignment="CENTER_LEFT" spacing="16">
-    <VBox spacing="5" HBox.hgrow="ALWAYS">
-      <Label text="PLAN YOUR DELIVERY" styleClass="eyebrow"/>
-      <Label text="A time that suits you." styleClass="title"/>
-    </VBox>
+    <Label text="Choose a delivery time" styleClass="title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
     <Button fx:id="closeButton" onAction="#closeAction" text="×" styleClass="close-button"/>
   </HBox>
-  <Label text="Choose when you would like your order delivered." styleClass="muted" wrapText="true"/>
   <VBox spacing="14" styleClass="selection-card">
     <HBox alignment="CENTER_LEFT"><Label text="Delivery date &amp; time" styleClass="section-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/><Label text="24-hour clock" styleClass="small-muted"/></HBox>
     <HBox spacing="12" alignment="BOTTOM_LEFT">
@@ -21,7 +17,7 @@
     <Label fx:id="dialogMessage" text="" styleClass="small-muted"/>
   </VBox>
   <VBox spacing="12" styleClass="timeline-card">
-    <Label text="HOW YOUR ORDER IS PLANNED" styleClass="eyebrow"/>
+    <Label text="EXPECTED SCHEDULE" styleClass="eyebrow"/>
     <HBox spacing="13" alignment="CENTER_LEFT"><Label text="1" styleClass="step"/><VBox spacing="3"><Label text="Restaurant can confirm from" styleClass="small-muted"/><Label fx:id="confirmationPreview" text="" styleClass="timeline-value"/></VBox></HBox>
     <HBox spacing="13" alignment="CENTER_LEFT"><Label text="2" styleClass="step"/><VBox spacing="3"><Label text="Preparation can start from" styleClass="small-muted"/><Label fx:id="preparationPreview" text="" styleClass="timeline-value"/></VBox></HBox>
     <Separator/>

@@ -6,20 +6,16 @@
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ManagerOrdersPageController" styleClass="orders-page" stylesheets="@../styleSheets/ManagerOrders.css">
     <top>
         <VBox spacing="10" styleClass="page-heading">
-            <Label minHeight="-Infinity" text="RESTAURANT OPERATIONS" styleClass="eyebrow"/>
             <HBox alignment="CENTER_LEFT">
-                <VBox spacing="6" HBox.hgrow="ALWAYS">
-                    <Label minHeight="-Infinity" fx:id="ordersTypeLabel" text="Orders" styleClass="page-title"/>
-                    <Label minHeight="-Infinity" text="From confirmation to the doorstep, keep every order moving." styleClass="muted"/>
-                </VBox>
+                <Label minHeight="-Infinity" fx:id="ordersTypeLabel" text="Orders" styleClass="page-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                 <Button onAction="#refreshAction" fx:id="refreshButton" text="Refresh" styleClass="secondary-button"/>
             </HBox>
             <HBox spacing="12" alignment="CENTER_LEFT" styleClass="filter-bar">
                 <Label minHeight="-Infinity" fx:id="statusFilterLabel" text="ORDER STATUS" styleClass="eyebrow"/>
-                <Label minHeight="-Infinity" fx:id="upcomingFilterLabel" text="All scheduled stages" styleClass="eyebrow" visible="false" managed="false"/>
+                <Label minHeight="-Infinity" fx:id="upcomingFilterLabel" text="All order statuses" styleClass="eyebrow" visible="false" managed="false"/>
                 <ChoiceBox fx:id="ordersType" prefWidth="180"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <CheckBox onAction="#upcomingAction" fx:id="upcomingOnly" text="Upcoming scheduled"/>
+                <CheckBox onAction="#upcomingAction" fx:id="upcomingOnly" text="Upcoming scheduled orders"/>
             </HBox>
         </VBox>
     </top>

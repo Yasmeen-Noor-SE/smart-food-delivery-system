@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.SVGPath?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.managerMainController" prefWidth="1200" prefHeight="750" style="-fx-background-color: #F2EFE7;" stylesheets="@../styleSheets/ManagerSideBar.css">
 <left>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" minWidth="280" prefWidth="280" maxWidth="280" spacing="0" styleClass="manager-sidebar">
-<HBox alignment="CENTER_LEFT" spacing="13" styleClass="brand-block">
-<StackPane minWidth="42" prefWidth="42" maxWidth="42" minHeight="42" prefHeight="42" styleClass="brand-mark"><SVGPath content="M2 4 H10 V12 H2 Z M14 4 H22 V12 H14 Z M2 16 H10 V24 H2 Z M14 16 H22 V24 H14 Z" styleClass="brand-symbol"/></StackPane>
-<VBox spacing="4"><Label text="App name" styleClass="brand-name"/><Label text="MANAGER WORKSPACE" styleClass="brand-caption"/></VBox>
-</HBox>
+<VBox alignment="CENTER_LEFT" spacing="1" styleClass="brand-block">
+    <ImageView fitHeight="34" preserveRatio="true" smooth="true" accessibleRole="IMAGE_VIEW" accessibleText="FoodAO">
+        <image><Image url="@../Images/FoodAO-logo.png" requestedHeight="96" preserveRatio="true" smooth="true"/></image>
+    </ImageView>
+    <Label text="MANAGER WORKSPACE" styleClass="brand-caption"/>
+</VBox>
 <Region minHeight="1" maxHeight="1" styleClass="sidebar-divider"/>
 <VBox spacing="5" styleClass="nav-section"><Label text="RESTAURANT" styleClass="nav-heading"/>
-<Button fx:id="restaurantMenu" onAction="#restaurantAction" text="Restaurant menu" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="Restaurant menu"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M5 3 H19 V21 H5 Z M9 7 H15 M9 12 H15 M9 17 H13" styleClass="nav-icon"/></StackPane></graphic></Button><Button fx:id="OrdersPage" onAction="#OrdersPageAction" text="Orders" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="Orders"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M4 5 H20 V21 L17 19 L14 21 L11 19 L8 21 L4 19 Z M8 9 H16 M8 13 H16" styleClass="nav-icon"/></StackPane></graphic></Button><Label text="GROWTH" styleClass="nav-heading,second-heading"/><Button fx:id="managerPricingNav" onAction="#promotionsAction" text="Promotions" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="Promotions"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M3 4 H12 L21 13 L13 21 L3 11 Z M7 8 H7.1" styleClass="nav-icon"/></StackPane></graphic></Button></VBox>
+<Button fx:id="restaurantMenu" onAction="#restaurantAction" text="Restaurant menu" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="Restaurant menu"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M5 3 H19 V21 H5 Z M9 7 H15 M9 12 H15 M9 17 H13" styleClass="nav-icon"/></StackPane></graphic></Button><Button fx:id="OrdersPage" onAction="#OrdersPageAction" text="Orders" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="Orders"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M4 5 H20 V21 L17 19 L14 21 L11 19 L8 21 L4 19 Z M8 9 H16 M8 13 H16" styleClass="nav-icon"/></StackPane></graphic></Button><Button fx:id="managerPricingNav" onAction="#promotionsAction" text="Promotions" maxWidth="Infinity" minHeight="52" graphicTextGap="14" styleClass="admin-nav" accessibleText="Promotions"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M3 4 H12 L21 13 L13 21 L3 11 Z M7 8 H7.1" styleClass="nav-icon"/></StackPane></graphic></Button></VBox>
 <Region VBox.vgrow="ALWAYS" minHeight="28"/>
 <VBox spacing="16" styleClass="sidebar-footer"><Region minHeight="1" maxHeight="1" styleClass="sidebar-divider"/>
 <Button fx:id="logoutButton" onAction="#logoutAction" text="Log out" maxWidth="Infinity" minHeight="48" graphicTextGap="14" styleClass="admin-nav,logout-button" accessibleText="Log out"><graphic><StackPane minWidth="24" prefWidth="24" maxWidth="24"><SVGPath content="M10 4 H4 V20 H10 M13 7 L18 12 L13 17 M8 12 H21" styleClass="nav-icon"/></StackPane></graphic></Button>

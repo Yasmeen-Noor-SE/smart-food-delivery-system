@@ -63,7 +63,7 @@ public class CustomerOrdersController {
         paymentSummaryController.setReceiptButtonAllowed(false);
         refreshTimer.setCycleCount(Animation.INDEFINITE);
         ordersPage.sceneProperty().addListener((o,old,scene)->{active=scene!=null;if(active)refreshTimer.playFromStart();else{refreshTimer.stop();revision++;}});
-        clearDetails("Your order, in detail.","Select an order to see its progress and payment details.");
+        clearDetails("Order details","Select an order to see its progress and payment details.");
     }
     public void setRestaurantRepository(RestaurantRepository repository){restaurants=Objects.requireNonNull(repository);}
     public void setPaymentService(com.example.smartfooddeliverysystem.service.PaymentService service){paymentService=service;}
@@ -101,7 +101,7 @@ public class CustomerOrdersController {
         Long id=requestedOrderId;requestedOrderId=null;filter=Filter.ALL;allFilter.setSelected(true);renderQueue();
         orders.stream().filter(o->Objects.equals(id,o.getId())).findFirst().ifPresentOrElse(this::displayOrderDetails,()->clearDetails("This order is no longer available for your account.","Choose another order from the list."));
     }
-    private void selectFirstOrClear(){orders.stream().filter(filter::matches).findFirst().ifPresentOrElse(this::displayOrderDetails,()->clearDetails("Your order, in detail.","Select an order to see its progress and payment details."));}
+    private void selectFirstOrClear(){orders.stream().filter(filter::matches).findFirst().ifPresentOrElse(this::displayOrderDetails,()->clearDetails("Order details","Select an order to see its progress and payment details."));}
     private void renderQueue(){
         orderContainer.getChildren().clear();cards.clear();
         filterButtons.forEach((value,button)->button.setText(value.title+(loaded?" · "+orders.stream().filter(value::matches).count():"")));
