@@ -16,12 +16,16 @@ public class ManagerPromotionsPageController {
     @FXML private Label activeCountLabel,pausedCountLabel,expiredCountLabel,promotionsStatusLabel;
     @FXML private Button createPromotionButton,refreshButton;
     private PromotionService service;private User actor;private Long restaurantId;private boolean busy;
+    @FXML private void initialize(){
+        promotionsStatusLabel.visibleProperty().bind(promotionsStatusLabel.textProperty().isNotEmpty());
+        promotionsStatusLabel.managedProperty().bind(promotionsStatusLabel.visibleProperty());
+    }
     public void initializeData(PromotionService service,User actor){this.service=service;this.actor=actor;reload();}
     @FXML private void refreshAction(){if(!busy)reload();}
     private record Loaded(Long restaurant,List<Promotion> promotions){}
     private void reload(){
         setBusy(true);promotionsStatusLabel.setText("Loading your promotions...");
-        UiTasks.run(()->new Loaded(service.restaurantId(actor),service.list(actor)),r->{restaurantId=r.restaurant();render(r.promotions());setBusy(false);promotionsStatusLabel.setText(r.promotions().isEmpty()?"No codes yet. Create your first promotion.":"Customers can redeem active codes at checkout.");},e->{setBusy(false);createPromotionButton.setDisable(restaurantId==null);promotionsStatusLabel.setText(message(e));});
+        UiTasks.run(()->new Loaded(service.restaurantId(actor),service.list(actor)),r->{restaurantId=r.restaurant();render(r.promotions());setBusy(false);promotionsStatusLabel.setText(r.promotions().isEmpty()?"No promo codes yet.":"");},e->{setBusy(false);createPromotionButton.setDisable(restaurantId==null);promotionsStatusLabel.setText(message(e));});
     }
     private void render(List<Promotion> list){
         promotionsContainer.getChildren().clear();int active=0,paused=0,expired=0;
@@ -62,7 +66,7 @@ public class ManagerPromotionsPageController {
         try {FXMLLoader loader=new FXMLLoader(getClass().getResource("/views/DeactivatePromotion.fxml"));Parent content=loader.load();Stage stage=popup(content);
             loader.<ConfirmationDialogController>getController().initializeData("Pause "+p.code()+"?",
                     "Customers will no longer be able to redeem this code. Discounts on existing orders stay unchanged.",
-                    "Deactivate code",()->changeActive(p,false));stage.showAndWait();
+                    "Pause code",()->changeActive(p,false));stage.showAndWait();
         }catch(java.io.IOException e){promotionsStatusLabel.setText("Unable to open the confirmation.");}
     }
     private void changeActive(Promotion p,boolean active){setBusy(true);UiTasks.run(()->service.setActive(actor,p,active),v->{setBusy(false);reload();},e->{setBusy(false);promotionsStatusLabel.setText(message(e));});}

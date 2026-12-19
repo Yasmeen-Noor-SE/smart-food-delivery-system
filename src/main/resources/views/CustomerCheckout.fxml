@@ -6,9 +6,7 @@
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css,@../styleSheets/Payments.css,@../styleSheets/CheckoutSummary.css" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerCheckoutController" styleClass="preview-page">
     <top>
         <VBox spacing="8" styleClass="page-heading">
-            <Label text="YOUR DELIVERY" styleClass="eyebrow" wrapText="true"/>
             <Label text="Checkout" styleClass="page-title" wrapText="true"/>
-            <Label text="A delivery that fits your plans." styleClass="muted" wrapText="true"/>
         </VBox>
     </top>
     <center>
@@ -16,7 +14,7 @@
             <content>
                 <VBox spacing="18" styleClass="page-body">
                     <VBox spacing="12" styleClass="settings-card">
-                        <Label text="How would you like it delivered?" styleClass="section-title" wrapText="true"/>
+                        <Label text="Delivery options" styleClass="section-title" wrapText="true"/>
                         <ChoiceBox fx:id="deliveryTypeChoice" maxWidth="Infinity"/>
                         <Label text="Express gives priority when assigning a driver after your order is ready. Arrival time is not guaranteed." styleClass="hint" wrapText="true"/>
                     </VBox>
@@ -42,7 +40,6 @@
                             </VBox>
                         </VBox>
                         <VBox spacing="15" prefWidth="340" minWidth="290" maxWidth="340" styleClass="checkout-summary">
-                            <Label text="YOUR ORDER" styleClass="eyebrow"/>
                             <Label text="Order summary" styleClass="section-title" wrapText="true"/>
                             <HBox alignment="TOP_LEFT" spacing="10"><Label text="Food subtotal" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><Label fx:id="subtotalLabel" text="—" minWidth="-Infinity" styleClass="checkout-price-value"/></HBox>
                             <Label text="Select a location." fx:id="distanceLabel" styleClass="hint" wrapText="true"/>

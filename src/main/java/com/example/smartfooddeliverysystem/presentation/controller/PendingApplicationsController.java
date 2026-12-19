@@ -58,6 +58,8 @@ public class PendingApplicationsController {
 
     @FXML public void initialize() {
         reviewTop = reviewPane.getTop(); reviewCenter = reviewPane.getCenter(); reviewBottom = reviewPane.getBottom();
+        feedbackLabel.visibleProperty().bind(feedbackLabel.textProperty().isNotEmpty());
+        feedbackLabel.managedProperty().bind(feedbackLabel.visibleProperty());
         searchField.textProperty().addListener((o,a,b) -> renderApplications());
         showPlaceholder("Select an application", "Choose a restaurant from the queue to review its details.");
         setupMapViewer();
@@ -95,12 +97,13 @@ public class PendingApplicationsController {
             Long selectedId = selectedRestaurant == null ? null : selectedRestaurant.getId();
             applications.clear(); applications.addAll(pending);
             selectedRestaurant = null; managerReady = false; detailRevision++;
+            feedbackLabel.setText("");
             renderApplications();
             Restaurant restored = applications.stream().filter(r -> Objects.equals(r.getId(), selectedId)).findFirst().orElse(null);
             if (restored != null && matches(restored)) showDetails(restored);
-            else showPlaceholder(applications.isEmpty() ? "All caught up" : "Select an application",
+            else showPlaceholder(applications.isEmpty() ? "No pending applications" : "Select an application",
                     applications.isEmpty() ? "New applications will appear here when submitted." : "Choose a restaurant from the queue to review its details.");
-            feedbackLabel.setText("Applications are up to date."); controls();
+            controls();
         }, error -> {
             if (!currentSession() || revision != loadRevision) return;
             loading = false; controls();
@@ -223,7 +226,7 @@ public class PendingApplicationsController {
         }, result -> {
             if (!currentSession()) return;
             saving = false; applications.removeIf(r -> Objects.equals(r.getId(),restaurant.getId()));
-            showPlaceholder(applications.isEmpty() ? "All caught up" : "Select an application",
+            showPlaceholder(applications.isEmpty() ? "No pending applications" : "Select an application",
                     applications.isEmpty() ? "New applications will appear here when submitted." : "Choose the next restaurant to review.");
             renderApplications(); controls(); feedbackLabel.setText(restaurant.getName() + (approve ? " was approved." : " was rejected."));
         }, error -> {

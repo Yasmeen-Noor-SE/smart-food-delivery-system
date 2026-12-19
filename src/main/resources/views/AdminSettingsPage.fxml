@@ -10,7 +10,6 @@
         <VBox spacing="8" styleClass="page-heading">
             <Label text="APPLICATION SETTINGS" styleClass="eyebrow" wrapText="true"/>
             <Label text="Settings" styleClass="page-title" wrapText="true"/>
-            <Label text="Scheduling and fleet rules, in one place." styleClass="muted" wrapText="true"/>
         </VBox>
     </top>
     <center>
@@ -22,8 +21,7 @@
                             <content>
                                 <VBox fx:id="scheduling" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" spacing="18" styleClass="tab-body">
     <VBox spacing="14" styleClass="settings-card">
-        <Label text="SCHEDULED ORDERS" styleClass="eyebrow" wrapText="true"/>
-        <Label text="Give each order the right amount of notice" styleClass="section-title" wrapText="true"/>
+        <Label text="Set scheduled order lead times" styleClass="section-title" wrapText="true"/>
         <Label text="Both windows are measured backward from the customer’s requested delivery time." styleClass="muted" wrapText="true"/>
         <HBox spacing="20">
             <VBox spacing="7" HBox.hgrow="ALWAYS">
@@ -39,8 +37,7 @@
         </HBox>
     </VBox>
     <VBox spacing="14" styleClass="settings-card">
-        <Label text="What an 8:00 PM delivery looks like" styleClass="section-title" wrapText="true"/>
-        <Label text="An earlier confirmation reassures the customer while preparation stays on schedule." styleClass="muted" wrapText="true"/>
+        <Label text="Example for an 8:00 PM delivery" styleClass="section-title" wrapText="true"/>
         <HBox spacing="0" styleClass="timeline">
             <VBox spacing="6" HBox.hgrow="ALWAYS" minWidth="0" styleClass="timeline-step">
                 <Label text="CONFIRM FROM" styleClass="eyebrow" wrapText="true"/>
@@ -71,8 +68,7 @@
                             <content>
                                 <VBox fx:id="vehicles" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" spacing="18" styleClass="tab-body">
     <VBox spacing="14" styleClass="settings-card">
-        <Label text="VEHICLE RULES" styleClass="eyebrow" wrapText="true"/>
-        <Label text="Match the vehicle to the journey" styleClass="section-title" wrapText="true"/>
+        <Label text="Set limits by vehicle type" styleClass="section-title" wrapText="true"/>
         <Label text="Set distance and item-count limits. Bicycles and motorcycles need delivery-leg limits. Other blank distance fields mean no fixed limit. Electric vehicles must also have enough remaining range." styleClass="muted" wrapText="true"/>
         <GridPane hgap="12" vgap="14">
             <columnConstraints>
@@ -104,7 +100,6 @@
         </GridPane>
     </VBox>
     <VBox spacing="14" styleClass="settings-card">
-        <Label text="Two distances, one eligibility check" styleClass="section-title" wrapText="true"/>
         <Label text="Total trip = driver → restaurant + restaurant → customer" styleClass="section-title" wrapText="true"/>
         <Label text="Item capacity counts quantities: 3 burgers + 2 drinks = 5 units. Customer delivery pricing still uses restaurant → customer only." styleClass="note" wrapText="true"/>
         <Label text="Update a particular EV’s remaining range from its driver card, not here." styleClass="muted" wrapText="true"/>
@@ -120,7 +115,6 @@
                             <content>
                                 <VBox fx:id="assignment" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../styleSheets/GlobalStyle.css,@../styleSheets/PricingPromotions.css,@../styleSheets/Sprint5.css" spacing="18" styleClass="tab-body">
     <VBox spacing="14" styleClass="settings-card">
-        <Label text="DRIVER ASSIGNMENT" styleClass="eyebrow" wrapText="true"/>
         <Label text="Choose how eligible drivers are selected" styleClass="section-title" wrapText="true"/>
         <Label text="Vehicle limits are checked first. Express orders keep priority among orders that can be served." styleClass="muted" wrapText="true"/>
         <fx:define>

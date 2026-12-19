@@ -4,7 +4,8 @@
 <?import javafx.scene.shape.*?>
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.ConfirmationDialogController" prefWidth="510" spacing="18" styleClass="auth-dialog" stylesheets="@../styleSheets/Authentication.css">
     <HBox alignment="CENTER_LEFT">
-        <Label minHeight="-Infinity" text="App name" styleClass="brand-name" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <fx:include source="FoodAOLogo.fxml"/>
+        <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="closeButton" onAction="#closeAction" text="×" styleClass="close-button"/>
     </HBox>
     <Label minHeight="-Infinity" fx:id="dialogTitle" text="" styleClass="page-title" wrapText="true"/>

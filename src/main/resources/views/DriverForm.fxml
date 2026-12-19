@@ -11,7 +11,6 @@
         </VBox>
         <Button text="×" onAction="#closeAction" styleClass="close-button"/>
     </HBox>
-    <Label text="Keep contact, vehicle and base details together." fx:id="dialogMessage" styleClass="muted" wrapText="true"/>
     <VBox fx:id="formFields" spacing="12">
         <HBox spacing="16">
             <VBox spacing="5" HBox.hgrow="ALWAYS">

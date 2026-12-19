@@ -12,7 +12,6 @@ import com.example.smartfooddeliverysystem.service.MenuService;
 import com.example.smartfooddeliverysystem.service.OrderService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
@@ -28,7 +27,7 @@ public class CustomerMenuOrderController {
     @FXML private BorderPane menuOrderPage;
     @FXML private Parent menuView;
     @FXML private ImageView restaurantImage;
-    @FXML private Node restaurantPlaceholder;
+    @FXML private StackPane restaurantPhoto;
     @FXML private Label restaurantNameLabel,restaurantLocation,minimumLabel,totalAmountLabel,basketCount,basketRestaurant,freeDeliveryOfferLabel,minimumHint,statusLabel;
     @FXML private VBox orderItemsVBox,emptyBasket;
     @FXML private Button orderButton,cancelButton,backButton;
@@ -53,7 +52,7 @@ public class CustomerMenuOrderController {
         this.restaurant=Objects.requireNonNull(restaurant);
         restaurantNameLabel.setText(restaurant.getName());restaurantLocation.setText(ViewSupport.address(restaurant));
         minimumLabel.setText("Minimum order "+ViewSupport.money(minimum()));
-        ViewSupport.image(restaurantImage,restaurantPlaceholder,restaurant.getIconUrl());
+        ViewSupport.optionalImage(restaurantImage, restaurantPhoto, restaurant.getIconUrl());
         menuViewController.setOnAvailabilityChanged(available->{menuAvailable=available;refreshOrderSummary();});
         menuViewController.loadMenuForRestaurant(restaurant,(item,quantity)->{shown(statusLabel,false);refreshOrderSummary();});
         refreshOrderSummary();
@@ -78,7 +77,7 @@ public class CustomerMenuOrderController {
         basketRestaurant.setText(restaurant==null?"":same?restaurant.getName():"Basket from another restaurant");
         totalAmountLabel.setText(ViewSupport.money(cart.getTotalAmount()));shown(emptyBasket,cart.isEmpty());
         BigDecimal remaining=minimum().subtract(cart.getTotalAmount());
-        minimumHint.setText(!menuAvailable?"Check or refresh the menu before continuing. Your basket has been kept.":!same?"Add a dish to start a basket for this restaurant.":cart.isEmpty()?"Minimum food order: "+ViewSupport.money(minimum()):remaining.signum()>0?"Add "+ViewSupport.money(remaining)+" to reach the minimum order.":"Minimum order reached. You're ready to continue.");
+        minimumHint.setText(!menuAvailable?"Check or refresh the menu before continuing. Your basket has been kept.":!same?"Add a dish to start a basket for this restaurant.":cart.isEmpty()?"Minimum food order: "+ViewSupport.money(minimum()):remaining.signum()>0?"Add "+ViewSupport.money(remaining)+" to reach the minimum order.":"Minimum order reached.");
         orderButton.setDisable(checkoutBusy||!menuAvailable||!same||cart.isEmpty()||remaining.signum()>0);
         cancelButton.setDisable(checkoutBusy||cart.isEmpty());
         menuViewController.refreshQuantities();updateOffer();
@@ -92,7 +91,7 @@ public class CustomerMenuOrderController {
         if(pricingSettings==null){freeDeliveryOfferLabel.setText("Delivery prices and offers are checked at checkout.");return;}
         if(!pricingSettings.freeDeliveryEnabled()){freeDeliveryOfferLabel.setText("Have a restaurant promo code? Apply it at checkout.");return;}
         BigDecimal threshold=pricingSettings.freeDeliveryThreshold(),remaining=threshold.subtract(cart.getTotalAmount());
-        freeDeliveryOfferLabel.setText("Free standard delivery on food orders of "+ViewSupport.money(threshold)+" or more. "+(remaining.signum()>0?"Add "+ViewSupport.money(remaining)+" more to qualify. ":"Your basket qualifies! ")+"Peak and Express surcharges still apply.");
+        freeDeliveryOfferLabel.setText("Free standard delivery on food orders of "+ViewSupport.money(threshold)+" or more. "+(remaining.signum()>0?"Add "+ViewSupport.money(remaining)+" more to qualify. ":"Your basket qualifies. ")+"Peak and Express surcharges still apply.");
     }
     @FXML private void clearBasketAction(){
         if(checkoutBusy||cart.isEmpty())return;

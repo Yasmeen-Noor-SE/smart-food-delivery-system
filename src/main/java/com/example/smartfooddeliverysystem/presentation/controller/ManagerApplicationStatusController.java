@@ -28,6 +28,8 @@ public class ManagerApplicationStatusController {
     }
     @FXML public void initialize() {
         refreshButton.sceneProperty().addListener((o,previous,scene)->{if(previous!=null && scene==null){active=false;revision++;}});
+        statusMessage.managedProperty().bind(statusMessage.textProperty().isNotEmpty());
+        statusMessage.visibleProperty().bind(statusMessage.managedProperty());
         errorLabel.managedProperty().bind(errorLabel.textProperty().isNotEmpty());errorLabel.visibleProperty().bind(errorLabel.managedProperty());
         refreshAction();
     }
@@ -44,15 +46,15 @@ public class ManagerApplicationStatusController {
             restaurantName.setText(restaurant.getName());
             submittedLabel.setText(restaurant.getCreatedAt()==null?"Submission time unavailable":"Submitted "+new TimeDisplay(ApplicationTime.system()).orderDate(restaurant.getCreatedAt()));
             if(restaurant.getStatus()==RestaurantStatus.APPROVED){
-                statusTitle.setText("Application approved");statusMessage.setText("Your restaurant is approved. Opening your workspace…");
+                statusTitle.setText("Application approved");statusMessage.setText("Opening your workspace…");
                 try { navigate("managerMain"); }
                 catch(RuntimeException error){errorLabel.setText("Could not open your workspace. Use Refresh status to retry.");}
             }else if(restaurant.getStatus()==RestaurantStatus.REJECTED){
                 statusTitle.setText("Application not approved");
-                statusMessage.setText("An administrator reviewed your application and did not approve it. Your restaurant cannot accept orders. Contact the administrator for further information.");
+                statusMessage.setText("Your restaurant cannot accept orders. Contact the administrator for more information.");
             }else{
                 statusTitle.setText("Awaiting admin review");
-                statusMessage.setText("Your application has been submitted. Your restaurant can accept orders after approval. Use Refresh status to check for an update.");
+                statusMessage.setText("Your restaurant can accept orders after approval. Use Refresh status to check for an update.");
             }
         },error->{if(!current(request))return;loading=false;refreshButton.setDisable(false);statusTitle.setText("Application status unavailable");errorLabel.setText("Could not load your application. Check your connection and use Refresh status to retry.");});
     }

@@ -14,10 +14,7 @@
     <top>
         <VBox spacing="14.0" styleClass="notifications-header">
             <HBox alignment="CENTER_LEFT" spacing="16.0">
-                <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                    <Label text="Notifications" styleClass="notifications-title"/>
-                    <Label text="Keep up with your orders, from confirmation to delivery." wrapText="true" styleClass="notifications-subtitle"/>
-                </VBox>
+                <Label text="Notifications" styleClass="notifications-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                 <Button fx:id="refreshBtn" text="Refresh" minHeight="38.0" mnemonicParsing="false" onAction="#refresh"/>
                 <Button fx:id="markAllReadBtn" text="Mark all as read" minHeight="38.0" mnemonicParsing="false" onAction="#handleMarkAllAsRead"/>
             </HBox>

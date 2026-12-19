@@ -5,12 +5,8 @@
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.smartfooddeliverysystem.presentation.controller.CustomerOrdersController" fx:id="ordersPage" styleClass="customer-orders" stylesheets="@../styleSheets/CustomerOrders.css">
     <top>
         <VBox spacing="12" styleClass="page-heading">
-            <Label minHeight="-Infinity" text="YOUR DELIVERIES" styleClass="eyebrow"/>
             <HBox alignment="CENTER_LEFT">
-                <VBox spacing="7" HBox.hgrow="ALWAYS">
-                    <Label minHeight="-Infinity" text="My Orders" styleClass="page-title"/>
-                    <Label minHeight="-Infinity" text="Every meal, from the kitchen to your doorstep." styleClass="muted"/>
-                </VBox>
+                <Label minHeight="-Infinity" text="My Orders" styleClass="page-title" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                 <Button fx:id="refreshButton" onAction="#refreshAction" text="Refresh orders" styleClass="secondary-button"/>
             </HBox>
             <HBox spacing="8" styleClass="filters">
@@ -38,7 +34,7 @@
             </VBox>
             <StackPane HBox.hgrow="ALWAYS" minWidth="0">
                 <VBox fx:id="detailsPlaceholder" alignment="CENTER" spacing="12">
-                    <Label minHeight="-Infinity" fx:id="placeholderTitle" text="Your order, in detail." styleClass="section-title"/>
+                    <Label minHeight="-Infinity" fx:id="placeholderTitle" text="Order details" styleClass="section-title"/>
                     <Label minHeight="-Infinity" fx:id="placeholderMessage" text="Select an order to see its progress and payment details." styleClass="muted" wrapText="true"/>
                 </VBox>
                 <BorderPane fx:id="detailsPanel" styleClass="details-panel" minWidth="0">

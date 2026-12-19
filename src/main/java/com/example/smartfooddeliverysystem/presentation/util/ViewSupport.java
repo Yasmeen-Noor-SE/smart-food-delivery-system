@@ -11,6 +11,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.TilePane;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -61,14 +62,22 @@ public final class ViewSupport {
     }
 
     public static void image(ImageView view, Node placeholder, String url) {
+        loadImage(view, url, ready -> placeholder.setVisible(!ready));
+    }
+
+    public static void optionalImage(ImageView view, Node frame, String url) {
+        loadImage(view, url, ready -> shown(frame, ready));
+    }
+
+    private static void loadImage(ImageView view, String url, Consumer<Boolean> onReady) {
         view.setImage(null);
-        placeholder.setVisible(true);
+        onReady.accept(false);
         if (url == null || url.isBlank()) return;
         try {
             Image image = new Image(url, 360, 324, true, true, true);
             view.setImage(image);
             Runnable update = () -> {
-                if (view.getImage() == image) placeholder.setVisible(image.isError() || image.getProgress() < 1);
+                if (view.getImage() == image) onReady.accept(!image.isError() && image.getProgress() >= 1);
             };
             image.progressProperty().addListener(o -> update.run());
             image.errorProperty().addListener(o -> update.run());

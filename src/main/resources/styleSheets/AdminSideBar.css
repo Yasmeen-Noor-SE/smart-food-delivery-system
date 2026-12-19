@@ -3,10 +3,7 @@
     -fx-font-family: "Segoe UI";
 }
 .admin-sidebar .brand-block { -fx-padding: 32 24 30 24; }
-.admin-sidebar .brand-mark { -fx-background-color: rgba(255,255,255,.12); -fx-background-radius: 12; }
-.admin-sidebar .brand-symbol { -fx-fill: #D3E7E2; }
-.admin-sidebar .brand-name { -fx-font-family: "Cambria"; -fx-font-size: 24; -fx-text-fill: #FFFFFF; }
-.admin-sidebar .brand-caption { -fx-font-size: 9; -fx-font-weight: bold; -fx-text-fill: #C2D6EA; }
+.admin-sidebar .brand-caption { -fx-padding: 0 0 0 40; -fx-font-size: 9; -fx-font-weight: bold; -fx-text-fill: #C2D6EA; }
 .admin-sidebar .sidebar-divider { -fx-background-color: rgba(225,237,248,.18); }
 .admin-sidebar .nav-section { -fx-padding: 26 16 0 16; }
 .admin-sidebar .nav-heading { -fx-padding: 0 14 10 14; -fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #BFD3E7; }

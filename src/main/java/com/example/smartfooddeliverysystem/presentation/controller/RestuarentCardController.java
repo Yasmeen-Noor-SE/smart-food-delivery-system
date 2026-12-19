@@ -7,13 +7,14 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import java.util.function.Consumer;
 
 public class RestuarentCardController {
     @FXML private VBox cardContainer;
     @FXML private ImageView PhotoOfTheRestaurant;
-    @FXML private Node restaurantPlaceholder;
+    @FXML private StackPane restaurantPhoto;
     @FXML private Label nameLabel,locationLabel,minimumLabel;
     private Restaurant restaurant;
     private Consumer<Restaurant> selected=r->{};
@@ -29,7 +30,7 @@ public class RestuarentCardController {
         nameLabel.setText(restaurant.getName()==null?"Restaurant":restaurant.getName());
         locationLabel.setText(ViewSupport.address(restaurant));
         minimumLabel.setText("Minimum order "+ViewSupport.money(restaurant.getMinimumOrderValue()));
-        ViewSupport.image(PhotoOfTheRestaurant,restaurantPlaceholder,restaurant.getIconUrl());
+        ViewSupport.optionalImage(PhotoOfTheRestaurant, restaurantPhoto, restaurant.getIconUrl());
     }
     public void setOnCardClicked(Consumer<Restaurant> selected){this.selected=selected;}
     @FXML private void openMenuAction(){if(restaurant!=null)selected.accept(restaurant);}

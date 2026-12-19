@@ -206,8 +206,8 @@ public class ManagerOrdersPageController {
         itemCount.setText(quantity+(quantity==1?" item":" items"));
         deliveryTypeLabel.setText(order.getPricing().deliveryType()==com.example.smartfooddeliverysystem.model.order.Order.OrderType.EXPRESS?"Express":"Standard");
         setShown(schedulePanel,order.getScheduledFor()!=null);
-        requestedTime.setText(order.getScheduledFor()==null?"":format(order.getScheduledFor()));
-        scheduleDetailsLabel.setText(order.getScheduledFor()==null?"Delivery option: "+order.getType():"Requested: "+format(order.getScheduledFor())+"\nConfirm from: "+format(order.getConfirmationOpenAt())+"\nPrepare from: "+format(order.getPreparationReleaseAt()));
+        requestedTime.setText(order.getScheduledFor()==null?"":"Requested for "+format(order.getScheduledFor()));
+        scheduleDetailsLabel.setText(order.getScheduledFor()==null?"Delivery option: "+order.getType():"Confirm from: "+format(order.getConfirmationOpenAt())+"\nPrepare from: "+format(order.getPreparationReleaseAt()));
         timelineButton.setVisible(true);timelineButton.setManaged(true);
         long revision=++detailsRevision;
         assignedDriverLabel.setText(order.getDriverId()==null?(order.getStatus()==OrderStatus.READY?"Waiting for driver assignment":"No assigned driver"):"Loading assigned driver...");
@@ -256,7 +256,8 @@ public class ManagerOrdersPageController {
         setShown(primaryAction,card.isActionVisible());
         primaryAction.setText(card.getActionText());
         primaryAction.setDisable(busy || card.isActionDisabled());
-        actionHint.setText(selectedOrder.getStatus().isTerminal()?"This order is closed. No further actions are available.":card.isActionDisabled()?"The action is unavailable until its scheduling, driver or payment requirements are met.":selectedOrder.getStatus()==OrderStatus.OUT_FOR_DELIVERY?"Record cash collection before completing this delivery.":"Review the order details before continuing.");
+        actionHint.setText(selectedOrder.getStatus().isTerminal()?"This order is closed. No further actions are available.":card.isActionDisabled()?"The action is unavailable until its scheduling, driver or payment requirements are met.":selectedOrder.getStatus()==OrderStatus.OUT_FOR_DELIVERY?"Record cash collection before completing this delivery.":"");
+        setShown(actionHint,!actionHint.getText().isEmpty());
     }
     private void showMap() {
         if (mapReady && selectedOrder != null) {
